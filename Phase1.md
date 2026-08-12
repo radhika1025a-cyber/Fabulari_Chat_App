@@ -1,6 +1,4 @@
-# Snumber- s5423984 
-# Name- Radhika Agarwal 
-# Workshop time- 9am, Thursday
+## Snumber- s5423984, Name- Radhika Agarwal, Workshop time- 9am Thursday
 
 # 1. Project overview:
 
@@ -17,7 +15,6 @@ Phase 1 focuses on designing and implementing the frontend UI for the different 
 | Regular commits | Commit changes regularly with clear and meaningful commit messages. |
 | Pull before working | Pull the latest changes before starting work to minimise merge conflicts. |
 | Pull requests | Use pull requests to review and merge completed features into main. |
-| Code reviews | Team members review each other's changes to identify issues and maintain consistency. |
 | Testing | Test features locally before creating a pull request or merging them. |
 | Merge conflicts | Communicate when working on shared files and resolve conflicts carefully. |
 | .gitignore | Exclude files such as node_modules and .env from the repository. |
@@ -110,3 +107,76 @@ Phase 1 focuses on designing and implementing the frontend UI for the different 
 - Login: basic username/password
 - Focus: front-end UI per permission level (need not be fully functional); backend limited to user management
 - Phase 2 replaces the JSON file with a real database
+
+# 4. Data structures used
+
+| Data Structure | Data Represented | Purpose |
+|---|---|---|
+| User Object | User ID, username, password, role and assigned groups/channels | Stores user information and permissions. |
+| Group Object | Group ID, group name and list of members | Represents groups and the users belonging to them. |
+| Channel Object | Channel ID, channel name, group ID and members | Represents chat channels within groups. |
+| Message Object | Message ID, sender, content, timestamp and message type | Stores individual text or image messages. |
+| Arrays | Lists of users, groups, channels and messages | Used to store and iterate through collections of related data. |
+| JSON Objects | User, group and channel data | Used for persistent storage during Phase 1 and for transferring data between the frontend and backend. |
+| Key-Value Pairs | Properties such as userId, username, role and channelId | Provides a simple way to access specific pieces of information within objects. |
+
+# 5. Angular Architecture
+
+| Angular Element | Planned Implementation |
+|---|---|
+| Components | Login, Register, Chat, Users, Groups, Channels, Requests, Profile, Navigation, and Admin (split into Group Admin and Super Admin views). |
+| Services | AuthService (login/register), UserService, GroupService, ChannelService, MessageService, SocketService (real-time messages, presence, join/leave events), RequestService (group/channel proposals, approvals). |
+| Models | TypeScript interfaces for User, Group, Channel, Message and Request. |
+| Routes | Navigation between Login, Register, Chat, Groups, Channels, Users, Requests and Admin sections. |
+| Guards | AuthGuard restricts access to logged-in users. GroupAdminGuard and SuperAdminGuard restrict features by role. |
+| HTTP Client | Angular's HttpClient communicates with the Node/Express backend for standard data requests. |
+| Shared Components | Reusable UI elements such as the navbar, buttons, forms and message display, kept separate to avoid duplication. |
+| State/Data Handling | Services hold shared data such as the logged-in user, selected group/channel, and the list of users currently present in a room. |
+| Project Structure | Organised by components, services, models and routing to stay modular. |
+
+**Proposed flow**
+Components → Services → Express API → JSON file (Phase 1)
+Components → SocketService → Socket.io server (real-time messages, presence, join/leave)
+
+# 6. Server Based Endpoints
+
+| Method | Endpoint | Purpose | Access |
+|---|---|---|---|
+| POST | /api/auth/register | Register a new user account. | Public |
+| POST | /api/auth/login | Authenticate a user using username/password. | Public |
+| GET | /api/users/:id | Retrieve a user's own profile information. | Authenticated user |
+| PUT | /api/users/:id | Update editable profile details. | Account owner |
+| GET | /api/groups | Retrieve available groups for browsing. | Authenticated users |
+| POST | /api/groups/requests | Submit a request to create a new group. | User |
+| PUT | /api/groups/:id | Update group details such as name, description, age limit, or colour theme. | Group Admin |
+| DELETE | /api/groups/:id | Request deletion of a group. | Group Admin |
+| POST | /api/groups/:id/join | Submit a request to join a group. | User |
+| GET | /api/groups/:id/members | Retrieve members of a group. | Group Admin |
+| POST | /api/groups/:id/admins | Promote a group member to Group Admin. | Group Admin |
+| DELETE | /api/groups/:id/admins/:userId | Demote a Group Admin. | Group Admin |
+| GET | /api/groups/:id/channels | Retrieve channels belonging to a group. | Group member |
+| POST | /api/groups/:id/channels/requests | Request creation of a new channel. | User |
+| PUT | /api/channels/:id | Edit channel details such as its name. | Group Admin |
+| DELETE | /api/channels/:id | Delete a channel where permitted. | Group Admin |
+| POST | /api/requests/:id/approve | Approve a pending request. | Authorised admin |
+| POST | /api/requests/:id/reject | Reject a request and provide a reason. | Authorised admin |
+| GET | /api/requests/me | Retrieve the current user's pending and rejected requests. | Authenticated user |
+| POST | /api/reports | Submit a report against a user or relevant activity. | Authenticated user |
+| POST | /api/groups/:id/bans | Apply a group-level ban after the required process. | Group Admin |
+| POST | /api/users/:id/system-ban-request | Request a system-wide ban following a report. | Group Admin |
+| POST | /api/users/:id/system-ban | Apply a permanent system ban. | Super Admin |
+| GET | /api/audit-log | Retrieve and filter system audit records. | Super Admin |
+
+**Real-Time Socket.io Events**
+
+| Event | Purpose |
+|---|---|
+| join-room | Add a user to a chat room. |
+| leave-room | Remove a user from a chat room. |
+| send-message | Send a text or image message in real time. |
+| receive-message | Deliver a new message to users in the room. |
+| user-joined | Notify users that someone has joined. |
+| user-left | Notify users that someone has left. |
+| room-users | Update the list of users currently in a room. |
+
+# 7. 
