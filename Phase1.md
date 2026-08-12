@@ -8,9 +8,24 @@ This project involves developing a full-stack real-time chat application using t
 
 Phase 1 focuses on designing and implementing the frontend UI for the different user permission levels, supported by basic backend functionality for user management. Users, groups, and channels will be created and persistently stored, with basic username and password authentication for login. The initial version will use mock data where needed, with more complete database functionality planned for Phase 2.
 
-# Chat App — Requirements Specification
+# 2. GIT development Strategies 
 
-## 2. Roles
+| Git Strategy | How We Will Use It |
+|---|---|
+| Main branch | Keep main stable with tested and working code. |
+| Feature branches | Create separate branches for features such as feature/role, feature/channel, feature/groups, etc. |
+| Regular commits | Commit changes regularly with clear and meaningful commit messages. |
+| Pull before working | Pull the latest changes before starting work to minimise merge conflicts. |
+| Pull requests | Use pull requests to review and merge completed features into main. |
+| Code reviews | Team members review each other's changes to identify issues and maintain consistency. |
+| Testing | Test features locally before creating a pull request or merging them. |
+| Merge conflicts | Communicate when working on shared files and resolve conflicts carefully. |
+| .gitignore | Exclude files such as node_modules and .env from the repository. |
+| Version history | Use Git history to track changes and restore previous working versions when needed. |
+
+# 3. Functional Requirements Specification
+
+## a. Roles
 
 | Role | Scope | Key facts |
 |---|---|---|
@@ -18,7 +33,7 @@ Phase 1 focuses on designing and implementing the frontend UI for the different 
 | Group Admin | One or more groups | No limit on how many groups a user can admin; a group can have several; default admin = whoever requested the group |
 | Super Admin | Whole system | Exactly one; only actions requests, never self-initiates; full audit log access |
 
-## 3. Accounts & Profile
+## b. Accounts & Profile
 
 - Self-registration only, no admin-created accounts
 - Email is the unique identifier: unchangeable, and can never be reused once system-banned
@@ -27,7 +42,7 @@ Phase 1 focuses on designing and implementing the frontend UI for the different 
 - Username field is optional, implementer's choice whether to include it
 - Regular users cannot message the Super Admin directly
 
-## 4. Groups
+## c. Groups
 
 | Attribute | Rule |
 |---|---|
@@ -41,7 +56,7 @@ Phase 1 focuses on designing and implementing the frontend UI for the different 
 | Room count | 0 to unlimited, no minimum |
 | Admins | Group always has ≥1; any admin can promote a member or demote a co-admin; an admin can step down only if another admin remains |
 
-## 5. Channels / Rooms
+## d. Channels / Rooms
 
 - Proposed by users, approved or rejected by Group Admin (a rejection must include a reason)
 - Group Admin can edit room details (e.g. rename)
@@ -49,14 +64,14 @@ Phase 1 focuses on designing and implementing the frontend UI for the different 
 - Rooms inherit the parent group's colour theme, not set independently
 - Joining a group grants access to all its rooms (age permitting); there's no separate per-room join step
 
-## 6. Messaging & Presence
+## e. Messaging & Presence
 
 - Real-time text and image messages via Socket.io
 - Users currently in a room can see a list of everyone else currently in it
 - Join/leave system notifications fire in addition to that presence list
 - A Group Admin gets a visible indicator when chatting in their own group
 
-## 7. Requests & Approvals — General Rules
+## f. Requests & Approvals — General Rules
 
 - Once submitted, a pending request can't be cancelled
 - Rejections must include a reason
@@ -71,7 +86,7 @@ Phase 1 focuses on designing and implementing the frontend UI for the different 
 | System-wide user ban | Group Admin, after a report | Super Admin |
 | Group-level ban (kick from one group) | — | Group Admin |
 
-## 8. Moderation & Bans
+## g. Moderation & Bans
 
 | Type | Who | Effect | Reversible? |
 |---|---|---|---|
@@ -81,13 +96,13 @@ Phase 1 focuses on designing and implementing the frontend UI for the different 
 - Banning always requires a report first, no direct/unprompted bans
 - Deleting a user who is themselves a Group Admin requires a replacement admin to be assigned first
 
-## 9. Admin Visibility & Audit
+## h. Admin Visibility & Audit
 
 - Group Admin sees their own group's full member list, including banned users
 - Super Admin sees all permanently-banned accounts system-wide
 - Super Admin has an audit log page, filterable by type, sorted by date
 
-## 10. Data & Stack (Phase 1)
+## i. Data & Stack 
 
 - Stack: MongoDB, Express, Angular 20+, Node.js, Socket.io
 - Users/Groups/Channels: created, assigned, and persisted to a JSON file on the server
@@ -95,16 +110,3 @@ Phase 1 focuses on designing and implementing the frontend UI for the different 
 - Login: basic username/password
 - Focus: front-end UI per permission level (need not be fully functional); backend limited to user management
 - Phase 2 replaces the JSON file with a real database
-
-## 11. Process & Documentation Requirements
-
-- Git required throughout; GitHub recommended; repo private, teaching staff added as collaborator; graded on commit frequency and git feature use
-- Design docs (storyboards/wireframes) go in their own directory in the repo, pushed **before coding starts**, linked from `phase1.md` / `phase2.md`
-- `Phase1.md`: Markdown, snumber/name/workshop time at top; must cover overview, Git branching strategy, functional requirements/assumptions (table), data structures, proposed Angular architecture (components/services/models/routes), proposed server endpoints, design docs/storyboards
-- Phase 1 due Thursday Week 6; Phase 2 due end of Week 11
-
-## 12. Open Questions
-
-- Join-group approval: is age the only gate, or does a Group Admin also approve each join request?
-- Reporting mechanism: a report must exist before any ban, but who can file one and what it captures isn't specified
-- Room "creator" for deletion rights: in a group with multiple admins, does this mean whichever admin approved the room proposal, or something else?
