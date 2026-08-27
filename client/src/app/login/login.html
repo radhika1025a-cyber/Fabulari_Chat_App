@@ -1,0 +1,67 @@
+<div class="container">
+  <div class="row justify-content-center align-items-center min-vh-100">
+
+    <div class="col-md-6 col-lg-4">
+
+      <div class="card shadow p-4">
+
+        <div class="card-body">
+
+          <h2 class="text-center mb-2">Chat App</h2>
+
+          <p class="text-center text-muted mb-4">
+            Sign in to your account
+          </p>
+
+          <form (ngSubmit)="login()">
+
+            <div class="mb-3">
+              <label class="form-label">Username</label>
+
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="username"
+                name="username"
+                placeholder="Enter username"
+                required
+              >
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Password</label>
+
+              <input
+                type="password"
+                class="form-control"
+                [(ngModel)]="password"
+                name="password"
+                placeholder="Enter password"
+                required
+              >
+            </div>
+
+            <div
+              *ngIf="errorMessage"
+              class="alert alert-danger py-2"
+            >
+              {{ errorMessage }}
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-primary w-100"
+            >
+              Login
+            </button>
+
+          </form>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
