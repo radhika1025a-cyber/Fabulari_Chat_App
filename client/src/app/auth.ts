@@ -10,21 +10,35 @@ export class AuthService {
 
   constructor(private http: HttpClient) {}
 
+
   login(username: string, password: string) {
 
-    return this.http.post<any>(`${this.url}/auth`, {
-      username,
-      password
-    });
+    return this.http.post<any>(
+      this.url + '/auth',
+      {
+        username: username,
+        password: password
+      }
+    );
+
   }
+
 
   logout() {
     localStorage.removeItem('user');
   }
 
+
   getUser() {
+
     const user = localStorage.getItem('user');
 
-    return user ? JSON.parse(user) : null;
+    if (user) {
+      return JSON.parse(user);
+    }
+
+    return null;
+
   }
+
 }
