@@ -1,1 +1,297 @@
-<p>channels works!</p>
+<app-navbar />
+
+<div class="container py-4">
+
+  <h2>Channels</h2>
+
+
+  @if(message()){
+
+    <div class="alert alert-success mt-3">
+      {{ message() }}
+    </div>
+
+  }
+
+
+  @if(errorMessage()){
+
+    <div class="alert alert-danger mt-3">
+      {{ errorMessage() }}
+    </div>
+
+  }
+
+
+  <!-- GROUP ADMIN CREATES CHANNEL -->
+
+  @if(user?.role === 'groupAdmin'){
+
+    <div class="card shadow-sm mt-4">
+
+      <div class="card-body">
+
+        <h4>Create Channel</h4>
+
+
+        @if(loadingGroups()){
+
+          <p class="text-muted">
+            Loading groups...
+          </p>
+
+        } @else {
+
+          <div class="row">
+
+            <div class="col-md-5 mb-2">
+
+              <label class="form-label">
+                Channel Name
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="name"
+              />
+
+            </div>
+
+
+            <div class="col-md-5 mb-2">
+
+              <label class="form-label">
+                Group
+              </label>
+
+              <select
+                class="form-select"
+                [(ngModel)]="groupId">
+
+                <option value="">
+                  Select Group
+                </option>
+
+                @for(group of getAvailableGroups(); track group.id){
+
+                  <option [value]="group.id">
+                    {{ group.name }}
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+
+            <div class="col-md-2 d-flex align-items-end">
+
+              <button
+                class="btn btn-primary w-100"
+                (click)="createChannel()"
+                [disabled]="
+                  creating() ||
+                  !name ||
+                  !groupId
+                ">
+
+                @if(creating()){
+                  Creating...
+                } @else {
+                  Create
+                }
+
+              </button>
+
+            </div>
+
+          </div>
+
+        }
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- CHANNEL LIST -->
+
+  <div class="card shadow-sm mt-4">
+
+    <div class="card-body">
+
+      <h4>Available Channels</h4>
+
+
+      @if(loadingChannels() || loadingGroups()){
+
+        <p class="text-muted">
+          Loading channels...
+        </p>
+
+      } @else {
+
+        <div class="table-responsive">
+
+          <table class="table">
+
+            <thead>
+
+              <tr>
+                <th>Name</th>
+                <th>Group</th>
+                <th>Members</th>
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              @for(channel of channels; track channel.id){
+
+                <tr>
+
+                  <td>
+                    {{ channel.name }}
+                  </td>
+
+                  <td>
+                    {{ getGroupName(channel.groupId) }}
+                  </td>
+
+                  <td>
+                    {{ channel.members.length }}
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- ASSIGN USER TO CHANNEL -->
+
+  @if(user?.role === 'groupAdmin' ||
+      user?.role === 'superAdmin'){
+
+    <div class="card shadow-sm mt-4">
+
+      <div class="card-body">
+
+        <h4>Assign User to Channel</h4>
+
+
+        @if(
+          loadingUsers() ||
+          loadingChannels()
+        ){
+
+          <p class="text-muted">
+            Loading users and channels...
+          </p>
+
+        } @else {
+
+          <div class="row">
+
+            <div class="col-md-5 mb-2">
+
+              <label class="form-label">
+                User
+              </label>
+
+              <select
+                class="form-select"
+                [(ngModel)]="selectedUserId">
+
+                <option value="">
+                  Select User
+                </option>
+
+                @for(user of users; track user.id){
+
+                  <option [value]="user.id">
+                    {{ user.username }}
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+
+            <div class="col-md-5 mb-2">
+
+              <label class="form-label">
+                Channel
+              </label>
+
+              <select
+                class="form-select"
+                [(ngModel)]="selectedChannelId">
+
+                <option value="">
+                  Select Channel
+                </option>
+
+                @for(channel of getAvailableChannels(); track channel.id){
+
+                  <option [value]="channel.id">
+                    {{ channel.name }}
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+
+            <div class="col-md-2 d-flex align-items-end">
+
+              <button
+                class="btn btn-primary w-100"
+                (click)="assignUser()"
+                [disabled]="
+                  assigning() ||
+                  !selectedUserId ||
+                  !selectedChannelId
+                ">
+
+                @if(assigning()){
+                  Assigning...
+                } @else {
+                  Assign
+                }
+
+              </button>
+
+            </div>
+
+          </div>
+
+        }
+
+      </div>
+
+    </div>
+
+  }
+
+</div>
