@@ -1,0 +1,82 @@
+<div *ngIf="user">
+
+  <h1>Welcome {{ user.username }}</h1>
+
+  <p>
+    Role: {{ user.role }}
+  </p>
+
+
+  <!-- REGULAR USER -->
+
+  <div *ngIf="user.role === 'user'">
+
+    <h2>User Dashboard</h2>
+
+    <button>View Groups</button>
+
+    <button>Request to Join Group</button>
+
+    <button>Request New Group</button>
+
+    <button>Request New Channel</button>
+
+    <button>View My Requests</button>
+
+    <button>Open Chat</button>
+
+    <button>Edit Profile</button>
+
+  </div>
+
+
+  <!-- GROUP ADMIN -->
+
+  <div *ngIf="user.role === 'groupAdmin'">
+
+    <h2>Group Admin Dashboard</h2>
+
+    <button>View My Groups</button>
+
+    <button>Manage Members</button>
+
+    <button>Create Channel</button>
+
+    <button>Edit Group</button>
+
+    <button>Approve Channel Requests</button>
+
+    <button>Promote Member</button>
+
+    <button>Remove Member</button>
+
+    <button>View Reports</button>
+
+    <button>Open Chat</button>
+
+  </div>
+
+
+  <!-- SUPER ADMIN -->
+
+  <div *ngIf="user.role === 'superAdmin'">
+
+    <h2>Super Admin Dashboard</h2>
+
+    <button>Manage Users</button>
+
+    <button>Create Group</button>
+
+    <button>View Group Requests</button>
+
+    <button>Approve Group Requests</button>
+
+    <button>View Ban Requests</button>
+
+    <button>View Banned Users</button>
+
+    <button>View Audit Log</button>
+
+  </div>
+
+</div>
