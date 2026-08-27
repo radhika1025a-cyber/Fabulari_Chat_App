@@ -1,1 +1,246 @@
-<p>groups works!</p>
+<app-navbar />
+
+<div class="container py-4">
+
+  <h2>Groups</h2>
+
+
+  @if(message()){
+
+    <div class="alert alert-success mt-3">
+      {{ message() }}
+    </div>
+
+  }
+
+
+  @if(errorMessage()){
+
+    <div class="alert alert-danger mt-3">
+      {{ errorMessage() }}
+    </div>
+
+  }
+
+
+  <!-- SUPER ADMIN CREATES GROUP -->
+
+  @if(user?.role === 'superAdmin'){
+
+    <div class="card shadow-sm mt-4">
+
+      <div class="card-body">
+
+        <h4>Create Group</h4>
+
+        <form (ngSubmit)="createGroup()">
+
+          <div class="mb-3">
+
+            <label class="form-label">
+              Group Name
+            </label>
+
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="name"
+              name="name"
+              required
+            />
+
+          </div>
+
+
+          <div class="mb-3">
+
+            <label class="form-label">
+              Description
+            </label>
+
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="description"
+              name="description"
+            />
+
+          </div>
+
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="creating() || !name">
+
+            @if(creating()){
+              Creating...
+            } @else {
+              Create Group
+            }
+
+          </button>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- AVAILABLE GROUPS -->
+
+  <div class="card shadow-sm mt-4">
+
+    <div class="card-body">
+
+      <h4>Available Groups</h4>
+
+
+      @if(loadingGroups()){
+
+        <p class="text-muted">
+          Loading groups...
+        </p>
+
+      } @else {
+
+        @for(group of groups; track group.id){
+
+          <div class="border rounded p-3 mb-2">
+
+            <h5>
+              {{ group.name }}
+            </h5>
+
+            <p class="mb-1">
+              {{ group.description }}
+            </p>
+
+            <small class="text-muted">
+              Members: {{ group.members.length }}
+            </small>
+
+          </div>
+
+        }
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- ADMIN ASSIGNS USER TO GROUP -->
+
+  @if(user?.role === 'groupAdmin' ||
+      user?.role === 'superAdmin'){
+
+    <div class="card shadow-sm mt-4">
+
+      <div class="card-body">
+
+        <h4>
+          Assign User to Group
+        </h4>
+
+
+        @if(loadingUsers() || loadingGroups()){
+
+          <p class="text-muted">
+            Loading users and groups...
+          </p>
+
+        } @else {
+
+          <div class="row">
+
+            <div class="col-md-5 mb-2">
+
+              <label class="form-label">
+                User
+              </label>
+
+              <select
+                class="form-select"
+                [(ngModel)]="selectedUserId">
+
+                <option value="">
+                  Select User
+                </option>
+
+                @for(user of users; track user.id){
+
+                  <option [value]="user.id">
+                    {{ user.username }}
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+
+            <div class="col-md-5 mb-2">
+
+              <label class="form-label">
+                Group
+              </label>
+
+              <select
+                class="form-select"
+                [(ngModel)]="selectedGroupId">
+
+                <option value="">
+                  Select Group
+                </option>
+
+                @for(group of getAvailableGroups(); track group.id){
+
+                  <option [value]="group.id">
+                    {{ group.name }}
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+
+            <div class="col-md-2 d-flex align-items-end">
+
+              <button
+                class="btn btn-primary w-100"
+                (click)="assignUser()"
+                [disabled]="
+                  assigning() ||
+                  !selectedUserId ||
+                  !selectedGroupId
+                ">
+
+                @if(assigning()){
+                  Assigning...
+                } @else {
+                  Assign
+                }
+
+              </button>
+
+            </div>
+
+          </div>
+
+        }
+
+      </div>
+
+    </div>
+
+  }
+
+</div>
