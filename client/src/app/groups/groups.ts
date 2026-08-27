@@ -42,8 +42,7 @@ export class Groups implements OnInit {
 
   constructor() {
 
-    const storedUser =
-      localStorage.getItem('user');
+    const storedUser = localStorage.getItem('user');
 
     if (storedUser) {
       this.user = JSON.parse(storedUser);

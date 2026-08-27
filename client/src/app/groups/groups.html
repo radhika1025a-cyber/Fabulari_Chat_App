@@ -1,13 +1,13 @@
 <app-navbar />
 
-<div class="container py-4">
+<div class="container-fluid px-4 py-4">
 
-  <h2>Groups</h2>
+  <h2 class="mb-4">Groups</h2>
 
 
   @if(message()){
 
-    <div class="alert alert-success mt-3">
+    <div class="alert alert-success">
       {{ message() }}
     </div>
 
@@ -16,7 +16,7 @@
 
   @if(errorMessage()){
 
-    <div class="alert alert-danger mt-3">
+    <div class="alert alert-danger">
       {{ errorMessage() }}
     </div>
 
@@ -27,11 +27,11 @@
 
   @if(user?.role === 'superAdmin'){
 
-    <div class="card shadow-sm mt-4">
+    <div class="card shadow-sm mb-4">
 
       <div class="card-body">
 
-        <h4>Create Group</h4>
+        <h4 class="mb-3">Create Group</h4>
 
         <form (ngSubmit)="createGroup()">
 
@@ -92,11 +92,13 @@
 
   <!-- AVAILABLE GROUPS -->
 
-  <div class="card shadow-sm mt-4">
+  <div class="card shadow-sm mb-4">
 
     <div class="card-body">
 
-      <h4>Available Groups</h4>
+      <h4 class="mb-3">
+        Available Groups
+      </h4>
 
 
       @if(loadingGroups()){
@@ -134,16 +136,16 @@
   </div>
 
 
-  <!-- ADMIN ASSIGNS USER TO GROUP -->
+  <!-- ASSIGN USER TO GROUP -->
 
   @if(user?.role === 'groupAdmin' ||
       user?.role === 'superAdmin'){
 
-    <div class="card shadow-sm mt-4">
+    <div class="card shadow-sm">
 
       <div class="card-body">
 
-        <h4>
+        <h4 class="mb-3">
           Assign User to Group
         </h4>
 
@@ -156,9 +158,9 @@
 
         } @else {
 
-          <div class="row">
+          <div class="row g-3 align-items-end">
 
-            <div class="col-md-5 mb-2">
+            <div class="col-md-5">
 
               <label class="form-label">
                 User
@@ -185,7 +187,7 @@
             </div>
 
 
-            <div class="col-md-5 mb-2">
+            <div class="col-md-5">
 
               <label class="form-label">
                 Group
@@ -212,9 +214,10 @@
             </div>
 
 
-            <div class="col-md-2 d-flex align-items-end">
+            <div class="col-md-2">
 
               <button
+                type="button"
                 class="btn btn-primary w-100"
                 (click)="assignUser()"
                 [disabled]="
