@@ -1,82 +1,172 @@
-<div *ngIf="user">
+<app-navbar />
 
-  <h1>Welcome {{ user.username }}</h1>
+<div class="container py-5">
 
-  <p>
-    Role: {{ user.role }}
+  <h1>
+    Welcome {{ user?.username }}
+  </h1>
+
+  <p class="text-muted">
+    Role: {{ user?.role }}
   </p>
 
 
-  <!-- REGULAR USER -->
+  @if(user?.role === 'user'){
 
-  <div *ngIf="user.role === 'user'">
+    <h3>
+      User Dashboard
+    </h3>
 
-    <h2>User Dashboard</h2>
+    <div class="mt-4">
 
-    <button>View Groups</button>
+      <a
+        routerLink="/groups"
+        class="btn btn-primary me-2 mb-2">
 
-    <button>Request to Join Group</button>
+        View Groups
 
-    <button>Request New Group</button>
+      </a>
 
-    <button>Request New Channel</button>
+      <a
+        routerLink="/channels"
+        class="btn btn-primary me-2 mb-2">
 
-    <button>View My Requests</button>
+        View Channels
 
-    <button>Open Chat</button>
+      </a>
 
-    <button>Edit Profile</button>
+      <button
+        class="btn btn-secondary me-2 mb-2"
+        disabled>
 
-  </div>
+        Request New Group
 
+      </button>
 
-  <!-- GROUP ADMIN -->
+      <button
+        class="btn btn-secondary me-2 mb-2"
+        disabled>
 
-  <div *ngIf="user.role === 'groupAdmin'">
+        Request New Channel
 
-    <h2>Group Admin Dashboard</h2>
+      </button>
 
-    <button>View My Groups</button>
+      <button
+        class="btn btn-secondary me-2 mb-2"
+        disabled>
 
-    <button>Manage Members</button>
+        Open Chat
 
-    <button>Create Channel</button>
+      </button>
 
-    <button>Edit Group</button>
+    </div>
 
-    <button>Approve Channel Requests</button>
-
-    <button>Promote Member</button>
-
-    <button>Remove Member</button>
-
-    <button>View Reports</button>
-
-    <button>Open Chat</button>
-
-  </div>
+  }
 
 
-  <!-- SUPER ADMIN -->
+  @if(user?.role === 'groupAdmin'){
 
-  <div *ngIf="user.role === 'superAdmin'">
+    <h3>
+      Group Admin Dashboard
+    </h3>
 
-    <h2>Super Admin Dashboard</h2>
+    <div class="mt-4">
 
-    <button>Manage Users</button>
+      <a
+        routerLink="/groups"
+        class="btn btn-primary me-2 mb-2">
 
-    <button>Create Group</button>
+        Manage Groups
 
-    <button>View Group Requests</button>
+      </a>
 
-    <button>Approve Group Requests</button>
+      <a
+        routerLink="/channels"
+        class="btn btn-primary me-2 mb-2">
 
-    <button>View Ban Requests</button>
+        Manage Channels
 
-    <button>View Banned Users</button>
+      </a>
 
-    <button>View Audit Log</button>
+      <button
+        class="btn btn-secondary me-2 mb-2"
+        disabled>
 
-  </div>
+        Channel Requests
+
+      </button>
+
+      <button
+        class="btn btn-secondary me-2 mb-2"
+        disabled>
+
+        Reports
+
+      </button>
+
+      <button
+        class="btn btn-secondary me-2 mb-2"
+        disabled>
+
+        Open Chat
+
+      </button>
+
+    </div>
+
+  }
+
+
+  @if(user?.role === 'superAdmin'){
+
+    <h3>
+      Super Admin Dashboard
+    </h3>
+
+    <div class="mt-4">
+
+      <a
+        routerLink="/users"
+        class="btn btn-primary me-2 mb-2">
+
+        View Users
+
+      </a>
+
+      <a
+        routerLink="/groups"
+        class="btn btn-primary me-2 mb-2">
+
+        Manage Groups
+
+      </a>
+
+      <a
+        routerLink="/channels"
+        class="btn btn-primary me-2 mb-2">
+
+        View Channels
+
+      </a>
+
+      <button
+        class="btn btn-secondary me-2 mb-2"
+        disabled>
+
+        Group Requests
+
+      </button>
+
+      <button
+        class="btn btn-secondary me-2 mb-2"
+        disabled>
+
+        Audit Log
+
+      </button>
+
+    </div>
+
+  }
 
 </div>

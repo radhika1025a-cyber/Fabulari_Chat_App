@@ -1,22 +1,31 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { Navbar } from '../navbar/navbar';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CommonModule],
+  imports: [Navbar, RouterLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })
-export class Dashboard implements OnInit {
+export class Dashboard {
 
   user: any;
 
-  ngOnInit() {
 
-    const storedUser = localStorage.getItem('user');
+  constructor() {
+
+    const storedUser =
+      localStorage.getItem('user');
 
     if (storedUser) {
-      this.user = JSON.parse(storedUser);
+
+      this.user =
+        JSON.parse(storedUser);
+
     }
+
   }
+
 }
