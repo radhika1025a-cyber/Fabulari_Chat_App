@@ -1,12 +1,14 @@
 import { Routes } from '@angular/router';
 
 import { Login } from './login/login';
+import { Register } from './register/register';
 import { Dashboard } from './dashboard/dashboard';
+import { Users } from './users/users';
 import { Groups } from './groups/groups';
 import { Channels } from './channels/channels';
-import { Users } from './users/users';
-import { Profile } from './profile/profile';
-import { Requests } from './requests/requests';
+
+import { authGuard } from './auth.guard';
+
 
 export const routes: Routes = [
 
@@ -22,33 +24,37 @@ export const routes: Routes = [
   },
 
   {
+    path: 'register',
+    component: Register
+  },
+
+  {
     path: 'dashboard',
-    component: Dashboard
-  },
-
-  {
-    path: 'groups',
-    component: Groups
-  },
-
-  {
-    path: 'channels',
-    component: Channels
+    component: Dashboard,
+    canActivate: [authGuard]
   },
 
   {
     path: 'users',
-    component: Users
+    component: Users,
+    canActivate: [authGuard]
   },
 
   {
-    path: 'profile',
-    component: Profile
+    path: 'groups',
+    component: Groups,
+    canActivate: [authGuard]
   },
 
   {
-    path: 'requests',
-    component: Requests
+    path: 'channels',
+    component: Channels,
+    canActivate: [authGuard]
+  },
+
+  {
+    path: '**',
+    redirectTo: 'login'
   }
 
 ];
