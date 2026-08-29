@@ -1,0 +1,172 @@
+<app-navbar />
+
+<div class="container py-5">
+
+  <h1>
+    Welcome {{ user?.username }}
+  </h1>
+
+  <p class="text-muted">
+    Role: {{ user?.role }}
+  </p>
+
+
+  @if(user?.role === 'user'){
+
+    <h3>
+      User Dashboard
+    </h3>
+
+    <div class="mt-4">
+
+      <a
+        routerLink="/groups"
+        class="btn btn-primary me-2 mb-2">
+
+        View Groups
+
+      </a>
+
+      <a
+        routerLink="/channels"
+        class="btn btn-primary me-2 mb-2">
+
+        View Channels
+
+      </a>
+
+      <button
+        class="btn btn-secondary me-2 mb-2"
+        disabled>
+
+        Request New Group
+
+      </button>
+
+      <button
+        class="btn btn-secondary me-2 mb-2"
+        disabled>
+
+        Request New Channel
+
+      </button>
+
+      <button
+        class="btn btn-secondary me-2 mb-2"
+        disabled>
+
+        Open Chat
+
+      </button>
+
+    </div>
+
+  }
+
+
+  @if(user?.role === 'groupAdmin'){
+
+    <h3>
+      Group Admin Dashboard
+    </h3>
+
+    <div class="mt-4">
+
+      <a
+        routerLink="/groups"
+        class="btn btn-primary me-2 mb-2">
+
+        Manage Groups
+
+      </a>
+
+      <a
+        routerLink="/channels"
+        class="btn btn-primary me-2 mb-2">
+
+        Manage Channels
+
+      </a>
+
+      <button
+        class="btn btn-secondary me-2 mb-2"
+        disabled>
+
+        Channel Requests
+
+      </button>
+
+      <button
+        class="btn btn-secondary me-2 mb-2"
+        disabled>
+
+        Reports
+
+      </button>
+
+      <button
+        class="btn btn-secondary me-2 mb-2"
+        disabled>
+
+        Open Chat
+
+      </button>
+
+    </div>
+
+  }
+
+
+  @if(user?.role === 'superAdmin'){
+
+    <h3>
+      Super Admin Dashboard
+    </h3>
+
+    <div class="mt-4">
+
+      <a
+        routerLink="/users"
+        class="btn btn-primary me-2 mb-2">
+
+        View Users
+
+      </a>
+
+      <a
+        routerLink="/groups"
+        class="btn btn-primary me-2 mb-2">
+
+        Manage Groups
+
+      </a>
+
+      <a
+        routerLink="/channels"
+        class="btn btn-primary me-2 mb-2">
+
+        View Channels
+
+      </a>
+
+      <button
+        class="btn btn-secondary me-2 mb-2"
+        disabled>
+
+        Group Requests
+
+      </button>
+
+      <button
+        class="btn btn-secondary me-2 mb-2"
+        disabled>
+
+        Audit Log
+
+      </button>
+
+    </div>
+
+  }
+
+</div>
