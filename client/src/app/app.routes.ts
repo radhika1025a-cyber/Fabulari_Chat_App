@@ -8,6 +8,7 @@ import { Groups } from './groups/groups';
 import { Channels } from './channels/channels';
 
 import { authGuard } from './auth.guard';
+import { adminGuard } from './admin.guard';
 
 
 export const routes: Routes = [
@@ -37,7 +38,7 @@ export const routes: Routes = [
   {
     path: 'users',
     component: Users,
-    canActivate: [authGuard]
+    canActivate: [adminGuard]
   },
 
   {

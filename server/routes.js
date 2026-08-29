@@ -7,16 +7,16 @@ const router = express.Router();
 const filePath = path.join(__dirname, 'data', 'data.json');
 
 
-function readData() {
+// LOAD DATA WHEN SERVER STARTS
 
-  return JSON.parse(
-    fs.readFileSync(filePath, 'utf8')
-  );
-
-}
+let data = JSON.parse(
+  fs.readFileSync(filePath, 'utf8')
+);
 
 
-function saveData(data) {
+// SAVE DATA AFTER CHANGES
+
+function saveData() {
 
   fs.writeFileSync(
     filePath,
@@ -31,8 +31,6 @@ function saveData(data) {
 router.post('/auth', (req, res) => {
 
   const { username, password } = req.body;
-
-  const data = readData();
 
   const user = data.users.find(
     user =>
@@ -64,9 +62,15 @@ router.post('/auth', (req, res) => {
 
 router.get('/users', (req, res) => {
 
-  const data = readData();
+  const users = data.users.map(user => ({
+    id: user.id,
+    username: user.username,
+    role: user.role,
+    groups: user.groups,
+    channels: user.channels
+  }));
 
-  res.json(data.users);
+  res.json(users);
 
 });
 
@@ -75,10 +79,18 @@ router.get('/users', (req, res) => {
 
 router.post('/users', (req, res) => {
 
-  const data = readData();
+  const { username, password } = req.body;
+
+  if (!username || !password) {
+
+    return res.status(400).json({
+      message: 'Username and password are required'
+    });
+
+  }
 
   const existingUser = data.users.find(
-    user => user.username === req.body.username
+    user => user.username === username
   );
 
   if (existingUser) {
@@ -91,8 +103,8 @@ router.post('/users', (req, res) => {
 
   const newUser = {
     id: Date.now(),
-    username: req.body.username,
-    password: req.body.password,
+    username: username,
+    password: password,
     role: 'user',
     groups: [],
     channels: []
@@ -100,7 +112,7 @@ router.post('/users', (req, res) => {
 
   data.users.push(newUser);
 
-  saveData(data);
+  saveData();
 
   res.json({
     message: 'User registered'
@@ -113,8 +125,6 @@ router.post('/users', (req, res) => {
 
 router.get('/groups', (req, res) => {
 
-  const data = readData();
-
   res.json(data.groups);
 
 });
@@ -123,8 +133,6 @@ router.get('/groups', (req, res) => {
 // CREATE GROUP
 
 router.post('/groups', (req, res) => {
-
-  const data = readData();
 
   const newGroup = {
     id: Date.now(),
@@ -136,7 +144,7 @@ router.post('/groups', (req, res) => {
 
   data.groups.push(newGroup);
 
-  saveData(data);
+  saveData();
 
   res.json(newGroup);
 
@@ -146,8 +154,6 @@ router.post('/groups', (req, res) => {
 // ASSIGN USER TO GROUP
 
 router.post('/groups/:groupId/users/:userId', (req, res) => {
-
-  const data = readData();
 
   const groupId = Number(req.params.groupId);
   const userId = Number(req.params.userId);
@@ -176,7 +182,7 @@ router.post('/groups/:groupId/users/:userId', (req, res) => {
     user.groups.push(groupId);
   }
 
-  saveData(data);
+  saveData();
 
   res.json({
     message: 'User assigned to group'
@@ -189,8 +195,6 @@ router.post('/groups/:groupId/users/:userId', (req, res) => {
 
 router.get('/channels', (req, res) => {
 
-  const data = readData();
-
   res.json(data.channels);
 
 });
@@ -199,8 +203,6 @@ router.get('/channels', (req, res) => {
 // CREATE CHANNEL
 
 router.post('/channels', (req, res) => {
-
-  const data = readData();
 
   const groupId = Number(req.body.groupId);
 
@@ -225,7 +227,7 @@ router.post('/channels', (req, res) => {
 
   data.channels.push(newChannel);
 
-  saveData(data);
+  saveData();
 
   res.json(newChannel);
 
@@ -235,8 +237,6 @@ router.post('/channels', (req, res) => {
 // ASSIGN USER TO CHANNEL
 
 router.post('/channels/:channelId/users/:userId', (req, res) => {
-
-  const data = readData();
 
   const channelId = Number(req.params.channelId);
   const userId = Number(req.params.userId);
@@ -257,6 +257,14 @@ router.post('/channels/:channelId/users/:userId', (req, res) => {
 
   }
 
+  if (!user.groups.includes(channel.groupId)) {
+
+    return res.status(400).json({
+      message: 'User must belong to the group first'
+    });
+
+  }
+
   if (!channel.members.includes(userId)) {
     channel.members.push(userId);
   }
@@ -265,7 +273,7 @@ router.post('/channels/:channelId/users/:userId', (req, res) => {
     user.channels.push(channelId);
   }
 
-  saveData(data);
+  saveData();
 
   res.json({
     message: 'User assigned to channel'

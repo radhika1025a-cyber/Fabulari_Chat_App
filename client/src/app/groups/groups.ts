@@ -32,6 +32,7 @@ export class Groups implements OnInit {
 
   loadingUsers = signal(true);
   loadingGroups = signal(true);
+
   creating = signal(false);
   assigning = signal(false);
 
@@ -42,7 +43,8 @@ export class Groups implements OnInit {
 
   constructor() {
 
-    const storedUser = localStorage.getItem('user');
+    const storedUser =
+      localStorage.getItem('user');
 
     if (storedUser) {
       this.user = JSON.parse(storedUser);
@@ -239,7 +241,7 @@ export class Groups implements OnInit {
 
     return this.groups.filter(
       group =>
-        this.user?.groups.includes(group.id)
+        group.admins.includes(this.user?.id)
     );
 
   }

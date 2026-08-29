@@ -1,182 +1,609 @@
-## Snumber- s5423984, Name- Radhika Agarwal, Workshop time- 9am Thursday
+# Fabulari - Phase 1 Documentation
 
-# 1. Project overview:
+**Snumber:** s5423984\
+**Name:** Radhika Agarwal\
+**Workshop Time:** 9am Thursday\
+**GitHub Repository:**
+https://github.com/radhika1025a-cyber/Fabulari_Chat_App
 
-This project involves developing a full-stack real-time chat application using the MEAN stack: MongoDB, Express, Angular 20+, and Node.js, with Socket.io supporting real-time communication. The application will allow users to exchange text and images, while providing different permission levels for administrative tasks such as creating users, groups, and channels.
+------------------------------------------------------------------------
 
-Phase 1 focuses on designing and implementing the frontend UI for the different user permission levels, supported by basic backend functionality for user management. Users, groups, and channels will be created and persistently stored, with basic username and password authentication for login. The initial version will use mock data where needed, with more complete database functionality planned for Phase 2.
+# 1. Requirements Elicitation
 
-# 2. GIT development Strategies 
+## 1.1 Project Overview
 
-| Git Strategy | How We Will Use It |
-|---|---|
-| Main branch | Keep main stable with tested and working code. |
-| Feature branches | Create separate branches for features such as feature/role, feature/channel, feature/groups, etc. |
-| Regular commits | Commit changes regularly with clear and meaningful commit messages. |
-| Pull before working | Pull the latest changes before starting work to minimise merge conflicts. |
-| Pull requests | Use pull requests to review and merge completed features into main. |
-| Testing | Test features locally before creating a pull request or merging them. |
-| Merge conflicts | Communicate when working on shared files and resolve conflicts carefully. |
-| .gitignore | Exclude files such as node_modules and .env from the repository. |
-| Version history | Use Git history to track changes and restore previous working versions when needed. |
+Fabulari is a full-stack chat application being developed using the MEAN
+stack: MongoDB, Express, Angular 20+, and Node.js. Socket.IO is planned
+for real-time communication in the completed application.
 
-# 3. Functional Requirements Specification
+Phase 1 focuses on requirements analysis, planning, responsive UI
+design, and an early working prototype. The prototype provides basic
+username/password authentication, role-based interfaces, LocalStorage
+user state, user registration, administration controls, and persistent
+server-side JSON storage. MongoDB and real-time chat are planned for
+Phase 2.
 
-## a. Roles
+The application has three permission levels: **User, Group Admin, and
+Super Admin**. The Angular interface changes according to the role of
+the logged-in user.
 
-| Role | Scope | Key facts |
-|---|---|---|
-| User | Self | Self-registers; can request new groups/channels; can be promoted to Group Admin |
-| Group Admin | One or more groups | No limit on how many groups a user can admin; a group can have several; default admin = whoever requested the group |
-| Super Admin | Whole system | Exactly one; only actions requests, never self-initiates; full audit log access |
+## 1.2 Phase 1 Implemented Requirements
 
-## b. Accounts & Profile
+Phase 1 implements:
 
-- Self-registration only, no admin-created accounts
-- Email is the unique identifier: unchangeable, and can never be reused once system-banned
-- All other profile fields are user-editable
-- Profiles are fully private, no public view for other users
-- Username field is optional, implementer's choice whether to include it
-- Regular users cannot message the Super Admin directly
+-   basic username/password authentication and registration
+-   LocalStorage storage of the logged-in user
+-   protected Angular routes using an authentication guard
+-   role-specific dashboards and navigation
+-   viewing users, groups, and channels where permitted
+-   prototype group and channel creation controls
+-   assignment of users to groups and channels
+-   persistent server-side JSON storage
+-   Bootstrap-based responsive interface design
 
-## c. Groups
+The direct creation and assignment controls demonstrate the required
+Phase 1 administration and data-management functionality. They are
+prototype mechanisms rather than the complete final business workflow.
 
-| Attribute | Rule |
-|---|---|
-| Creation | User requests it with title, description, age limit, colour theme → Super Admin creates it, requester becomes default Group Admin |
-| Joining | Users request to join (no admin-issued invites) |
-| Deletion | Group Admin requests → Super Admin executes |
-| Editable directly by Group Admin, no request needed | Name, description, colour theme, age limit |
-| Age limit | Set at group level, applies to all its rooms; self-reported by users; raising it auto-removes now-underage members |
-| Visibility | All users can browse all groups regardless of age limit; trying to join one they're under-age for is auto-rejected |
-| Profile picture | None |
-| Room count | 0 to unlimited, no minimum |
-| Admins | Group always has ≥1; any admin can promote a member or demote a co-admin; an admin can step down only if another admin remains |
+## 1.3 Planned Final Application / Phase 2 Requirements
 
-## d. Channels / Rooms
+The completed application will extend Phase 1 with:
 
-- Proposed by users, approved or rejected by Group Admin (a rejection must include a reason)
-- Group Admin can edit room details (e.g. rename)
-- A Group Admin can only delete a room they personally created (see open question below re: multi-admin groups)
-- Rooms inherit the parent group's colour theme, not set independently
-- Joining a group grants access to all its rooms (age permitting); there's no separate per-room join step
+-   a unique email address in the final user model
+-   user requests to create groups
+-   Super Admin approval/rejection of group requests
+-   the requester becoming a Group Admin after an approved group is
+    created
+-   user requests to join groups
+-   Group Admin approval/rejection of membership requests for groups
+    they administer
+-   channel request/approval behaviour required by the final
+    specification
+-   real-time room joining, leaving, and chat using Socket.IO
+-   MongoDB replacing Phase 1 JSON storage
+-   additional editing, moderation, deletion, and administration
+    functionality
 
-## e. Messaging & Presence
+This separation allows Phase 1 to demonstrate the required prototype
+without implementing Phase 2 prematurely.
 
-- Real-time text and image messages via Socket.io
-- Users currently in a room can see a list of everyone else currently in it
-- Join/leave system notifications fire in addition to that presence list
-- A Group Admin gets a visible indicator when chatting in their own group
+## 1.4 Roles
 
-## f. Requests & Approvals — General Rules
+  -----------------------------------------------------------------------
+  Role                    Scope                   Phase 1 Interface /
+                                                  Permissions
+  ----------------------- ----------------------- -----------------------
+  User                    Own account             Register, log in, view
+                                                  groups/channels, and
+                                                  view prototype controls
+                                                  for later
+                                                  functionality.
 
-- Once submitted, a pending request can't be cancelled
-- Rejections must include a reason
-- No self-approval: whoever reports/requests an action isn't the one who approves it
-- Users can see their own pending requests and their own past rejected requests
+  Group Admin             Groups they administer  Access relevant
+                                                  group/channel
+                                                  management controls
+                                                  demonstrated in Phase
+                                                  1.
 
-| Action | Requested by | Actioned by |
-|---|---|---|
-| New group | User | Super Admin |
-| New channel/room | User | Group Admin |
-| Group deletion | Group Admin | Super Admin |
-| System-wide user ban | Group Admin, after a report | Super Admin |
-| Group-level ban (kick from one group) | — | Group Admin |
+  Super Admin             Whole application       Access system-level
+                                                  administration UI, view
+                                                  users, and use the
+                                                  Phase 1 group
+                                                  administration
+                                                  prototype.
+  -----------------------------------------------------------------------
 
-## g. Moderation & Bans
+Group administration is associated with the administrator IDs stored in
+each group rather than group membership alone.
 
-| Type | Who | Effect | Reversible? |
-|---|---|---|---|
-| System ban | Super Admin, on Group Admin's request, after a report | Hard delete; email blocked forever | No |
-| Group ban | Group Admin | Removed from that group only; account and other memberships untouched | No (a new account is technically possible) |
+## 1.5 Registration, Login and LocalStorage
 
-- Banning always requires a report first, no direct/unprompted bans
-- Deleting a user who is themselves a Group Admin requires a replacement admin to be assigned first
+Phase 1 registration requires a username and password. New accounts
+receive the role `user` and empty `groups` and `channels` arrays.
 
-## h. Admin Visibility & Audit
+For login, Angular sends the username and password to Express. If they
+match a stored user, the server returns non-password user information.
+Angular stores the successful response in LocalStorage under `user`.
 
-- Group Admin sees their own group's full member list, including banned users
-- Super Admin sees all permanently-banned accounts system-wide
-- Super Admin has an audit log page, filterable by type, sorted by date
+``` json
+{
+  "valid": true,
+  "id": 2,
+  "username": "groupadmin",
+  "role": "groupAdmin",
+  "groups": [1],
+  "channels": [1]
+}
+```
 
-## i. Data & Stack 
+Logout removes the LocalStorage `user` item and redirects to login. An
+Angular authentication guard prevents logged-out users from directly
+accessing protected routes.
 
-- Stack: MongoDB, Express, Angular 20+, Node.js, Socket.io
-- Users/Groups/Channels: created, assigned, and persisted to a JSON file on the server
-- Everything else: mock data is acceptable
-- Login: basic username/password
-- Focus: front-end UI per permission level (need not be fully functional); backend limited to user management
-- Phase 2 replaces the JSON file with a real database
+## 1.6 Groups and Channels
 
-# 4. Data structures used
+Phase 1 supports viewing groups/channels and demonstrates creation and
+membership assignment.
 
-| Data Structure | Data Represented | Purpose |
-|---|---|---|
-| User Object | User ID, username, password, role and assigned groups/channels | Stores user information and permissions. |
-| Group Object | Group ID, group name and list of members | Represents groups and the users belonging to them. |
-| Channel Object | Channel ID, channel name, group ID and members | Represents chat channels within groups. |
-| Message Object | Message ID, sender, content, timestamp and message type | Stores individual text or image messages. |
-| Arrays | Lists of users, groups, channels and messages | Used to store and iterate through collections of related data. |
-| JSON Objects | User, group and channel data | Used for persistent storage during Phase 1 and for transferring data between the frontend and backend. |
-| Key-Value Pairs | Properties such as userId, username, role and channelId | Provides a simple way to access specific pieces of information within objects. |
+A group contains an ID, name, description, member IDs, and administrator
+IDs. When a user is assigned to a group, both `user.groups` and
+`group.members` are updated.
 
-# 5. Angular Architecture
+A channel contains an ID, name, parent `groupId`, and member IDs. When a
+user is assigned to a channel, both `user.channels` and
+`channel.members` are updated.
 
-| Angular Element | Planned Implementation |
-|---|---|
-| Components | Login, Register, Chat, Users, Groups, Channels, Requests, Profile, Navigation, and Admin (split into Group Admin and Super Admin views). |
-| Services | AuthService (login/register), UserService, GroupService, ChannelService, MessageService, SocketService (real-time messages, presence, join/leave events), RequestService (group/channel proposals, approvals). |
-| Models | TypeScript interfaces for User, Group, Channel, Message and Request. |
-| Routes | Navigation between Login, Register, Chat, Groups, Channels, Users, Requests and Admin sections. |
-| Guards | AuthGuard restricts access to logged-in users. GroupAdminGuard and SuperAdminGuard restrict features by role. |
-| HTTP Client | Angular's HttpClient communicates with the Node/Express backend for standard data requests. |
-| Shared Components | Reusable UI elements such as the navbar, buttons, forms and message display, kept separate to avoid duplication. |
-| State/Data Handling | Services hold shared data such as the logged-in user, selected group/channel, and the list of users currently present in a room. |
-| Project Structure | Organised by components, services, models and routing to stay modular. |
+The final application will replace direct prototype workflows where
+required with the official request/approval workflows described above.
 
-**Proposed flow**
-Components → Services → Express API → JSON file (Phase 1)
-Components → SocketService → Socket.io server (real-time messages, presence, join/leave)
+## 1.7 Persistent JSON Storage
 
-# 6. Server Based Endpoints
+Phase 1 uses `server/data/data.json`. When the Node.js server starts, it
+loads and parses the JSON data into memory. API operations use this
+in-memory data. When a mutation occurs, the server serializes the
+updated data and writes it back to `data.json`.
 
-| Method | Endpoint | Purpose | Access |
-|---|---|---|---|
-| POST | /api/auth/register | Register a new user account. | Public |
-| POST | /api/auth/login | Authenticate a user using username/password. | Public |
-| GET | /api/users/:id | Retrieve a user's own profile information. | Authenticated user |
-| PUT | /api/users/:id | Update editable profile details. | Account owner |
-| GET | /api/groups | Retrieve available groups for browsing. | Authenticated users |
-| POST | /api/groups/requests | Submit a request to create a new group. | User |
-| PUT | /api/groups/:id | Update group details such as name, description, age limit, or colour theme. | Group Admin |
-| DELETE | /api/groups/:id | Request deletion of a group. | Group Admin |
-| POST | /api/groups/:id/join | Submit a request to join a group. | User |
-| GET | /api/groups/:id/members | Retrieve members of a group. | Group Admin |
-| POST | /api/groups/:id/admins | Promote a group member to Group Admin. | Group Admin |
-| DELETE | /api/groups/:id/admins/:userId | Demote a Group Admin. | Group Admin |
-| GET | /api/groups/:id/channels | Retrieve channels belonging to a group. | Group member |
-| POST | /api/groups/:id/channels/requests | Request creation of a new channel. | User |
-| PUT | /api/channels/:id | Edit channel details such as its name. | Group Admin |
-| DELETE | /api/channels/:id | Delete a channel where permitted. | Group Admin |
-| POST | /api/requests/:id/approve | Approve a pending request. | Authorised admin |
-| POST | /api/requests/:id/reject | Reject a request and provide a reason. | Authorised admin |
-| GET | /api/requests/me | Retrieve the current user's pending and rejected requests. | Authenticated user |
-| POST | /api/reports | Submit a report against a user or relevant activity. | Authenticated user |
-| POST | /api/groups/:id/bans | Apply a group-level ban after the required process. | Group Admin |
-| POST | /api/users/:id/system-ban-request | Request a system-wide ban following a report. | Group Admin |
-| POST | /api/users/:id/system-ban | Apply a permanent system ban. | Super Admin |
-| GET | /api/audit-log | Retrieve and filter system audit records. | Super Admin |
+`JSON.parse()` converts stored JSON text into JavaScript data and
+`JSON.stringify()` serializes updated JavaScript data for storage.
+Because mutations are saved, the information remains after a server
+restart. MongoDB is planned to replace this storage in Phase 2.
 
-**Real-Time Socket.io Events**
+------------------------------------------------------------------------
 
-| Event | Purpose |
-|---|---|
-| join-room | Add a user to a chat room. |
-| leave-room | Remove a user from a chat room. |
-| send-message | Send a text or image message in real time. |
-| receive-message | Deliver a new message to users in the room. |
-| user-joined | Notify users that someone has joined. |
-| user-left | Notify users that someone has left. |
-| room-users | Update the list of users currently in a room. |
+# 2. Data Structures
 
-# 7. 
+## 2.1 User
+
+  Field        Type     Purpose
+  ------------ -------- ----------------------------------------
+  `id`         Number   Unique Phase 1 identifier.
+  `username`   String   Phase 1 registration/login username.
+  `password`   String   Basic Phase 1 authentication password.
+  `role`       String   `user`, `groupAdmin`, or `superAdmin`.
+  `groups`     Array    Associated group IDs.
+  `channels`   Array    Associated channel IDs.
+
+``` json
+{
+  "id": 2,
+  "username": "groupadmin",
+  "password": "admin123",
+  "role": "groupAdmin",
+  "groups": [1],
+  "channels": [1]
+}
+```
+
+Passwords are part of the simplified Phase 1 prototype. `GET /api/users`
+does not return passwords to Angular. The final user model can be
+extended with a unique email and more complete authentication data.
+
+## 2.2 Group
+
+  Field           Type     Purpose
+  --------------- -------- --------------------------
+  `id`            Number   Unique group identifier.
+  `name`          String   Group name.
+  `description`   String   Group description.
+  `members`       Array    Member user IDs.
+  `admins`        Array    Administrator user IDs.
+
+``` json
+{
+  "id": 1,
+  "name": "General",
+  "description": "General discussion group",
+  "members": [2],
+  "admins": [2]
+}
+```
+
+## 2.3 Channel
+
+  Field       Type     Purpose
+  ----------- -------- ----------------------------
+  `id`        Number   Unique channel identifier.
+  `name`      String   Channel name.
+  `groupId`   Number   Parent group ID.
+  `members`   Array    Member user IDs.
+
+``` json
+{
+  "id": 1,
+  "name": "General Chat",
+  "groupId": 1,
+  "members": [2]
+}
+```
+
+## 2.4 Root JSON Structure
+
+``` json
+{
+  "users": [],
+  "groups": [],
+  "channels": []
+}
+```
+
+This deliberately simple structure will be replaced by MongoDB
+collections/models in Phase 2.
+
+------------------------------------------------------------------------
+
+# 3. REST API Documentation
+
+The Angular frontend communicates with the Express backend through
+routes mounted under `/api`. Angular runs on port `4200`, Node.js on
+port `3000`, and CORS allows communication between them.
+
+## 3.1 Implemented Phase 1 API
+
+  ---------------------------------------------------------------------------------------------------------
+  Method         Route                                      Parameters /    Return          Purpose
+                                                            Body                            
+  -------------- ------------------------------------------ --------------- --------------- ---------------
+  POST           `/api/auth`                                `username`,     User data with  Authenticate
+                                                            `password`      `valid:true`,   user.
+                                                                            or              
+                                                                            `valid:false`   
+
+  GET            `/api/users`                               None            Sanitized users Retrieve users
+                                                                            array           without
+                                                                                            passwords.
+
+  POST           `/api/users`                               `username`,     Registration    Register a
+                                                            `password`      confirmation    regular user.
+
+  GET            `/api/groups`                              None            Groups array    Retrieve
+                                                                                            groups.
+
+  POST           `/api/groups`                              `name`,         New group       Phase 1
+                                                            `description`                   prototype group
+                                                                                            creation.
+
+  POST           `/api/groups/:groupId/users/:userId`       `groupId`,      Confirmation    Assign user to
+                                                            `userId`                        group and
+                                                                                            persist
+                                                                                            relationship.
+
+  GET            `/api/channels`                            None            Channels array  Retrieve
+                                                                                            channels.
+
+  POST           `/api/channels`                            `name`,         New channel     Phase 1
+                                                            `groupId`                       prototype
+                                                                                            channel
+                                                                                            creation.
+
+  POST           `/api/channels/:channelId/users/:userId`   `channelId`,    Confirmation    Assign user to
+                                                            `userId`                        channel and
+                                                                                            persist
+                                                                                            relationship.
+  ---------------------------------------------------------------------------------------------------------
+
+### Authentication example
+
+Request:
+
+``` json
+{
+  "username": "groupadmin",
+  "password": "admin123"
+}
+```
+
+Successful response:
+
+``` json
+{
+  "valid": true,
+  "id": 2,
+  "username": "groupadmin",
+  "role": "groupAdmin",
+  "groups": [1],
+  "channels": [1]
+}
+```
+
+Invalid login:
+
+``` json
+{
+  "valid": false
+}
+```
+
+### Registration example
+
+``` json
+{
+  "username": "newuser",
+  "password": "password123"
+}
+```
+
+The server creates a regular user with empty group/channel assignments.
+Duplicate usernames are rejected.
+
+### Group creation example
+
+``` json
+{
+  "name": "Cyber Security",
+  "description": "Cyber security discussion group"
+}
+```
+
+This is a Phase 1 administration prototype. In the completed
+application, normal group creation is tied to an approved request and
+the requester becomes a Group Admin.
+
+### Channel creation example
+
+``` json
+{
+  "name": "Security Chat",
+  "groupId": 1
+}
+```
+
+The group must exist.
+
+## 3.2 Proposed Phase 2 API
+
+These routes describe proposed API areas; exact names may be refined
+during implementation.
+
+  -------------------------------------------------------------------------------------------------
+  Method                  Proposed Route                                    Purpose
+  ----------------------- ------------------------------------------------- -----------------------
+  POST                    `/api/group-requests`                             Submit a group creation
+                                                                            request.
+
+  GET                     `/api/group-requests`                             Super Admin reviews
+                                                                            group requests.
+
+  PUT                     `/api/group-requests/:requestId`                  Approve/reject a group
+                                                                            request.
+
+  POST                    `/api/groups/:groupId/join-requests`              Request group
+                                                                            membership.
+
+  GET                     `/api/groups/:groupId/join-requests`              Relevant Group Admin
+                                                                            reviews membership
+                                                                            requests.
+
+  PUT                     `/api/groups/:groupId/join-requests/:requestId`   Approve/reject
+                                                                            membership request.
+
+  POST                    `/api/channel-requests`                           Submit a channel
+                                                                            request where required.
+
+  PUT                     `/api/channel-requests/:requestId`                Approve/reject a
+                                                                            channel request.
+
+  GET                     `/api/channels/:channelId/messages`               Retrieve channel
+                                                                            messages.
+
+  POST                    `/api/channels/:channelId/messages`               Persist/send a message
+                                                                            as required by the
+                                                                            final design.
+  -------------------------------------------------------------------------------------------------
+
+Socket.IO events will complement REST for real-time room and message
+behaviour.
+
+------------------------------------------------------------------------
+
+# 4. Proposed Angular Architecture
+
+## 4.1 Implemented Phase 1 Components
+
+  Component     Purpose
+  ------------- -------------------------------------------------
+  `App`         Root component/router outlet.
+  `Login`       Authentication interface.
+  `Register`    User registration.
+  `Dashboard`   Role-specific dashboard.
+  `Navbar`      Navigation, username, and logout.
+  `Users`       Permitted user administration view.
+  `Groups`      Group display and permitted Phase 1 controls.
+  `Channels`    Channel display and permitted Phase 1 controls.
+
+## 4.2 Services and Guard
+
+**AuthService** sends login requests, reads the LocalStorage user, and
+handles logout.
+
+**DataService** handles Phase 1 REST communication for users,
+registration, groups, group assignment, channels, and channel
+assignment.
+
+**authGuard** checks for the LocalStorage `user` item and redirects
+unauthenticated users to `/login`.
+
+## 4.3 Implemented Routes
+
+  Route          Component   Access
+  -------------- ----------- ----------------------------------------
+  `/login`       Login       Public
+  `/register`    Register    Public
+  `/dashboard`   Dashboard   Authenticated
+  `/users`       Users       Super Admin administration
+  `/groups`      Groups      Authenticated; controls depend on role
+  `/channels`    Channels    Authenticated; controls depend on role
+
+The empty path redirects to `/login`.
+
+## 4.4 Proposed Phase 2 Angular Extensions
+
+Planned additions include components/services/models for group requests,
+membership requests, channel requests, approvals, profile/account
+management, chat rooms, messages, administration/moderation, and
+Socket.IO communication.
+
+Proposed models include `User`, `Group`, `Channel`, `GroupRequest`,
+`MembershipRequest`, `ChannelRequest`, and `Message`.
+
+These are proposed elements, not claimed as implemented Phase 1 source
+files.
+
+## 4.5 Data Flow
+
+``` text
+Angular Component
+        ↓
+AuthService / DataService
+        ↓
+HttpClient
+        ↓
+Express REST API
+        ↓
+In-memory server data
+        ↓
+data.json when data changes
+```
+
+------------------------------------------------------------------------
+
+# 5. Git Development Strategy
+
+**Repository:** https://github.com/radhika1025a-cyber/Fabulari_Chat_App
+
+``` text
+RadhikaAgarwal_s5423984_FabulariApp/
+├── client/
+├── server/
+│   └── data/data.json
+├── images/
+├── Fabulari_storyboards_s5423984.drawio
+├── Phase1.md
+└── .gitignore
+```
+
+  -----------------------------------------------------------------------
+  Practice                            Approach
+  ----------------------------------- -----------------------------------
+  Main branch                         Keep stable and working.
+
+  Development                         Make changes in logical
+                                      units/branches where appropriate.
+
+  Commits                             Use clear messages for meaningful
+                                      changes.
+
+  Testing                             Test important functionality before
+                                      committing/pushing.
+
+  Conflicts                           Review and resolve conflicts rather
+                                      than overwriting blindly.
+
+  `.gitignore`                        Exclude generated/unnecessary files
+                                      such as `node_modules`, Angular
+                                      cache, editor settings, and
+                                      environment files.
+
+  Remote                              Push development to the private
+                                      GitHub repository at appropriate
+                                      intervals.
+  -----------------------------------------------------------------------
+
+Git history provides evidence of the development process rather than
+only the final state.
+
+------------------------------------------------------------------------
+
+# 6. Phase 1 UI and Permission Prototype
+
+A regular **User** can access Dashboard, Groups, and Channels.
+Administrative user management is not displayed. Later request/chat
+functionality may appear as prototype or disabled controls.
+
+A **Group Admin** receives management controls relevant to groups they
+administer. Phase 1 demonstrates membership administration, channel
+creation, and channel membership administration. Phase 2 will add the
+official request approval workflows.
+
+A **Super Admin** receives system-level administration UI, including the
+Users view and the Phase 1 group administration prototype. In the final
+application, group creation is driven by approved requests.
+
+------------------------------------------------------------------------
+
+# 7. Design Documents and Storyboards
+
+The editable source is `Fabulari_storyboards_s5423984.drawio`. PNG
+exports are stored in `images/`.
+
+## 7.1 Login
+
+![Login Storyboard](images/Login.drawio.png)
+
+Provides username/password inputs, login, and navigation to
+registration.
+
+## 7.2 Register
+
+![Register Storyboard](images/Register.drawio.png)
+
+Provides registration inputs and navigation back to login.
+
+## 7.3 User Dashboard
+
+![User Dashboard Storyboard](images/User%20Dashboard.drawio.png)
+
+Shows user-level navigation and proposed controls for requests and chat.
+
+## 7.4 Group Admin Dashboard
+
+![Group Admin Dashboard
+Storyboard](images/Group%20Admin%20Dashboard.drawio.png)
+
+Shows group/channel management navigation and proposed later controls.
+
+## 7.5 Super Admin Dashboard
+
+![Super Admin Dashboard
+Storyboard](images/Super%20Admin%20Dashboard.drawio.png)
+
+Shows system-level administration and proposed request/audit
+functionality.
+
+## 7.6 Group Management
+
+![Group Management Storyboard](images/Group%20Management.drawio.png)
+
+Shows available groups, group creation, and Phase 1 user-to-group
+assignment. The direct assignment control is explicitly identified as a
+Phase 1 prototype, while the storyboard records the planned
+request-driven creation workflow.
+
+## 7.7 Channel Management
+
+![Channel Management Storyboard](images/Channel%20Management.drawio.png)
+
+Shows available channels, channel creation, parent-group selection, and
+Phase 1 user-to-channel assignment. The direct assignment control is
+explicitly identified as a Phase 1 prototype.
+
+## 7.8 Responsive Design
+
+![Responsive Design Storyboard](images/Responsive%20Design.drawio.png)
+
+Shows the proposed desktop and mobile layouts using Bootstrap. Controls
+can reorganize vertically on narrower screens instead of relying on a
+fixed desktop-only layout.
+
+------------------------------------------------------------------------
+
+# 8. Phase 1 Summary
+
+Phase 1 establishes the Fabulari foundation through requirements
+documentation, REST API planning, Angular architecture, storyboards,
+role-based UI, basic authentication, LocalStorage user state,
+user/group/channel administration demonstrations, JSON serialization,
+and persistent server-side storage.
+
+MongoDB, Socket.IO real-time chat, and the complete request/approval
+workflows are intentionally planned for Phase 2 rather than being
+falsely represented as completed Phase 1 functionality.

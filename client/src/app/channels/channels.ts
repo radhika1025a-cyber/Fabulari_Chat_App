@@ -50,10 +50,7 @@ export class Channels implements OnInit {
       localStorage.getItem('user');
 
     if (storedUser) {
-
-      this.user =
-        JSON.parse(storedUser);
-
+      this.user = JSON.parse(storedUser);
     }
 
   }
@@ -292,7 +289,8 @@ export class Channels implements OnInit {
     }
 
     return this.groups.filter(
-      group => this.user?.groups.includes(group.id)
+      group =>
+        group.admins.includes(this.user?.id)
     );
 
   }
@@ -304,9 +302,18 @@ export class Channels implements OnInit {
       return this.channels;
     }
 
+    const adminGroupIds = this.groups
+      .filter(
+        group =>
+          group.admins.includes(this.user?.id)
+      )
+      .map(
+        group => group.id
+      );
+
     return this.channels.filter(
       channel =>
-        this.user?.groups.includes(channel.groupId)
+        adminGroupIds.includes(channel.groupId)
     );
 
   }

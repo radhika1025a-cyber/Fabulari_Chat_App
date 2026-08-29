@@ -1,4 +1,9 @@
-import { Service } from '@angular/core';
+export interface User {
 
-@Service()
-export class User {}
+  id: number;
+  username: string;
+  role: string;
+  groups: number[];
+  channels: number[];
+
+}

@@ -1,4 +1,8 @@
-import { Service } from '@angular/core';
+export interface Channel {
 
-@Service()
-export class Channel {}
+  id: number;
+  name: string;
+  groupId: number;
+  members: number[];
+
+}

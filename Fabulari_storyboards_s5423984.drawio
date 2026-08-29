@@ -217,7 +217,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="-VJ8liNKBg5FsYrPqOU_" name="Group Management">
-    <mxGraphModel dx="1202" dy="852" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1484" dy="852" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -260,8 +260,8 @@
         <mxCell id="LpEUj1Bzo9ZB-g7f0QsD-15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Create Group" vertex="1">
           <mxGeometry height="30" width="90" x="60" y="510" as="geometry" />
         </mxCell>
-        <mxCell id="LpEUj1Bzo9ZB-g7f0QsD-17" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Creating a Group: Only Super Admins can do this" vertex="1">
-          <mxGeometry height="30" width="280" x="50" y="330" as="geometry" />
+        <mxCell id="LpEUj1Bzo9ZB-g7f0QsD-17" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Group Creation: Super Admin actions an approved user request" vertex="1">
+          <mxGeometry height="30" width="360" x="50" y="330" as="geometry" />
         </mxCell>
         <mxCell id="LpEUj1Bzo9ZB-g7f0QsD-18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
           <mxGeometry height="140" width="740" x="50" y="650" as="geometry" />
@@ -284,14 +284,14 @@
         <mxCell id="LpEUj1Bzo9ZB-g7f0QsD-27" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Assign" vertex="1">
           <mxGeometry height="30" width="120" x="640" y="730" as="geometry" />
         </mxCell>
-        <mxCell id="LpEUj1Bzo9ZB-g7f0QsD-28" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Assign User to a Group: A Group Admin or Super Admin can do this" vertex="1">
-          <mxGeometry height="30" width="380" x="50" y="610" as="geometry" />
+        <mxCell id="LpEUj1Bzo9ZB-g7f0QsD-28" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Phase 1 Prototype: Admin assignment demonstrates user-to-group membership" vertex="1">
+          <mxGeometry height="30" width="450" x="50" y="610" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram name="Channel Management" id="qRxy_Cl5EFzHL2JB3FSI">
-    <mxGraphModel dx="1460" dy="1034" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1261" dy="724" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="PaRbPR8xbPsiwHOQbUEf-0" />
         <mxCell id="PaRbPR8xbPsiwHOQbUEf-1" parent="PaRbPR8xbPsiwHOQbUEf-0" />
@@ -316,8 +316,8 @@
         <mxCell id="PaRbPR8xbPsiwHOQbUEf-10" parent="PaRbPR8xbPsiwHOQbUEf-1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;" value="Channel Name" vertex="1">
           <mxGeometry height="30" width="110" x="65" y="420" as="geometry" />
         </mxCell>
-        <mxCell id="PaRbPR8xbPsiwHOQbUEf-15" parent="PaRbPR8xbPsiwHOQbUEf-1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Creating a Channel: Only Group Admins can do this" vertex="1">
-          <mxGeometry height="30" width="280" x="50" y="330" as="geometry" />
+        <mxCell id="PaRbPR8xbPsiwHOQbUEf-15" parent="PaRbPR8xbPsiwHOQbUEf-1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Channel Creation: Group Admin actions an approved channel request" vertex="1">
+          <mxGeometry height="30" width="380" x="50" y="330" as="geometry" />
         </mxCell>
         <mxCell id="PaRbPR8xbPsiwHOQbUEf-16" parent="PaRbPR8xbPsiwHOQbUEf-1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
           <mxGeometry height="140" width="740" x="50" y="600" as="geometry" />
@@ -340,8 +340,8 @@
         <mxCell id="PaRbPR8xbPsiwHOQbUEf-22" parent="PaRbPR8xbPsiwHOQbUEf-1" style="rounded=1;whiteSpace=wrap;html=1;" value="Assign" vertex="1">
           <mxGeometry height="30" width="120" x="640" y="680" as="geometry" />
         </mxCell>
-        <mxCell id="PaRbPR8xbPsiwHOQbUEf-23" parent="PaRbPR8xbPsiwHOQbUEf-1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Assign User to a Channel: A Group Admin or Super Admin can do this" vertex="1">
-          <mxGeometry height="30" width="380" x="50" y="560" as="geometry" />
+        <mxCell id="PaRbPR8xbPsiwHOQbUEf-23" parent="PaRbPR8xbPsiwHOQbUEf-1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Phase 1 Prototype: Admin assignment demonstrates user-to-channel membership" vertex="1">
+          <mxGeometry height="30" width="442.5" x="50" y="560" as="geometry" />
         </mxCell>
         <mxCell id="KnKoJ5AeeKxW9oRQPP-G-0" parent="PaRbPR8xbPsiwHOQbUEf-1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Name" vertex="1">
           <mxGeometry height="30" width="60" x="70" y="170" as="geometry" />
@@ -383,14 +383,14 @@
     </mxGraphModel>
   </diagram>
   <diagram id="ibvzRzfcx_ytg8Us_TzQ" name="Responsive Design">
-    <mxGraphModel dx="1703" dy="1207" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1801" dy="1034" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="dhBWqkEwjjY5EzcSoVp2-1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=17;" value="Responsive Design" vertex="1">
           <mxGeometry height="30" width="150" x="50" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="dhBWqkEwjjY5EzcSoVp2-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;" value="Bootstrap responsive layout allows the interface to adapt to different screen sizes." vertex="1">
+        <mxCell id="dhBWqkEwjjY5EzcSoVp2-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;" value="Proposed responsive layout for desktop and mobile screen sizes using Bootstrap." vertex="1">
           <mxGeometry height="30" width="675" x="50" y="75" as="geometry" />
         </mxCell>
         <mxCell id="mdtkNkkUySnB3i5zcw_v-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">

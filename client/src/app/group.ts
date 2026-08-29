@@ -1,4 +1,9 @@
-import { Service } from '@angular/core';
+export interface Group {
 
-@Service()
-export class Group {}
+  id: number;
+  name: string;
+  description: string;
+  members: number[];
+  admins: number[];
+
+}

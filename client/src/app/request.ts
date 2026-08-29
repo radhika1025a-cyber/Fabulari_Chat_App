@@ -1,4 +1,8 @@
-import { Service } from '@angular/core';
+export interface Request {
 
-@Service()
-export class Request {}
+  id: number;
+  userId: number;
+  type: string;
+  status: string;
+
+}
