@@ -31,6 +31,12 @@ the logged-in user.
 
 **Repository:** https://github.com/radhika1025a-cyber/Fabulari_Chat_App
 
+Development for Phase 1 is carried out on the `feature/phase1` branch.
+This keeps Phase 1 development separate from the stable main branch
+while features are being implemented and tested. Changes are committed
+in logical units with descriptive commit messages and pushed to the
+remote repository so the development history is preserved.
+
 ``` text
 RadhikaAgarwal_s5423984_FabulariApp/
 ├── client/
@@ -181,7 +187,7 @@ only the final state.
 -   Group administration is determined by administrator IDs stored in
     each group's `admins` array.
 -   Request/approval workflows and real-time chat are planned for Phase
-    2.
+    2.  
 -   The final user model can include a unique email address and more
     complete authentication information.
 
@@ -408,7 +414,37 @@ unauthenticated users to `/login`.
 
 The empty path redirects to `/login`.
 
-## 5.4 Proposed Phase 2 Angular Extensions
+## 5.4 Angular Models and Data Representation
+
+Phase 1 keeps the client data representation simple and does not require
+separate Angular model files. The components and services work with
+user, group, and channel objects returned by the REST API. Their fields
+correspond to the structures documented in Section 4.
+
+  -----------------------------------------------------------------------
+  Data Object             Phase 1 Fields Used by  Representation
+                          Angular                 
+  ----------------------- ----------------------- -----------------------
+  User                    `id`, `username`,       Object returned by
+                          `role`, `groups`,       authentication/user
+                          `channels`              endpoints and stored in
+                                                  LocalStorage where
+                                                  required.
+
+  Group                   `id`, `name`,           Object returned by the
+                          `description`,          group endpoints.
+                          `members`, `admins`     
+
+  Channel                 `id`, `name`,           Object returned by the
+                          `groupId`, `members`    channel endpoints.
+  -----------------------------------------------------------------------
+
+For the completed application, dedicated models are proposed for `User`,
+`Group`, `Channel`, `GroupRequest`, `MembershipRequest`,
+`ChannelRequest`, and `Message`. These are proposed architectural
+elements and are not claimed as implemented Phase 1 files.
+
+## 5.5 Proposed Phase 2 Angular Extensions
 
 Planned additions include components/services/models for group requests,
 membership requests, channel requests, approvals, profile/account
@@ -421,7 +457,7 @@ Proposed models include `User`, `Group`, `Channel`, `GroupRequest`,
 These are proposed elements, not claimed as implemented Phase 1 source
 files.
 
-## 5.5 Data Flow
+## 5.6 Data Flow
 
 ``` text
 Angular Component
@@ -444,6 +480,9 @@ data.json when data changes
 The Angular frontend communicates with the Express backend through
 routes mounted under `/api`. Angular runs on port `4200`, Node.js on
 port `3000`, and CORS allows communication between them.
+
+The implemented Phase 1 API table below documents each route's HTTP
+method, route, request parameters/body, return value, and purpose.
 
 ## 6.1 Implemented Phase 1 API
 
@@ -562,47 +601,47 @@ The group must exist.
 These routes describe proposed API areas; exact names may be refined
 during implementation.
 
-  ---------------------------------------------------------------------------------
-  Method         Proposed Route                                    Purpose
-  -------------- ------------------------------------------------- ----------------
-  POST           `/api/group-requests`                             Submit a group
-                                                                   creation
-                                                                   request.
+  -------------------------------------------------------------------------------
+  Method       Proposed Route                                    Purpose
+  ------------ ------------------------------------------------- ----------------
+  POST         `/api/group-requests`                             Submit a group
+                                                                 creation
+                                                                 request.
 
-  GET            `/api/group-requests`                             Super Admin
-                                                                   reviews group
-                                                                   requests.
+  GET          `/api/group-requests`                             Super Admin
+                                                                 reviews group
+                                                                 requests.
 
-  PUT            `/api/group-requests/:requestId`                  Approve/reject a
-                                                                   group request.
+  PUT          `/api/group-requests/:requestId`                  Approve/reject a
+                                                                 group request.
 
-  POST           `/api/groups/:groupId/join-requests`              Request group
-                                                                   membership.
+  POST         `/api/groups/:groupId/join-requests`              Request group
+                                                                 membership.
 
-  GET            `/api/groups/:groupId/join-requests`              Relevant Group
-                                                                   Admin reviews
-                                                                   membership
-                                                                   requests.
+  GET          `/api/groups/:groupId/join-requests`              Relevant Group
+                                                                 Admin reviews
+                                                                 membership
+                                                                 requests.
 
-  PUT            `/api/groups/:groupId/join-requests/:requestId`   Approve/reject
-                                                                   membership
-                                                                   request.
+  PUT          `/api/groups/:groupId/join-requests/:requestId`   Approve/reject
+                                                                 membership
+                                                                 request.
 
-  POST           `/api/channel-requests`                           Submit a channel
-                                                                   request where
-                                                                   required.
+  POST         `/api/channel-requests`                           Submit a channel
+                                                                 request where
+                                                                 required.
 
-  PUT            `/api/channel-requests/:requestId`                Approve/reject a
-                                                                   channel request.
+  PUT          `/api/channel-requests/:requestId`                Approve/reject a
+                                                                 channel request.
 
-  GET            `/api/channels/:channelId/messages`               Retrieve channel
-                                                                   messages.
+  GET          `/api/channels/:channelId/messages`               Retrieve channel
+                                                                 messages.
 
-  POST           `/api/channels/:channelId/messages`               Persist/send a
-                                                                   message as
-                                                                   required by the
-                                                                   final design.
-  ---------------------------------------------------------------------------------
+  POST         `/api/channels/:channelId/messages`               Persist/send a
+                                                                 message as
+                                                                 required by the
+                                                                 final design.
+  -------------------------------------------------------------------------------
 
 Socket.IO events will complement REST for real-time room and message
 behaviour.
