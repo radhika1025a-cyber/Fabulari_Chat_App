@@ -533,45 +533,43 @@ application, group creation is driven by approved requests.
 # 7. Design Documents and Storyboards
 
 The editable source is `Fabulari_storyboards_s5423984.drawio`. PNG
-exports are stored in `images/`.
+exports are stored in `design/`.
 
 ## 7.1 Login
 
-![Login Storyboard](images/Login.drawio.png)
+![Login Storyboard](design/Login.drawio.png)
 
 Provides username/password inputs, login, and navigation to
 registration.
 
 ## 7.2 Register
 
-![Register Storyboard](images/Register.drawio.png)
+![Register Storyboard](design/Register.drawio.png)
 
 Provides registration inputs and navigation back to login.
 
 ## 7.3 User Dashboard
 
-![User Dashboard Storyboard](images/User%20Dashboard.drawio.png)
+![User Dashboard Storyboard](design/User%20Dashboard.drawio.png)
 
 Shows user-level navigation and proposed controls for requests and chat.
 
 ## 7.4 Group Admin Dashboard
 
-![Group Admin Dashboard
-Storyboard](images/Group%20Admin%20Dashboard.drawio.png)
+![Group Admin Dashboard Storyboard](design/Group%20Admin%20Dashboard.drawio.png)
 
 Shows group/channel management navigation and proposed later controls.
 
 ## 7.5 Super Admin Dashboard
 
-![Super Admin Dashboard
-Storyboard](images/Super%20Admin%20Dashboard.drawio.png)
+![Super Admin Dashboard Storyboard](design/Super%20Admin%20Dashboard.drawio.png)
 
 Shows system-level administration and proposed request/audit
 functionality.
 
 ## 7.6 Group Management
 
-![Group Management Storyboard](images/Group%20Management.drawio.png)
+![Group Management Storyboard](design/Group%20Management.drawio.png)
 
 Shows available groups, group creation, and Phase 1 user-to-group
 assignment. The direct assignment control is explicitly identified as a
@@ -580,7 +578,7 @@ request-driven creation workflow.
 
 ## 7.7 Channel Management
 
-![Channel Management Storyboard](images/Channel%20Management.drawio.png)
+![Channel Management Storyboard](design/Channel%20Management.drawio.png)
 
 Shows available channels, channel creation, parent-group selection, and
 Phase 1 user-to-channel assignment. The direct assignment control is
@@ -588,7 +586,7 @@ explicitly identified as a Phase 1 prototype.
 
 ## 7.8 Responsive Design
 
-![Responsive Design Storyboard](images/Responsive%20Design.drawio.png)
+![Responsive Design Storyboard](design/Responsive%20Design.drawio.png)
 
 Shows the proposed desktop and mobile layouts using Bootstrap. Controls
 can reorganize vertically on narrower screens instead of relying on a
