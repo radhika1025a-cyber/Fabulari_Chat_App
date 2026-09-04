@@ -1,0 +1,29 @@
+.navbar {
+  min-height: 58px;
+  background-color: #ffffff !important;
+}
+
+.navbar-logo {
+  width: 150px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.navbar-brand {
+  margin-right: 1.5rem;
+}
+
+.nav-link {
+  color: #212529 !important;
+  font-weight: 500;
+}
+
+.nav-link:hover {
+  color: #0d6efd !important;
+}
+
+.navbar-text {
+  color: #212529 !important;
+  font-weight: 500;
+}
