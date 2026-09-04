@@ -1,58 +1,22 @@
 {
   "users": [
     {
-      "id": 1,
-      "username": "user1",
-      "password": "password123",
-      "role": "user",
-      "groups": [
-        1
-      ],
-      "channels": []
-    },
-    {
-      "id": 2,
-      "username": "groupadmin",
-      "password": "admin123",
-      "role": "groupAdmin",
-      "groups": [
-        1
-      ],
-      "channels": [
-        1
-      ]
-    },
-    {
-      "id": 3,
+      "id": 1788493382563,
       "username": "superadmin",
       "password": "super123",
       "role": "superAdmin",
       "groups": [],
       "channels": []
+    },
+    {
+      "id": 1788493401276,
+      "username": "user1",
+      "password": "password123",
+      "role": "user",
+      "groups": [],
+      "channels": []
     }
   ],
-  "groups": [
-    {
-      "id": 1,
-      "name": "General",
-      "description": "General discussion group",
-      "members": [
-        2,
-        1
-      ],
-      "admins": [
-        2
-      ]
-    }
-  ],
-  "channels": [
-    {
-      "id": 1,
-      "name": "General Chat",
-      "groupId": 1,
-      "members": [
-        2
-      ]
-    }
-  ]
+  "groups": [],
+  "channels": []
 }

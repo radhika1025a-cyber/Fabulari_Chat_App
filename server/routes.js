@@ -7,16 +7,80 @@ const router = express.Router();
 const filePath = path.join(__dirname, 'data', 'data.json');
 
 
+// DEFAULT DATA
+
+function getDefaultData() {
+
+  return {
+    users: [],
+    groups: [],
+    channels: []
+  };
+
+}
+
+
 // LOAD DATA WHEN SERVER STARTS
 
-let data = JSON.parse(
-  fs.readFileSync(filePath, 'utf8')
-);
+function loadData() {
+
+  try {
+
+    // If the file does not exist, start with empty data
+    if (!fs.existsSync(filePath)) {
+      return getDefaultData();
+    }
+
+    const fileContents = fs.readFileSync(
+      filePath,
+      'utf8'
+    );
+
+    // If the file exists but is empty, start with empty data
+    if (!fileContents.trim()) {
+      return getDefaultData();
+    }
+
+    const loadedData = JSON.parse(fileContents);
+
+    // Make sure all required arrays exist
+    return {
+      users: loadedData.users || [],
+      groups: loadedData.groups || [],
+      channels: loadedData.channels || []
+    };
+
+  } catch (error) {
+
+    console.error(
+      'Unable to load data.json. Starting with empty data.'
+    );
+
+    return getDefaultData();
+
+  }
+
+}
+
+
+let data = loadData();
 
 
 // SAVE DATA AFTER CHANGES
 
 function saveData() {
+
+  const dataFolder = path.dirname(filePath);
+
+  // Recreate the data folder if required
+  if (!fs.existsSync(dataFolder)) {
+    fs.mkdirSync(
+      dataFolder,
+      {
+        recursive: true
+      }
+    );
+  }
 
   fs.writeFileSync(
     filePath,
@@ -24,6 +88,17 @@ function saveData() {
   );
 
 }
+
+
+// CHECK BOOTSTRAP STATUS
+
+router.get('/bootstrap-status', (req, res) => {
+
+  res.json({
+    bootstrapRequired: data.users.length === 0
+  });
+
+});
 
 
 // LOGIN
@@ -101,11 +176,14 @@ router.post('/users', (req, res) => {
 
   }
 
+  // First registered account becomes the Super Admin
+  const isFirstUser = data.users.length === 0;
+
   const newUser = {
     id: Date.now(),
     username: username,
     password: password,
-    role: 'user',
+    role: isFirstUser ? 'superAdmin' : 'user',
     groups: [],
     channels: []
   };
@@ -115,7 +193,10 @@ router.post('/users', (req, res) => {
   saveData();
 
   res.json({
-    message: 'User registered'
+    message: isFirstUser
+      ? 'Super Admin account created'
+      : 'User registered',
+    role: newUser.role
   });
 
 });

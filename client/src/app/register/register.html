@@ -18,9 +18,29 @@
 
           </div>
 
-          <h2 class="text-center mb-4">
-            Register
-          </h2>
+
+          @if(bootstrapRequired()){
+
+            <h2 class="text-center mb-3">
+              Create Super Admin
+            </h2>
+
+            <div class="alert alert-info">
+
+              No users currently exist.
+              The first account will become the
+              Super Admin.
+
+            </div>
+
+          } @else {
+
+            <h2 class="text-center mb-4">
+              Register
+            </h2>
+
+          }
+
 
           <form (ngSubmit)="register()">
 
@@ -90,7 +110,15 @@
               type="submit"
               class="btn btn-primary w-100">
 
-              Register
+              @if(bootstrapRequired()){
+
+                Create Super Admin
+
+              } @else {
+
+                Register
+
+              }
 
             </button>
 
