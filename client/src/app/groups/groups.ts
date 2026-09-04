@@ -19,6 +19,8 @@ import { DataService } from '../data';
 export class Groups implements OnInit {
 
   groups: any[] = [];
+  users: any[] = [];
+
   groupRequests: any[] = [];
   groupJoinRequests: any[] = [];
 
@@ -58,9 +60,52 @@ export class Groups implements OnInit {
 
   ngOnInit(): void {
 
+    this.refreshCurrentUser();
+    this.getUsers();
     this.getGroups();
     this.getGroupRequests();
     this.getGroupJoinRequests();
+
+  }
+
+
+  refreshCurrentUser() {
+
+    if (!this.user?.id) {
+      return;
+    }
+
+    this.dataService.getUser(this.user.id)
+      .subscribe({
+
+        next: (user) => {
+
+          this.user = user;
+
+          localStorage.setItem(
+            'user',
+            JSON.stringify(user)
+          );
+
+        }
+
+      });
+
+  }
+
+
+  getUsers() {
+
+    this.dataService.getUsers()
+      .subscribe({
+
+        next: (users: any[]) => {
+
+          this.users = users;
+
+        }
+
+      });
 
   }
 
@@ -250,6 +295,7 @@ export class Groups implements OnInit {
         this.actioning.set(false);
 
         this.getGroups();
+        this.getUsers();
         this.getGroupRequests();
 
       },
@@ -384,6 +430,7 @@ export class Groups implements OnInit {
 
         this.actioning.set(false);
 
+        this.getUsers();
         this.getGroups();
         this.getGroupJoinRequests();
 
@@ -463,6 +510,102 @@ export class Groups implements OnInit {
   }
 
 
+  promoteMember(
+    groupId: number,
+    userId: number
+  ) {
+
+    this.message.set('');
+    this.errorMessage.set('');
+
+    this.actioning.set(true);
+
+    this.dataService.updateGroupAdmin(
+      groupId,
+      userId,
+      this.user.id,
+      'promote'
+    )
+    .subscribe({
+
+      next: () => {
+
+        this.message.set(
+          'User promoted to Group Admin.'
+        );
+
+        this.actioning.set(false);
+
+        this.getGroups();
+        this.getUsers();
+        this.refreshCurrentUser();
+
+      },
+
+      error: (error) => {
+
+        this.errorMessage.set(
+          error.error?.message ||
+          'Unable to promote user.'
+        );
+
+        this.actioning.set(false);
+
+      }
+
+    });
+
+  }
+
+
+  demoteAdmin(
+    groupId: number,
+    userId: number
+  ) {
+
+    this.message.set('');
+    this.errorMessage.set('');
+
+    this.actioning.set(true);
+
+    this.dataService.updateGroupAdmin(
+      groupId,
+      userId,
+      this.user.id,
+      'demote'
+    )
+    .subscribe({
+
+      next: () => {
+
+        this.message.set(
+          'Group Admin demoted successfully.'
+        );
+
+        this.actioning.set(false);
+
+        this.getGroups();
+        this.getUsers();
+        this.refreshCurrentUser();
+
+      },
+
+      error: (error) => {
+
+        this.errorMessage.set(
+          error.error?.message ||
+          'Unable to demote Group Admin.'
+        );
+
+        this.actioning.set(false);
+
+      }
+
+    });
+
+  }
+
+
   getMyRequests() {
 
     return this.groupRequests.filter(
@@ -513,6 +656,37 @@ export class Groups implements OnInit {
   }
 
 
+  getGroupMembers(group: any) {
+
+    return this.users.filter(
+      user =>
+        group.members.includes(user.id)
+    );
+
+  }
+
+
+  isGroupAdmin(group: any) {
+
+    return group.admins.includes(
+      this.user?.id
+    );
+
+  }
+
+
+  isMemberAdmin(
+    group: any,
+    userId: number
+  ) {
+
+    return group.admins.includes(
+      userId
+    );
+
+  }
+
+
   isMember(group: any) {
 
     return group.members.includes(
@@ -524,11 +698,11 @@ export class Groups implements OnInit {
 
   hasPendingJoinRequest(groupId: number) {
 
-  return this.groupJoinRequests.some(
-    request =>
-      request.groupId === groupId &&
-      request.requesterId === this.user?.id &&
-      request.status === 'pending'
+    return this.groupJoinRequests.some(
+      request =>
+        request.groupId === groupId &&
+        request.requesterId === this.user?.id &&
+        request.status === 'pending'
     );
 
   }

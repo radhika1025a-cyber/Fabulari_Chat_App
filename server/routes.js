@@ -1792,5 +1792,245 @@ router.put(
   }
 );
 
+// GET SINGLE USER
+
+router.get(
+  '/users/:userId',
+  (req, res) => {
+
+    const userId =
+      Number(
+        req.params.userId
+      );
+
+
+    const user =
+      data.users.find(
+        user =>
+          user.id === userId
+      );
+
+
+    if (!user) {
+
+      return res.status(404).json({
+        message:
+          'User not found'
+      });
+
+    }
+
+
+    res.json({
+
+      valid: true,
+
+      id:
+        user.id,
+
+      username:
+        user.username,
+
+      dob:
+        user.dob,
+
+      age:
+        calculateAge(
+          user.dob
+        ),
+
+      role:
+        user.role,
+
+      groups:
+        user.groups,
+
+      channels:
+        user.channels
+
+    });
+
+  }
+);
+
+// PROMOTE OR DEMOTE GROUP ADMIN
+
+router.put(
+  '/groups/:groupId/admins/:userId',
+  (req, res) => {
+
+    const groupId =
+      Number(
+        req.params.groupId
+      );
+
+    const userId =
+      Number(
+        req.params.userId
+      );
+
+    const adminId =
+      Number(
+        req.body.adminId
+      );
+
+    const action =
+      req.body.action;
+
+
+    const group =
+      data.groups.find(
+        group =>
+          group.id === groupId
+      );
+
+
+    const user =
+      data.users.find(
+        user =>
+          user.id === userId
+      );
+
+
+    if (!group || !user) {
+
+      return res.status(404).json({
+        message:
+          'User or group not found'
+      });
+
+    }
+
+
+    if (
+      !group.admins.includes(
+        adminId
+      )
+    ) {
+
+      return res.status(403).json({
+        message:
+          'Only a Group Admin can change admin status'
+      });
+
+    }
+
+
+    if (
+      !group.members.includes(
+        userId
+      )
+    ) {
+
+      return res.status(400).json({
+        message:
+          'User must be a member of the group'
+      });
+
+    }
+
+
+    if (
+      action === 'promote'
+    ) {
+
+      if (
+        !group.admins.includes(
+          userId
+        )
+      ) {
+
+        group.admins.push(
+          userId
+        );
+
+      }
+
+
+      user.role =
+        'groupAdmin';
+
+
+      saveData();
+
+
+      return res.json({
+        message:
+          'User promoted to Group Admin'
+      });
+
+    }
+
+
+    if (
+      action === 'demote'
+    ) {
+
+      if (
+        !group.admins.includes(
+          userId
+        )
+      ) {
+
+        return res.status(400).json({
+          message:
+            'User is not a Group Admin'
+        });
+
+      }
+
+
+      if (
+        group.admins.length === 1
+      ) {
+
+        return res.status(400).json({
+          message:
+            'A group must always have at least one Group Admin'
+        });
+
+      }
+
+
+      group.admins =
+        group.admins.filter(
+          id =>
+            id !== userId
+        );
+
+
+      const stillAdmin =
+        data.groups.some(
+          group =>
+            group.admins.includes(
+              userId
+            )
+        );
+
+
+      user.role =
+        stillAdmin
+          ? 'groupAdmin'
+          : 'user';
+
+
+      saveData();
+
+
+      return res.json({
+        message:
+          'Group Admin demoted'
+      });
+
+    }
+
+
+    return res.status(400).json({
+      message:
+        'Invalid action'
+    });
+
+  }
+);
 
 module.exports = router;

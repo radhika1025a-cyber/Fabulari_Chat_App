@@ -34,6 +34,17 @@ export class DataService {
   }
 
 
+  getUser(userId: number) {
+
+    return this.http.get<any>(
+      this.url +
+      '/users/' +
+      userId
+    );
+
+  }
+
+
   registerUser(user: any) {
 
     return this.http.post<any>(
@@ -146,6 +157,31 @@ export class DataService {
 
         reason:
           reason
+      }
+    );
+
+  }
+
+
+  updateGroupAdmin(
+    groupId: number,
+    userId: number,
+    adminId: number,
+    action: string
+  ) {
+
+    return this.http.put<any>(
+      this.url +
+      '/groups/' +
+      groupId +
+      '/admins/' +
+      userId,
+      {
+        adminId:
+          adminId,
+
+        action:
+          action
       }
     );
 
