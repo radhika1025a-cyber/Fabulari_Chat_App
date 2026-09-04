@@ -6,4 +6,12 @@
 
 .card {
   border: none;
+  border-radius: 12px;
+}
+
+.auth-logo {
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+  display: inline-block;
 }
