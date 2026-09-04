@@ -15,7 +15,8 @@ function getDefaultData() {
     users: [],
     groups: [],
     channels: [],
-    groupRequests: []
+    groupRequests: [],
+    groupJoinRequests: []
   };
 
 }
@@ -46,7 +47,9 @@ function loadData() {
       groups: loadedData.groups || [],
       channels: loadedData.channels || [],
       groupRequests:
-        loadedData.groupRequests || []
+        loadedData.groupRequests || [],
+      groupJoinRequests:
+        loadedData.groupJoinRequests || []
     };
 
   } catch (error) {
@@ -99,8 +102,11 @@ function calculateAge(dob) {
     return null;
   }
 
-  const birthDate = new Date(dob);
-  const today = new Date();
+  const birthDate =
+    new Date(dob);
+
+  const today =
+    new Date();
 
   let age =
     today.getFullYear() -
@@ -114,7 +120,8 @@ function calculateAge(dob) {
     monthDifference < 0 ||
     (
       monthDifference === 0 &&
-      today.getDate() < birthDate.getDate()
+      today.getDate() <
+      birthDate.getDate()
     )
   ) {
 
@@ -146,14 +153,19 @@ router.get(
 
 router.post('/auth', (req, res) => {
 
-  const { username, password } =
-    req.body;
+  const {
+    username,
+    password
+  } = req.body;
 
-  const user = data.users.find(
-    user =>
-      user.username === username &&
-      user.password === password
-  );
+
+  const user =
+    data.users.find(
+      user =>
+        user.username === username &&
+        user.password === password
+    );
+
 
   if (!user) {
 
@@ -163,15 +175,26 @@ router.post('/auth', (req, res) => {
 
   }
 
+
   res.json({
+
     valid: true,
+
     id: user.id,
+
     username: user.username,
+
     dob: user.dob,
-    age: calculateAge(user.dob),
+
+    age:
+      calculateAge(user.dob),
+
     role: user.role,
+
     groups: user.groups,
+
     channels: user.channels
+
   });
 
 });
@@ -181,19 +204,35 @@ router.post('/auth', (req, res) => {
 
 router.get('/users', (req, res) => {
 
-  const users = data.users.map(
-    user => ({
+  const users =
+    data.users.map(
+      user => ({
 
-      id: user.id,
-      username: user.username,
-      dob: user.dob,
-      age: calculateAge(user.dob),
-      role: user.role,
-      groups: user.groups,
-      channels: user.channels
+        id: user.id,
 
-    })
-  );
+        username:
+          user.username,
+
+        dob:
+          user.dob,
+
+        age:
+          calculateAge(
+            user.dob
+          ),
+
+        role:
+          user.role,
+
+        groups:
+          user.groups,
+
+        channels:
+          user.channels
+
+      })
+    );
+
 
   res.json(users);
 
@@ -211,7 +250,11 @@ router.post('/users', (req, res) => {
   } = req.body;
 
 
-  if (!username || !password || !dob) {
+  if (
+    !username ||
+    !password ||
+    !dob
+  ) {
 
     return res.status(400).json({
       message:
@@ -243,7 +286,9 @@ router.post('/users', (req, res) => {
 
 
   if (
-    isNaN(birthDate.getTime()) ||
+    isNaN(
+      birthDate.getTime()
+    ) ||
     birthDate > new Date()
   ) {
 
@@ -281,7 +326,9 @@ router.post('/users', (req, res) => {
   };
 
 
-  data.users.push(newUser);
+  data.users.push(
+    newUser
+  );
 
   saveData();
 
@@ -293,7 +340,8 @@ router.post('/users', (req, res) => {
         ? 'Super Admin account created'
         : 'User registered',
 
-    role: newUser.role
+    role:
+      newUser.role
 
   });
 
@@ -304,7 +352,9 @@ router.post('/users', (req, res) => {
 
 router.get('/groups', (req, res) => {
 
-  res.json(data.groups);
+  res.json(
+    data.groups
+  );
 
 });
 
@@ -395,7 +445,8 @@ router.post(
       requesterId:
         requester.id,
 
-      name: name,
+      name:
+        name,
 
       description:
         description || '',
@@ -409,7 +460,8 @@ router.post(
       status:
         'pending',
 
-      reason: '',
+      reason:
+        '',
 
       createdAt:
         new Date().toISOString()
@@ -421,13 +473,18 @@ router.post(
       newRequest
     );
 
+
     saveData();
 
 
     res.json({
+
       message:
         'Group request submitted',
-      request: newRequest
+
+      request:
+        newRequest
+
     });
 
   }
@@ -451,18 +508,25 @@ router.get(
                 request.requesterId
             );
 
+
           return {
+
             ...request,
+
             requesterUsername:
               requester
                 ? requester.username
                 : 'Unknown'
+
           };
 
         }
       );
 
-    res.json(requests);
+
+    res.json(
+      requests
+    );
 
   }
 );
@@ -475,7 +539,9 @@ router.put(
   (req, res) => {
 
     const requestId =
-      Number(req.params.requestId);
+      Number(
+        req.params.requestId
+      );
 
     const {
       action,
@@ -486,7 +552,8 @@ router.put(
     const request =
       data.groupRequests.find(
         request =>
-          request.id === requestId
+          request.id ===
+          requestId
       );
 
 
@@ -513,7 +580,10 @@ router.put(
     }
 
 
-    if (action === 'reject') {
+    if (
+      action ===
+      'reject'
+    ) {
 
       if (!reason) {
 
@@ -524,6 +594,7 @@ router.put(
 
       }
 
+
       request.status =
         'rejected';
 
@@ -532,6 +603,7 @@ router.put(
 
       request.actionedAt =
         new Date().toISOString();
+
 
       saveData();
 
@@ -544,7 +616,10 @@ router.put(
     }
 
 
-    if (action !== 'approve') {
+    if (
+      action !==
+      'approve'
+    ) {
 
       return res.status(400).json({
         message:
@@ -574,7 +649,8 @@ router.put(
 
     const newGroup = {
 
-      id: Date.now(),
+      id:
+        Date.now(),
 
       name:
         request.name,
@@ -648,11 +724,442 @@ router.put(
 );
 
 
+// CREATE JOIN GROUP REQUEST
+
+router.post(
+  '/groups/:groupId/join-requests',
+  (req, res) => {
+
+    const groupId =
+      Number(
+        req.params.groupId
+      );
+
+    const requesterId =
+      Number(
+        req.body.requesterId
+      );
+
+
+    const group =
+      data.groups.find(
+        group =>
+          group.id === groupId
+      );
+
+
+    const requester =
+      data.users.find(
+        user =>
+          user.id === requesterId
+      );
+
+
+    if (!group) {
+
+      return res.status(404).json({
+        message:
+          'Group not found'
+      });
+
+    }
+
+
+    if (!requester) {
+
+      return res.status(404).json({
+        message:
+          'User not found'
+      });
+
+    }
+
+
+    if (
+      requester.role ===
+      'superAdmin'
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Super Admin cannot join groups'
+      });
+
+    }
+
+
+    if (
+      group.members.includes(
+        requesterId
+      )
+    ) {
+
+      return res.status(400).json({
+        message:
+          'You are already a member of this group'
+      });
+
+    }
+
+
+    const age =
+      calculateAge(
+        requester.dob
+      );
+
+
+    if (
+      age === null ||
+      age < group.minimumAge
+    ) {
+
+      return res.status(400).json({
+        message:
+          'You do not meet the minimum age requirement for this group'
+      });
+
+    }
+
+
+    const existingRequest =
+      data.groupJoinRequests.find(
+        request =>
+          request.groupId ===
+            groupId &&
+          request.requesterId ===
+            requesterId &&
+          request.status ===
+            'pending'
+      );
+
+
+    if (existingRequest) {
+
+      return res.status(400).json({
+        message:
+          'You already have a pending request for this group'
+      });
+
+    }
+
+
+    const newRequest = {
+
+      id:
+        Date.now(),
+
+      groupId:
+        groupId,
+
+      requesterId:
+        requesterId,
+
+      status:
+        'pending',
+
+      reason:
+        '',
+
+      createdAt:
+        new Date().toISOString()
+
+    };
+
+
+    data.groupJoinRequests.push(
+      newRequest
+    );
+
+
+    saveData();
+
+
+    res.json({
+
+      message:
+        'Join request submitted',
+
+      request:
+        newRequest
+
+    });
+
+  }
+);
+
+
+// GET JOIN GROUP REQUESTS
+
+router.get(
+  '/group-join-requests',
+  (req, res) => {
+
+    const requests =
+      data.groupJoinRequests.map(
+        request => {
+
+          const requester =
+            data.users.find(
+              user =>
+                user.id ===
+                request.requesterId
+            );
+
+
+          const group =
+            data.groups.find(
+              group =>
+                group.id ===
+                request.groupId
+            );
+
+
+          return {
+
+            ...request,
+
+            requesterUsername:
+              requester
+                ? requester.username
+                : 'Unknown',
+
+            groupName:
+              group
+                ? group.name
+                : 'Unknown'
+
+          };
+
+        }
+      );
+
+
+    res.json(
+      requests
+    );
+
+  }
+);
+
+
+// APPROVE OR REJECT JOIN GROUP REQUEST
+
+router.put(
+  '/group-join-requests/:requestId',
+  (req, res) => {
+
+    const requestId =
+      Number(
+        req.params.requestId
+      );
+
+    const {
+      action,
+      reason,
+      adminId
+    } = req.body;
+
+
+    const request =
+      data.groupJoinRequests.find(
+        request =>
+          request.id === requestId
+      );
+
+
+    if (!request) {
+
+      return res.status(404).json({
+        message:
+          'Join request not found'
+      });
+
+    }
+
+
+    if (
+      request.status !==
+      'pending'
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Request has already been actioned'
+      });
+
+    }
+
+
+    const group =
+      data.groups.find(
+        group =>
+          group.id ===
+          request.groupId
+      );
+
+
+    if (!group) {
+
+      return res.status(404).json({
+        message:
+          'Group not found'
+      });
+
+    }
+
+
+    if (
+      !group.admins.includes(
+        Number(adminId)
+      )
+    ) {
+
+      return res.status(403).json({
+        message:
+          'Only a Group Admin can action this request'
+      });
+
+    }
+
+
+    if (
+      action ===
+      'reject'
+    ) {
+
+      if (!reason) {
+
+        return res.status(400).json({
+          message:
+            'A rejection reason is required'
+        });
+
+      }
+
+
+      request.status =
+        'rejected';
+
+      request.reason =
+        reason;
+
+      request.actionedAt =
+        new Date().toISOString();
+
+
+      saveData();
+
+
+      return res.json({
+        message:
+          'Join request rejected'
+      });
+
+    }
+
+
+    if (
+      action !==
+      'approve'
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Invalid request action'
+      });
+
+    }
+
+
+    const requester =
+      data.users.find(
+        user =>
+          user.id ===
+          request.requesterId
+      );
+
+
+    if (!requester) {
+
+      return res.status(404).json({
+        message:
+          'Requesting user not found'
+      });
+
+    }
+
+
+    const age =
+      calculateAge(
+        requester.dob
+      );
+
+
+    if (
+      age === null ||
+      age < group.minimumAge
+    ) {
+
+      return res.status(400).json({
+        message:
+          'User no longer meets the minimum age requirement'
+      });
+
+    }
+
+
+    if (
+      !group.members.includes(
+        requester.id
+      )
+    ) {
+
+      group.members.push(
+        requester.id
+      );
+
+    }
+
+
+    if (
+      !requester.groups.includes(
+        group.id
+      )
+    ) {
+
+      requester.groups.push(
+        group.id
+      );
+
+    }
+
+
+    request.status =
+      'approved';
+
+    request.actionedAt =
+      new Date().toISOString();
+
+
+    saveData();
+
+
+    res.json({
+      message:
+        'Join request approved'
+    });
+
+  }
+);
+
+
 // GET CHANNELS
 
 router.get('/channels', (req, res) => {
 
-  res.json(data.channels);
+  res.json(
+    data.channels
+  );
 
 });
 
@@ -664,13 +1171,16 @@ router.post(
   (req, res) => {
 
     const groupId =
-      Number(req.body.groupId);
+      Number(
+        req.body.groupId
+      );
 
 
     const group =
       data.groups.find(
         group =>
-          group.id === groupId
+          group.id ===
+          groupId
       );
 
 
@@ -686,7 +1196,8 @@ router.post(
 
     const newChannel = {
 
-      id: Date.now(),
+      id:
+        Date.now(),
 
       name:
         req.body.name,
@@ -703,9 +1214,13 @@ router.post(
       newChannel
     );
 
+
     saveData();
 
-    res.json(newChannel);
+
+    res.json(
+      newChannel
+    );
 
   }
 );
@@ -731,18 +1246,23 @@ router.post(
     const channel =
       data.channels.find(
         channel =>
-          channel.id === channelId
+          channel.id ===
+          channelId
       );
 
 
     const user =
       data.users.find(
         user =>
-          user.id === userId
+          user.id ===
+          userId
       );
 
 
-    if (!channel || !user) {
+    if (
+      !channel ||
+      !user
+    ) {
 
       return res.status(404).json({
         message:

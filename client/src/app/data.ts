@@ -6,19 +6,15 @@ import { HttpClient } from '@angular/common/http';
 })
 export class DataService {
 
-  private url =
-    'http://localhost:3000/api';
+  private url = 'http://localhost:3000/api';
 
-  constructor(
-    private http: HttpClient
-  ) {}
+  constructor(private http: HttpClient) {}
 
 
   getBootstrapStatus() {
 
     return this.http.get<any>(
-      this.url +
-      '/bootstrap-status'
+      this.url + '/bootstrap-status'
     );
 
   }
@@ -27,8 +23,7 @@ export class DataService {
   getUsers() {
 
     return this.http.get<any[]>(
-      this.url +
-      '/users'
+      this.url + '/users'
     );
 
   }
@@ -37,8 +32,7 @@ export class DataService {
   registerUser(user: any) {
 
     return this.http.post<any>(
-      this.url +
-      '/users',
+      this.url + '/users',
       user
     );
 
@@ -48,20 +42,16 @@ export class DataService {
   getGroups() {
 
     return this.http.get<any[]>(
-      this.url +
-      '/groups'
+      this.url + '/groups'
     );
 
   }
 
 
-  createGroupRequest(
-    request: any
-  ) {
+  createGroupRequest(request: any) {
 
     return this.http.post<any>(
-      this.url +
-      '/group-requests',
+      this.url + '/group-requests',
       request
     );
 
@@ -71,8 +61,7 @@ export class DataService {
   getGroupRequests() {
 
     return this.http.get<any[]>(
-      this.url +
-      '/group-requests'
+      this.url + '/group-requests'
     );
 
   }
@@ -97,23 +86,67 @@ export class DataService {
   }
 
 
-  getChannels() {
+  requestToJoinGroup(
+    groupId: number,
+    requesterId: number
+  ) {
 
-    return this.http.get<any[]>(
+    return this.http.post<any>(
       this.url +
-      '/channels'
+      '/groups/' +
+      groupId +
+      '/join-requests',
+      {
+        requesterId: requesterId
+      }
     );
 
   }
 
 
-  createChannel(
-    channel: any
+  getGroupJoinRequests() {
+
+    return this.http.get<any[]>(
+      this.url + '/group-join-requests'
+    );
+
+  }
+
+
+  actionGroupJoinRequest(
+    requestId: number,
+    action: string,
+    adminId: number,
+    reason: string = ''
   ) {
 
-    return this.http.post<any>(
+    return this.http.put<any>(
       this.url +
-      '/channels',
+      '/group-join-requests/' +
+      requestId,
+      {
+        action: action,
+        adminId: adminId,
+        reason: reason
+      }
+    );
+
+  }
+
+
+  getChannels() {
+
+    return this.http.get<any[]>(
+      this.url + '/channels'
+    );
+
+  }
+
+
+  createChannel(channel: any) {
+
+    return this.http.post<any>(
+      this.url + '/channels',
       channel
     );
 

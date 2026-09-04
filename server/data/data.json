@@ -28,6 +28,17 @@
       "role": "user",
       "groups": [],
       "channels": []
+    },
+    {
+      "id": 1788495483354,
+      "username": "user3",
+      "password": "789",
+      "dob": "2005-10-25",
+      "role": "user",
+      "groups": [
+        1788494674454
+      ],
+      "channels": []
     }
   ],
   "groups": [
@@ -38,7 +49,8 @@
       "minimumAge": 15,
       "colorTheme": "#fdb10d",
       "members": [
-        1788494013000
+        1788494013000,
+        1788495483354
       ],
       "admins": [
         1788494013000
@@ -59,6 +71,17 @@
       "createdAt": "2026-09-04T04:03:16.294Z",
       "groupId": 1788494674454,
       "actionedAt": "2026-09-04T04:04:34.454Z"
+    }
+  ],
+  "groupJoinRequests": [
+    {
+      "id": 1788495544743,
+      "groupId": 1788494674454,
+      "requesterId": 1788495483354,
+      "status": "approved",
+      "reason": "",
+      "createdAt": "2026-09-04T04:19:04.743Z",
+      "actionedAt": "2026-09-04T04:19:35.154Z"
     }
   ]
 }

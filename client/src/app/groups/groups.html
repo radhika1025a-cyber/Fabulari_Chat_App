@@ -308,7 +308,131 @@
   }
 
 
-  <!-- MY REQUESTS -->
+  <!-- GROUP ADMIN JOIN REQUESTS -->
+
+  @if(
+    user?.role === 'groupAdmin'
+  ){
+
+    <div class="card shadow-sm mb-4">
+
+      <div class="card-body">
+
+        <h4 class="mb-3">
+
+          Pending Join Requests
+
+        </h4>
+
+
+        @if(loadingJoinRequests()){
+
+          <p class="text-muted">
+
+            Loading requests...
+
+          </p>
+
+        } @else {
+
+          @for(
+            request
+            of getPendingJoinRequests();
+            track request.id
+          ){
+
+            <div
+              class="border rounded p-3 mb-3">
+
+              <h5>
+
+                {{ request.requesterUsername }}
+
+              </h5>
+
+
+              <p>
+
+                Wants to join:
+                {{ request.groupName }}
+
+              </p>
+
+
+              <button
+                type="button"
+                class="btn btn-success me-2"
+                (click)="
+                  approveJoinRequest(
+                    request.id
+                  )
+                "
+                [disabled]="actioning()">
+
+                Approve
+
+              </button>
+
+
+              <div class="mt-3">
+
+                <label
+                  class="form-label">
+
+                  Rejection Reason
+
+                </label>
+
+
+                <input
+                  type="text"
+                  class="form-control mb-2"
+                  [(ngModel)]="
+                    joinRejectionReasons[
+                      request.id
+                    ]
+                  "
+                />
+
+
+                <button
+                  type="button"
+                  class="btn btn-danger"
+                  (click)="
+                    rejectJoinRequest(
+                      request.id
+                    )
+                  "
+                  [disabled]="actioning()">
+
+                  Reject
+
+                </button>
+
+              </div>
+
+            </div>
+
+          } @empty {
+
+            <p class="text-muted">
+
+              No pending join requests.
+
+            </p>
+
+          }
+
+        }
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- MY GROUP REQUESTS -->
 
   @if(
     user?.role !== 'superAdmin'
@@ -383,6 +507,80 @@
   }
 
 
+  <!-- MY JOIN REQUESTS -->
+
+  @if(
+    user?.role !== 'superAdmin'
+  ){
+
+    <div class="card shadow-sm mb-4">
+
+      <div class="card-body">
+
+        <h4 class="mb-3">
+
+          My Join Requests
+
+        </h4>
+
+
+        @for(
+          request
+          of getMyJoinRequests();
+          track request.id
+        ){
+
+          <div
+            class="border rounded p-3 mb-2">
+
+            <strong>
+
+              {{ request.groupName }}
+
+            </strong>
+
+
+            <div>
+
+              Status:
+              {{ request.status }}
+
+            </div>
+
+
+            @if(
+              request.status ===
+              'rejected'
+            ){
+
+              <div class="text-danger">
+
+                Reason:
+                {{ request.reason }}
+
+              </div>
+
+            }
+
+          </div>
+
+        } @empty {
+
+          <p class="text-muted">
+
+            No join requests submitted.
+
+          </p>
+
+        }
+
+      </div>
+
+    </div>
+
+  }
+
+
   <!-- AVAILABLE GROUPS -->
 
   <div class="card shadow-sm">
@@ -412,7 +610,7 @@
         ){
 
           <div
-            class="border rounded p-3 mb-2">
+            class="border rounded p-3 mb-3">
 
             <h5>
 
@@ -444,12 +642,59 @@
             </p>
 
 
-            <small class="text-muted">
+            <p class="mb-2">
 
               Members:
               {{ group.members.length }}
 
-            </small>
+            </p>
+
+
+            @if(
+              user?.role !== 'superAdmin'
+            ){
+
+              @if(isMember(group)){
+
+                <span
+                  class="badge bg-success">
+
+                  Member
+
+                </span>
+
+              } @else if(
+                hasPendingJoinRequest(
+                  group.id
+                )
+              ){
+
+                <button
+                  class="btn btn-secondary"
+                  disabled>
+
+                  Request Pending
+
+                </button>
+
+              } @else {
+
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  (click)="
+                    requestJoin(
+                      group.id
+                    )
+                  ">
+
+                  Request to Join
+
+                </button>
+
+              }
+
+            }
 
           </div>
 
