@@ -5,7 +5,9 @@
       "username": "user1",
       "password": "password123",
       "role": "user",
-      "groups": [],
+      "groups": [
+        1
+      ],
       "channels": []
     },
     {
@@ -35,7 +37,8 @@
       "name": "General",
       "description": "General discussion group",
       "members": [
-        2
+        2,
+        1
       ],
       "admins": [
         2
