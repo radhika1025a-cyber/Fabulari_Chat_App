@@ -18,7 +18,10 @@
       "groups": [
         1788494674454
       ],
-      "channels": []
+      "channels": [
+        1788512544255,
+        1788512665043
+      ]
     },
     {
       "id": 1788494046185,
@@ -32,13 +35,16 @@
     {
       "id": 1788495483354,
       "username": "user3",
-      "password": "789",
+      "password": "password789",
       "dob": "2005-10-25",
       "role": "user",
       "groups": [
         1788494674454
       ],
-      "channels": []
+      "channels": [
+        1788512544255,
+        1788512665043
+      ]
     }
   ],
   "groups": [
@@ -57,7 +63,30 @@
       ]
     }
   ],
-  "channels": [],
+  "channels": [
+    {
+      "id": 1788512544255,
+      "name": "General Chat",
+      "groupId": 1788494674454,
+      "createdBy": 1788494013000,
+      "requestedBy": null,
+      "members": [
+        1788494013000,
+        1788495483354
+      ]
+    },
+    {
+      "id": 1788512665043,
+      "name": "Games",
+      "groupId": 1788494674454,
+      "createdBy": 1788494013000,
+      "requestedBy": 1788495483354,
+      "members": [
+        1788494013000,
+        1788495483354
+      ]
+    }
+  ],
   "groupRequests": [
     {
       "id": 1788494596293,
@@ -82,6 +111,19 @@
       "reason": "",
       "createdAt": "2026-09-04T04:19:04.743Z",
       "actionedAt": "2026-09-04T04:19:35.154Z"
+    }
+  ],
+  "channelRequests": [
+    {
+      "id": 1788512653515,
+      "requesterId": 1788495483354,
+      "groupId": 1788494674454,
+      "name": "Games",
+      "status": "approved",
+      "reason": "",
+      "createdAt": "2026-09-04T09:04:13.515Z",
+      "channelId": 1788512665043,
+      "actionedAt": "2026-09-04T09:04:25.043Z"
     }
   ]
 }

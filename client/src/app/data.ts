@@ -6,15 +6,19 @@ import { HttpClient } from '@angular/common/http';
 })
 export class DataService {
 
-  private url = 'http://localhost:3000/api';
+  private url =
+    'http://localhost:3000/api';
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient
+  ) {}
 
 
   getBootstrapStatus() {
 
     return this.http.get<any>(
-      this.url + '/bootstrap-status'
+      this.url +
+      '/bootstrap-status'
     );
 
   }
@@ -23,7 +27,8 @@ export class DataService {
   getUsers() {
 
     return this.http.get<any[]>(
-      this.url + '/users'
+      this.url +
+      '/users'
     );
 
   }
@@ -32,7 +37,8 @@ export class DataService {
   registerUser(user: any) {
 
     return this.http.post<any>(
-      this.url + '/users',
+      this.url +
+      '/users',
       user
     );
 
@@ -42,16 +48,20 @@ export class DataService {
   getGroups() {
 
     return this.http.get<any[]>(
-      this.url + '/groups'
+      this.url +
+      '/groups'
     );
 
   }
 
 
-  createGroupRequest(request: any) {
+  createGroupRequest(
+    request: any
+  ) {
 
     return this.http.post<any>(
-      this.url + '/group-requests',
+      this.url +
+      '/group-requests',
       request
     );
 
@@ -61,7 +71,8 @@ export class DataService {
   getGroupRequests() {
 
     return this.http.get<any[]>(
-      this.url + '/group-requests'
+      this.url +
+      '/group-requests'
     );
 
   }
@@ -97,7 +108,8 @@ export class DataService {
       groupId +
       '/join-requests',
       {
-        requesterId: requesterId
+        requesterId:
+          requesterId
       }
     );
 
@@ -107,7 +119,8 @@ export class DataService {
   getGroupJoinRequests() {
 
     return this.http.get<any[]>(
-      this.url + '/group-join-requests'
+      this.url +
+      '/group-join-requests'
     );
 
   }
@@ -125,9 +138,14 @@ export class DataService {
       '/group-join-requests/' +
       requestId,
       {
-        action: action,
-        adminId: adminId,
-        reason: reason
+        action:
+          action,
+
+        adminId:
+          adminId,
+
+        reason:
+          reason
       }
     );
 
@@ -137,34 +155,70 @@ export class DataService {
   getChannels() {
 
     return this.http.get<any[]>(
-      this.url + '/channels'
+      this.url +
+      '/channels'
     );
 
   }
 
 
-  createChannel(channel: any) {
+  createChannel(
+    channel: any
+  ) {
 
     return this.http.post<any>(
-      this.url + '/channels',
+      this.url +
+      '/channels',
       channel
     );
 
   }
 
 
-  assignUserToChannel(
-    channelId: number,
-    userId: number
+  createChannelRequest(
+    request: any
   ) {
 
     return this.http.post<any>(
       this.url +
-      '/channels/' +
-      channelId +
-      '/users/' +
-      userId,
-      {}
+      '/channel-requests',
+      request
+    );
+
+  }
+
+
+  getChannelRequests() {
+
+    return this.http.get<any[]>(
+      this.url +
+      '/channel-requests'
+    );
+
+  }
+
+
+  actionChannelRequest(
+    requestId: number,
+    action: string,
+    adminId: number,
+    reason: string = ''
+  ) {
+
+    return this.http.put<any>(
+      this.url +
+      '/channel-requests/' +
+      requestId,
+      {
+        action:
+          action,
+
+        adminId:
+          adminId,
+
+        reason:
+          reason
+      }
     );
 
   }

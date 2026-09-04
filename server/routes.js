@@ -16,7 +16,8 @@ function getDefaultData() {
     groups: [],
     channels: [],
     groupRequests: [],
-    groupJoinRequests: []
+    groupJoinRequests: [],
+    channelRequests: []
   };
 
 }
@@ -43,13 +44,23 @@ function loadData() {
       JSON.parse(fileContents);
 
     return {
-      users: loadedData.users || [],
-      groups: loadedData.groups || [],
-      channels: loadedData.channels || [],
+      users:
+        loadedData.users || [],
+
+      groups:
+        loadedData.groups || [],
+
+      channels:
+        loadedData.channels || [],
+
       groupRequests:
         loadedData.groupRequests || [],
+
       groupJoinRequests:
-        loadedData.groupJoinRequests || []
+        loadedData.groupJoinRequests || [],
+
+      channelRequests:
+        loadedData.channelRequests || []
     };
 
   } catch (error) {
@@ -134,6 +145,45 @@ function calculateAge(dob) {
 }
 
 
+// GIVE GROUP MEMBERS ACCESS TO CHANNEL
+
+function giveChannelAccess(
+  channel,
+  group
+) {
+
+  channel.members =
+    [...group.members];
+
+  for (
+    const userId
+    of group.members
+  ) {
+
+    const user =
+      data.users.find(
+        user =>
+          user.id === userId
+      );
+
+    if (
+      user &&
+      !user.channels.includes(
+        channel.id
+      )
+    ) {
+
+      user.channels.push(
+        channel.id
+      );
+
+    }
+
+  }
+
+}
+
+
 // BOOTSTRAP STATUS
 
 router.get(
@@ -151,212 +201,238 @@ router.get(
 
 // LOGIN
 
-router.post('/auth', (req, res) => {
+router.post(
+  '/auth',
+  (req, res) => {
 
-  const {
-    username,
-    password
-  } = req.body;
-
-
-  const user =
-    data.users.find(
-      user =>
-        user.username === username &&
-        user.password === password
-    );
+    const {
+      username,
+      password
+    } = req.body;
 
 
-  if (!user) {
+    const user =
+      data.users.find(
+        user =>
+          user.username === username &&
+          user.password === password
+      );
 
-    return res.json({
-      valid: false
+
+    if (!user) {
+
+      return res.json({
+        valid: false
+      });
+
+    }
+
+
+    res.json({
+
+      valid: true,
+
+      id:
+        user.id,
+
+      username:
+        user.username,
+
+      dob:
+        user.dob,
+
+      age:
+        calculateAge(
+          user.dob
+        ),
+
+      role:
+        user.role,
+
+      groups:
+        user.groups,
+
+      channels:
+        user.channels
+
     });
 
   }
-
-
-  res.json({
-
-    valid: true,
-
-    id: user.id,
-
-    username: user.username,
-
-    dob: user.dob,
-
-    age:
-      calculateAge(user.dob),
-
-    role: user.role,
-
-    groups: user.groups,
-
-    channels: user.channels
-
-  });
-
-});
+);
 
 
 // GET USERS
 
-router.get('/users', (req, res) => {
+router.get(
+  '/users',
+  (req, res) => {
 
-  const users =
-    data.users.map(
-      user => ({
+    const users =
+      data.users.map(
+        user => ({
 
-        id: user.id,
+          id:
+            user.id,
 
-        username:
-          user.username,
+          username:
+            user.username,
 
-        dob:
-          user.dob,
+          dob:
+            user.dob,
 
-        age:
-          calculateAge(
-            user.dob
-          ),
+          age:
+            calculateAge(
+              user.dob
+            ),
 
-        role:
-          user.role,
+          role:
+            user.role,
 
-        groups:
-          user.groups,
+          groups:
+            user.groups,
 
-        channels:
-          user.channels
+          channels:
+            user.channels
 
-      })
-    );
+        })
+      );
 
 
-  res.json(users);
+    res.json(users);
 
-});
+  }
+);
 
 
 // REGISTER USER
 
-router.post('/users', (req, res) => {
+router.post(
+  '/users',
+  (req, res) => {
 
-  const {
-    username,
-    password,
-    dob
-  } = req.body;
-
-
-  if (
-    !username ||
-    !password ||
-    !dob
-  ) {
-
-    return res.status(400).json({
-      message:
-        'Username, password and date of birth are required'
-    });
-
-  }
+    const {
+      username,
+      password,
+      dob
+    } = req.body;
 
 
-  const existingUser =
-    data.users.find(
-      user =>
-        user.username === username
+    if (
+      !username ||
+      !password ||
+      !dob
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Username, password and date of birth are required'
+      });
+
+    }
+
+
+    const existingUser =
+      data.users.find(
+        user =>
+          user.username ===
+          username
+      );
+
+
+    if (existingUser) {
+
+      return res.status(400).json({
+        message:
+          'Username already exists'
+      });
+
+    }
+
+
+    const birthDate =
+      new Date(dob);
+
+
+    if (
+      isNaN(
+        birthDate.getTime()
+      ) ||
+      birthDate > new Date()
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Please enter a valid date of birth'
+      });
+
+    }
+
+
+    const isFirstUser =
+      data.users.length === 0;
+
+
+    const newUser = {
+
+      id:
+        Date.now(),
+
+      username:
+        username,
+
+      password:
+        password,
+
+      dob:
+        dob,
+
+      role:
+        isFirstUser
+          ? 'superAdmin'
+          : 'user',
+
+      groups: [],
+
+      channels: []
+
+    };
+
+
+    data.users.push(
+      newUser
     );
 
+    saveData();
 
-  if (existingUser) {
 
-    return res.status(400).json({
+    res.json({
+
       message:
-        'Username already exists'
+        isFirstUser
+          ? 'Super Admin account created'
+          : 'User registered',
+
+      role:
+        newUser.role
+
     });
 
   }
-
-
-  const birthDate =
-    new Date(dob);
-
-
-  if (
-    isNaN(
-      birthDate.getTime()
-    ) ||
-    birthDate > new Date()
-  ) {
-
-    return res.status(400).json({
-      message:
-        'Please enter a valid date of birth'
-    });
-
-  }
-
-
-  const isFirstUser =
-    data.users.length === 0;
-
-
-  const newUser = {
-
-    id: Date.now(),
-
-    username: username,
-
-    password: password,
-
-    dob: dob,
-
-    role:
-      isFirstUser
-        ? 'superAdmin'
-        : 'user',
-
-    groups: [],
-
-    channels: []
-
-  };
-
-
-  data.users.push(
-    newUser
-  );
-
-  saveData();
-
-
-  res.json({
-
-    message:
-      isFirstUser
-        ? 'Super Admin account created'
-        : 'User registered',
-
-    role:
-      newUser.role
-
-  });
-
-});
+);
 
 
 // GET GROUPS
 
-router.get('/groups', (req, res) => {
+router.get(
+  '/groups',
+  (req, res) => {
 
-  res.json(
-    data.groups
-  );
+    res.json(
+      data.groups
+    );
 
-});
+  }
+);
 
 
 // CREATE GROUP REQUEST
@@ -440,7 +516,8 @@ router.post(
 
     const newRequest = {
 
-      id: Date.now(),
+      id:
+        Date.now(),
 
       requesterId:
         requester.id,
@@ -472,7 +549,6 @@ router.post(
     data.groupRequests.push(
       newRequest
     );
-
 
     saveData();
 
@@ -552,8 +628,7 @@ router.put(
     const request =
       data.groupRequests.find(
         request =>
-          request.id ===
-          requestId
+          request.id === requestId
       );
 
 
@@ -581,8 +656,7 @@ router.put(
 
 
     if (
-      action ===
-      'reject'
+      action === 'reject'
     ) {
 
       if (!reason) {
@@ -617,8 +691,7 @@ router.put(
 
 
     if (
-      action !==
-      'approve'
+      action !== 'approve'
     ) {
 
       return res.status(400).json({
@@ -724,7 +797,7 @@ router.put(
 );
 
 
-// CREATE JOIN GROUP REQUEST
+// CREATE JOIN REQUEST
 
 router.post(
   '/groups/:groupId/join-requests',
@@ -870,7 +943,6 @@ router.post(
       newRequest
     );
 
-
     saveData();
 
 
@@ -888,7 +960,7 @@ router.post(
 );
 
 
-// GET JOIN GROUP REQUESTS
+// GET JOIN REQUESTS
 
 router.get(
   '/group-join-requests',
@@ -942,7 +1014,7 @@ router.get(
 );
 
 
-// APPROVE OR REJECT JOIN GROUP REQUEST
+// APPROVE OR REJECT JOIN REQUEST
 
 router.put(
   '/group-join-requests/:requestId',
@@ -963,7 +1035,8 @@ router.put(
     const request =
       data.groupJoinRequests.find(
         request =>
-          request.id === requestId
+          request.id ===
+          requestId
       );
 
 
@@ -1023,8 +1096,7 @@ router.put(
 
 
     if (
-      action ===
-      'reject'
+      action === 'reject'
     ) {
 
       if (!reason) {
@@ -1059,8 +1131,7 @@ router.put(
 
 
     if (
-      action !==
-      'approve'
+      action !== 'approve'
     ) {
 
       return res.status(400).json({
@@ -1134,6 +1205,50 @@ router.put(
     }
 
 
+    // Joining a group gives access
+    // to every existing channel
+
+    const groupChannels =
+      data.channels.filter(
+        channel =>
+          channel.groupId ===
+          group.id
+      );
+
+
+    for (
+      const channel
+      of groupChannels
+    ) {
+
+      if (
+        !channel.members.includes(
+          requester.id
+        )
+      ) {
+
+        channel.members.push(
+          requester.id
+        );
+
+      }
+
+
+      if (
+        !requester.channels.includes(
+          channel.id
+        )
+      ) {
+
+        requester.channels.push(
+          channel.id
+        );
+
+      }
+
+    }
+
+
     request.status =
       'approved';
 
@@ -1155,32 +1270,36 @@ router.put(
 
 // GET CHANNELS
 
-router.get('/channels', (req, res) => {
+router.get(
+  '/channels',
+  (req, res) => {
 
-  res.json(
-    data.channels
-  );
+    res.json(
+      data.channels
+    );
 
-});
+  }
+);
 
 
-// CREATE CHANNEL
+// GROUP ADMIN DIRECTLY CREATES CHANNEL
 
 router.post(
   '/channels',
   (req, res) => {
 
-    const groupId =
-      Number(
-        req.body.groupId
-      );
+    const {
+      name,
+      groupId,
+      adminId
+    } = req.body;
 
 
     const group =
       data.groups.find(
         group =>
           group.id ===
-          groupId
+          Number(groupId)
       );
 
 
@@ -1194,26 +1313,61 @@ router.post(
     }
 
 
+    if (
+      !group.admins.includes(
+        Number(adminId)
+      )
+    ) {
+
+      return res.status(403).json({
+        message:
+          'Only a Group Admin can create a channel for this group'
+      });
+
+    }
+
+
+    if (!name) {
+
+      return res.status(400).json({
+        message:
+          'Channel name is required'
+      });
+
+    }
+
+
     const newChannel = {
 
       id:
         Date.now(),
 
       name:
-        req.body.name,
+        name,
 
       groupId:
-        groupId,
+        group.id,
+
+      createdBy:
+        Number(adminId),
+
+      requestedBy:
+        null,
 
       members: []
 
     };
 
 
+    giveChannelAccess(
+      newChannel,
+      group
+    );
+
+
     data.channels.push(
       newChannel
     );
-
 
     saveData();
 
@@ -1226,98 +1380,413 @@ router.post(
 );
 
 
-// ASSIGN USER TO CHANNEL
+// CREATE CHANNEL REQUEST
 
 router.post(
-  '/channels/:channelId/users/:userId',
+  '/channel-requests',
   (req, res) => {
 
-    const channelId =
-      Number(
-        req.params.channelId
-      );
-
-    const userId =
-      Number(
-        req.params.userId
-      );
+    const {
+      requesterId,
+      groupId,
+      name
+    } = req.body;
 
 
-    const channel =
-      data.channels.find(
-        channel =>
-          channel.id ===
-          channelId
-      );
-
-
-    const user =
+    const requester =
       data.users.find(
         user =>
           user.id ===
-          userId
+          Number(requesterId)
       );
 
 
-    if (
-      !channel ||
-      !user
-    ) {
+    const group =
+      data.groups.find(
+        group =>
+          group.id ===
+          Number(groupId)
+      );
+
+
+    if (!requester) {
 
       return res.status(404).json({
         message:
-          'User or channel not found'
+          'Requesting user not found'
+      });
+
+    }
+
+
+    if (!group) {
+
+      return res.status(404).json({
+        message:
+          'Group not found'
       });
 
     }
 
 
     if (
-      !user.groups.includes(
-        channel.groupId
+      !group.members.includes(
+        requester.id
+      )
+    ) {
+
+      return res.status(403).json({
+        message:
+          'You must belong to the group before requesting a channel'
+      });
+
+    }
+
+
+    if (
+      group.admins.includes(
+        requester.id
       )
     ) {
 
       return res.status(400).json({
         message:
-          'User must belong to the group first'
+          'Group Admins can create channels directly'
+      });
+
+    }
+
+
+    if (!name) {
+
+      return res.status(400).json({
+        message:
+          'Channel name is required'
+      });
+
+    }
+
+
+    const existingRequest =
+      data.channelRequests.find(
+        request =>
+          request.requesterId ===
+            requester.id &&
+          request.groupId ===
+            group.id &&
+          request.name.toLowerCase() ===
+            name.toLowerCase() &&
+          request.status ===
+            'pending'
+      );
+
+
+    if (existingRequest) {
+
+      return res.status(400).json({
+        message:
+          'You already have a pending request for this channel'
+      });
+
+    }
+
+
+    const newRequest = {
+
+      id:
+        Date.now(),
+
+      requesterId:
+        requester.id,
+
+      groupId:
+        group.id,
+
+      name:
+        name,
+
+      status:
+        'pending',
+
+      reason:
+        '',
+
+      createdAt:
+        new Date().toISOString()
+
+    };
+
+
+    data.channelRequests.push(
+      newRequest
+    );
+
+    saveData();
+
+
+    res.json({
+
+      message:
+        'Channel request submitted',
+
+      request:
+        newRequest
+
+    });
+
+  }
+);
+
+
+// GET CHANNEL REQUESTS
+
+router.get(
+  '/channel-requests',
+  (req, res) => {
+
+    const requests =
+      data.channelRequests.map(
+        request => {
+
+          const requester =
+            data.users.find(
+              user =>
+                user.id ===
+                request.requesterId
+            );
+
+
+          const group =
+            data.groups.find(
+              group =>
+                group.id ===
+                request.groupId
+            );
+
+
+          return {
+
+            ...request,
+
+            requesterUsername:
+              requester
+                ? requester.username
+                : 'Unknown',
+
+            groupName:
+              group
+                ? group.name
+                : 'Unknown'
+
+          };
+
+        }
+      );
+
+
+    res.json(
+      requests
+    );
+
+  }
+);
+
+
+// APPROVE OR REJECT CHANNEL REQUEST
+
+router.put(
+  '/channel-requests/:requestId',
+  (req, res) => {
+
+    const requestId =
+      Number(
+        req.params.requestId
+      );
+
+    const {
+      action,
+      reason,
+      adminId
+    } = req.body;
+
+
+    const request =
+      data.channelRequests.find(
+        request =>
+          request.id ===
+          requestId
+      );
+
+
+    if (!request) {
+
+      return res.status(404).json({
+        message:
+          'Channel request not found'
       });
 
     }
 
 
     if (
-      !channel.members.includes(
-        userId
-      )
+      request.status !==
+      'pending'
     ) {
 
-      channel.members.push(
-        userId
+      return res.status(400).json({
+        message:
+          'Request has already been actioned'
+      });
+
+    }
+
+
+    const group =
+      data.groups.find(
+        group =>
+          group.id ===
+          request.groupId
       );
+
+
+    if (!group) {
+
+      return res.status(404).json({
+        message:
+          'Group not found'
+      });
 
     }
 
 
     if (
-      !user.channels.includes(
-        channelId
+      !group.admins.includes(
+        Number(adminId)
       )
     ) {
 
-      user.channels.push(
-        channelId
-      );
+      return res.status(403).json({
+        message:
+          'Only a Group Admin can action this request'
+      });
 
     }
+
+
+    if (
+      request.requesterId ===
+      Number(adminId)
+    ) {
+
+      return res.status(400).json({
+        message:
+          'You cannot approve your own request'
+      });
+
+    }
+
+
+    if (
+      action === 'reject'
+    ) {
+
+      if (!reason) {
+
+        return res.status(400).json({
+          message:
+            'A rejection reason is required'
+        });
+
+      }
+
+
+      request.status =
+        'rejected';
+
+      request.reason =
+        reason;
+
+      request.actionedAt =
+        new Date().toISOString();
+
+
+      saveData();
+
+
+      return res.json({
+        message:
+          'Channel request rejected'
+      });
+
+    }
+
+
+    if (
+      action !== 'approve'
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Invalid request action'
+      });
+
+    }
+
+
+    const newChannel = {
+
+      id:
+        Date.now(),
+
+      name:
+        request.name,
+
+      groupId:
+        group.id,
+
+      createdBy:
+        Number(adminId),
+
+      requestedBy:
+        request.requesterId,
+
+      members: []
+
+    };
+
+
+    giveChannelAccess(
+      newChannel,
+      group
+    );
+
+
+    data.channels.push(
+      newChannel
+    );
+
+
+    request.status =
+      'approved';
+
+    request.channelId =
+      newChannel.id;
+
+    request.actionedAt =
+      new Date().toISOString();
 
 
     saveData();
 
 
     res.json({
+
       message:
-        'User assigned to channel'
+        'Channel request approved',
+
+      channel:
+        newChannel
+
     });
 
   }

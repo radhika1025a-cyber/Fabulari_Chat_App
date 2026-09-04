@@ -12,7 +12,10 @@ import { DataService } from '../data';
 
 @Component({
   selector: 'app-channels',
-  imports: [FormsModule, Navbar],
+  imports: [
+    FormsModule,
+    Navbar
+  ],
   templateUrl: './channels.html',
   styleUrl: './channels.css'
 })
@@ -20,23 +23,28 @@ export class Channels implements OnInit {
 
   channels: any[] = [];
   groups: any[] = [];
-  users: any[] = [];
+  channelRequests: any[] = [];
 
   name = '';
   groupId = '';
 
-  selectedUserId = '';
-  selectedChannelId = '';
+  requestName = '';
+  requestGroupId = '';
+
+  rejectionReasons: {
+    [key: number]: string
+  } = {};
 
   message = signal('');
   errorMessage = signal('');
 
-  loadingUsers = signal(true);
   loadingGroups = signal(true);
   loadingChannels = signal(true);
+  loadingRequests = signal(true);
 
   creating = signal(false);
-  assigning = signal(false);
+  submitting = signal(false);
+  actioning = signal(false);
 
   user: any;
 
@@ -47,10 +55,17 @@ export class Channels implements OnInit {
   constructor() {
 
     const storedUser =
-      localStorage.getItem('user');
+      localStorage.getItem(
+        'user'
+      );
 
     if (storedUser) {
-      this.user = JSON.parse(storedUser);
+
+      this.user =
+        JSON.parse(
+          storedUser
+        );
+
     }
 
   }
@@ -60,25 +75,31 @@ export class Channels implements OnInit {
 
     this.getChannels();
     this.getGroups();
-    this.getUsers();
+    this.getChannelRequests();
 
   }
 
 
   getChannels() {
 
-    this.loadingChannels.set(true);
+    this.loadingChannels.set(
+      true
+    );
 
-    this.dataService.getChannels()
+    this.dataService
+      .getChannels()
       .subscribe({
 
-        next: (channels: any[]) => {
+        next:
+          (channels: any[]) => {
 
-          this.channels = channels;
+            this.channels =
+              channels;
 
-          this.loadingChannels.set(false);
+            this.loadingChannels
+              .set(false);
 
-        },
+          },
 
         error: () => {
 
@@ -86,7 +107,8 @@ export class Channels implements OnInit {
             'Unable to load channels.'
           );
 
-          this.loadingChannels.set(false);
+          this.loadingChannels
+            .set(false);
 
         }
 
@@ -97,18 +119,24 @@ export class Channels implements OnInit {
 
   getGroups() {
 
-    this.loadingGroups.set(true);
+    this.loadingGroups.set(
+      true
+    );
 
-    this.dataService.getGroups()
+    this.dataService
+      .getGroups()
       .subscribe({
 
-        next: (groups: any[]) => {
+        next:
+          (groups: any[]) => {
 
-          this.groups = groups;
+            this.groups =
+              groups;
 
-          this.loadingGroups.set(false);
+            this.loadingGroups
+              .set(false);
 
-        },
+          },
 
         error: () => {
 
@@ -116,7 +144,8 @@ export class Channels implements OnInit {
             'Unable to load groups.'
           );
 
-          this.loadingGroups.set(false);
+          this.loadingGroups
+            .set(false);
 
         }
 
@@ -125,30 +154,35 @@ export class Channels implements OnInit {
   }
 
 
-  getUsers() {
+  getChannelRequests() {
 
-    this.loadingUsers.set(true);
+    this.loadingRequests.set(
+      true
+    );
 
-    this.dataService.getUsers()
+    this.dataService
+      .getChannelRequests()
       .subscribe({
 
-        next: (users: any[]) => {
+        next:
+          (requests: any[]) => {
 
-          this.users = users.filter(
-            user => user.role !== 'superAdmin'
-          );
+            this.channelRequests =
+              requests;
 
-          this.loadingUsers.set(false);
+            this.loadingRequests
+              .set(false);
 
-        },
+          },
 
         error: () => {
 
           this.errorMessage.set(
-            'Unable to load users.'
+            'Unable to load channel requests.'
           );
 
-          this.loadingUsers.set(false);
+          this.loadingRequests
+            .set(false);
 
         }
 
@@ -162,7 +196,10 @@ export class Channels implements OnInit {
     this.message.set('');
     this.errorMessage.set('');
 
-    if (!this.name || !this.groupId) {
+    if (
+      !this.name ||
+      !this.groupId
+    ) {
 
       this.errorMessage.set(
         'Please enter a channel name and select a group.'
@@ -172,14 +209,30 @@ export class Channels implements OnInit {
 
     }
 
-    this.creating.set(true);
+
+    this.creating.set(
+      true
+    );
+
 
     const channel = {
-      name: this.name,
-      groupId: Number(this.groupId)
+
+      name:
+        this.name,
+
+      groupId:
+        Number(
+          this.groupId
+        ),
+
+      adminId:
+        this.user.id
+
     };
 
-    this.dataService.createChannel(channel)
+
+    this.dataService
+      .createChannel(channel)
       .subscribe({
 
         next: () => {
@@ -191,19 +244,24 @@ export class Channels implements OnInit {
           this.name = '';
           this.groupId = '';
 
-          this.creating.set(false);
+          this.creating.set(
+            false
+          );
 
           this.getChannels();
 
         },
 
-        error: () => {
+        error: (error) => {
 
           this.errorMessage.set(
+            error.error?.message ||
             'Unable to create channel.'
           );
 
-          this.creating.set(false);
+          this.creating.set(
+            false
+          );
 
         }
 
@@ -212,109 +270,330 @@ export class Channels implements OnInit {
   }
 
 
-  assignUser() {
+  requestChannel() {
 
     this.message.set('');
     this.errorMessage.set('');
 
-    if (!this.selectedUserId ||
-        !this.selectedChannelId) {
+
+    if (
+      !this.requestName ||
+      !this.requestGroupId
+    ) {
 
       this.errorMessage.set(
-        'Please select both a user and a channel.'
+        'Please enter a channel name and select a group.'
       );
 
       return;
 
     }
 
-    this.assigning.set(true);
 
-    this.dataService.assignUserToChannel(
-      Number(this.selectedChannelId),
-      Number(this.selectedUserId)
-    )
-    .subscribe({
+    this.submitting.set(
+      true
+    );
 
-      next: () => {
 
-        this.message.set(
-          'User assigned to channel successfully.'
-        );
+    const request = {
 
-        this.selectedUserId = '';
-        this.selectedChannelId = '';
+      requesterId:
+        this.user.id,
 
-        this.assigning.set(false);
+      groupId:
+        Number(
+          this.requestGroupId
+        ),
 
-        this.getChannels();
-        this.getUsers();
+      name:
+        this.requestName
 
-      },
+    };
 
-      error: () => {
 
-        this.errorMessage.set(
-          'Unable to assign user to channel.'
-        );
+    this.dataService
+      .createChannelRequest(
+        request
+      )
+      .subscribe({
 
-        this.assigning.set(false);
+        next: () => {
 
-      }
+          this.message.set(
+            'Channel request submitted successfully.'
+          );
 
-    });
+          this.requestName = '';
+          this.requestGroupId = '';
+
+          this.submitting.set(
+            false
+          );
+
+          this.getChannelRequests();
+
+        },
+
+        error: (error) => {
+
+          this.errorMessage.set(
+            error.error?.message ||
+            'Unable to submit channel request.'
+          );
+
+          this.submitting.set(
+            false
+          );
+
+        }
+
+      });
 
   }
 
 
-  getGroupName(groupId: number) {
+  approveRequest(
+    requestId: number
+  ) {
 
-    const group = this.groups.find(
-      group => group.id === groupId
+    this.message.set('');
+    this.errorMessage.set('');
+
+    this.actioning.set(
+      true
     );
 
-    if (group) {
-      return group.name;
+
+    this.dataService
+      .actionChannelRequest(
+        requestId,
+        'approve',
+        this.user.id
+      )
+      .subscribe({
+
+        next: () => {
+
+          this.message.set(
+            'Channel request approved.'
+          );
+
+          this.actioning.set(
+            false
+          );
+
+          this.getChannels();
+          this.getChannelRequests();
+
+        },
+
+        error: (error) => {
+
+          this.errorMessage.set(
+            error.error?.message ||
+            'Unable to approve channel request.'
+          );
+
+          this.actioning.set(
+            false
+          );
+
+        }
+
+      });
+
+  }
+
+
+  rejectRequest(
+    requestId: number
+  ) {
+
+    this.message.set('');
+    this.errorMessage.set('');
+
+
+    const reason =
+      this.rejectionReasons[
+        requestId
+      ];
+
+
+    if (!reason) {
+
+      this.errorMessage.set(
+        'Please enter a rejection reason.'
+      );
+
+      return;
+
     }
 
-    return 'Unknown';
+
+    this.actioning.set(
+      true
+    );
+
+
+    this.dataService
+      .actionChannelRequest(
+        requestId,
+        'reject',
+        this.user.id,
+        reason
+      )
+      .subscribe({
+
+        next: () => {
+
+          this.message.set(
+            'Channel request rejected.'
+          );
+
+          this.rejectionReasons[
+            requestId
+          ] = '';
+
+          this.actioning.set(
+            false
+          );
+
+          this.getChannelRequests();
+
+        },
+
+        error: (error) => {
+
+          this.errorMessage.set(
+            error.error?.message ||
+            'Unable to reject channel request.'
+          );
+
+          this.actioning.set(
+            false
+          );
+
+        }
+
+      });
+
+  }
+
+
+  getGroupName(
+    groupId: number
+  ) {
+
+    const group =
+      this.groups.find(
+        group =>
+          group.id === groupId
+      );
+
+    return group
+      ? group.name
+      : 'Unknown';
 
   }
 
 
   getAvailableGroups() {
 
-    if (this.user?.role === 'superAdmin') {
-      return this.groups;
-    }
-
     return this.groups.filter(
       group =>
-        group.admins.includes(this.user?.id)
+        group.admins.includes(
+          this.user?.id
+        )
     );
 
   }
 
 
-  getAvailableChannels() {
+  getMyGroups() {
 
-    if (this.user?.role === 'superAdmin') {
+    return this.groups.filter(
+      group =>
+        group.members.includes(
+          this.user?.id
+        )
+    );
+
+  }
+
+
+  getVisibleChannels() {
+
+    if (
+      this.user?.role ===
+      'superAdmin'
+    ) {
+
       return this.channels;
+
     }
 
-    const adminGroupIds = this.groups
-      .filter(
-        group =>
-          group.admins.includes(this.user?.id)
-      )
-      .map(
-        group => group.id
-      );
+
+    const myGroupIds =
+      this.groups
+        .filter(
+          group =>
+            group.members.includes(
+              this.user?.id
+            )
+        )
+        .map(
+          group =>
+            group.id
+        );
+
 
     return this.channels.filter(
       channel =>
-        adminGroupIds.includes(channel.groupId)
+        myGroupIds.includes(
+          channel.groupId
+        )
     );
+
+  }
+
+
+  getMyRequests() {
+
+    return this.channelRequests
+      .filter(
+        request =>
+          request.requesterId ===
+          this.user?.id
+      );
+
+  }
+
+
+  getPendingRequests() {
+
+    const adminGroupIds =
+      this.groups
+        .filter(
+          group =>
+            group.admins.includes(
+              this.user?.id
+            )
+        )
+        .map(
+          group =>
+            group.id
+        );
+
+
+    return this.channelRequests
+      .filter(
+        request =>
+          request.status ===
+            'pending' &&
+          adminGroupIds.includes(
+            request.groupId
+          )
+      );
 
   }
 
