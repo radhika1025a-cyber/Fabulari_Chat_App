@@ -12,33 +12,43 @@ import { DataService } from '../data';
 
 @Component({
   selector: 'app-groups',
-  imports: [FormsModule, Navbar],
+  imports: [
+    FormsModule,
+    Navbar
+  ],
   templateUrl: './groups.html',
   styleUrl: './groups.css'
 })
 export class Groups implements OnInit {
 
   groups: any[] = [];
-  users: any[] = [];
+
+  groupRequests: any[] = [];
 
   name = '';
   description = '';
 
-  selectedUserId = '';
-  selectedGroupId = '';
+  minimumAge: number | null = null;
+
+  colorTheme = '#0d6efd';
+
+  rejectionReasons: {
+    [key: number]: string
+  } = {};
 
   message = signal('');
   errorMessage = signal('');
 
-  loadingUsers = signal(true);
   loadingGroups = signal(true);
+  loadingRequests = signal(true);
 
-  creating = signal(false);
-  assigning = signal(false);
+  submitting = signal(false);
+  actioning = signal(false);
 
   user: any;
 
-  private dataService = inject(DataService);
+  private dataService =
+    inject(DataService);
 
 
   constructor() {
@@ -47,7 +57,10 @@ export class Groups implements OnInit {
       localStorage.getItem('user');
 
     if (storedUser) {
-      this.user = JSON.parse(storedUser);
+
+      this.user =
+        JSON.parse(storedUser);
+
     }
 
   }
@@ -56,7 +69,7 @@ export class Groups implements OnInit {
   ngOnInit(): void {
 
     this.getGroups();
-    this.getUsers();
+    this.getGroupRequests();
 
   }
 
@@ -65,7 +78,8 @@ export class Groups implements OnInit {
 
     this.loadingGroups.set(true);
 
-    this.dataService.getGroups()
+    this.dataService
+      .getGroups()
       .subscribe({
 
         next: (groups: any[]) => {
@@ -91,30 +105,30 @@ export class Groups implements OnInit {
   }
 
 
-  getUsers() {
+  getGroupRequests() {
 
-    this.loadingUsers.set(true);
+    this.loadingRequests.set(true);
 
-    this.dataService.getUsers()
+    this.dataService
+      .getGroupRequests()
       .subscribe({
 
-        next: (users: any[]) => {
+        next: (requests: any[]) => {
 
-          this.users = users.filter(
-            user => user.role !== 'superAdmin'
-          );
+          this.groupRequests =
+            requests;
 
-          this.loadingUsers.set(false);
+          this.loadingRequests.set(false);
 
         },
 
         error: () => {
 
           this.errorMessage.set(
-            'Unable to load users.'
+            'Unable to load group requests.'
           );
 
-          this.loadingUsers.set(false);
+          this.loadingRequests.set(false);
 
         }
 
@@ -123,7 +137,7 @@ export class Groups implements OnInit {
   }
 
 
-  createGroup() {
+  requestGroup() {
 
     this.message.set('');
     this.errorMessage.set('');
@@ -138,38 +152,69 @@ export class Groups implements OnInit {
 
     }
 
-    this.creating.set(true);
+    if (
+      this.minimumAge === null ||
+      this.minimumAge < 0
+    ) {
 
-    const group = {
-      name: this.name,
-      description: this.description
+      this.errorMessage.set(
+        'Please enter a valid minimum age.'
+      );
+
+      return;
+
+    }
+
+    this.submitting.set(true);
+
+    const request = {
+
+      requesterId:
+        this.user.id,
+
+      name:
+        this.name,
+
+      description:
+        this.description,
+
+      minimumAge:
+        this.minimumAge,
+
+      colorTheme:
+        this.colorTheme
+
     };
 
-    this.dataService.createGroup(group)
+    this.dataService
+      .createGroupRequest(request)
       .subscribe({
 
         next: () => {
 
           this.message.set(
-            'Group created successfully.'
+            'Group request submitted successfully.'
           );
 
           this.name = '';
           this.description = '';
+          this.minimumAge = null;
+          this.colorTheme = '#0d6efd';
 
-          this.creating.set(false);
+          this.submitting.set(false);
 
-          this.getGroups();
+          this.getGroupRequests();
 
         },
 
-        error: () => {
+        error: (error) => {
 
           this.errorMessage.set(
-            'Unable to create group.'
+            error.error?.message ||
+            'Unable to submit group request.'
           );
 
-          this.creating.set(false);
+          this.submitting.set(false);
 
         }
 
@@ -178,70 +223,132 @@ export class Groups implements OnInit {
   }
 
 
-  assignUser() {
+  approveRequest(
+    requestId: number
+  ) {
 
     this.message.set('');
     this.errorMessage.set('');
 
-    if (!this.selectedUserId ||
-        !this.selectedGroupId) {
+    this.actioning.set(true);
+
+    this.dataService
+      .actionGroupRequest(
+        requestId,
+        'approve'
+      )
+      .subscribe({
+
+        next: () => {
+
+          this.message.set(
+            'Group request approved.'
+          );
+
+          this.actioning.set(false);
+
+          this.getGroups();
+          this.getGroupRequests();
+
+        },
+
+        error: (error) => {
+
+          this.errorMessage.set(
+            error.error?.message ||
+            'Unable to approve request.'
+          );
+
+          this.actioning.set(false);
+
+        }
+
+      });
+
+  }
+
+
+  rejectRequest(
+    requestId: number
+  ) {
+
+    this.message.set('');
+    this.errorMessage.set('');
+
+    const reason =
+      this.rejectionReasons[
+        requestId
+      ];
+
+    if (!reason) {
 
       this.errorMessage.set(
-        'Please select both a user and a group.'
+        'Please enter a rejection reason.'
       );
 
       return;
 
     }
 
-    this.assigning.set(true);
+    this.actioning.set(true);
 
-    this.dataService.assignUserToGroup(
-      Number(this.selectedGroupId),
-      Number(this.selectedUserId)
-    )
-    .subscribe({
+    this.dataService
+      .actionGroupRequest(
+        requestId,
+        'reject',
+        reason
+      )
+      .subscribe({
 
-      next: () => {
+        next: () => {
 
-        this.message.set(
-          'User assigned to group successfully.'
-        );
+          this.message.set(
+            'Group request rejected.'
+          );
 
-        this.selectedUserId = '';
-        this.selectedGroupId = '';
+          this.rejectionReasons[
+            requestId
+          ] = '';
 
-        this.assigning.set(false);
+          this.actioning.set(false);
 
-        this.getGroups();
-        this.getUsers();
+          this.getGroupRequests();
 
-      },
+        },
 
-      error: () => {
+        error: (error) => {
 
-        this.errorMessage.set(
-          'Unable to assign user to group.'
-        );
+          this.errorMessage.set(
+            error.error?.message ||
+            'Unable to reject request.'
+          );
 
-        this.assigning.set(false);
+          this.actioning.set(false);
 
-      }
+        }
 
-    });
+      });
 
   }
 
 
-  getAvailableGroups() {
+  getMyRequests() {
 
-    if (this.user?.role === 'superAdmin') {
-      return this.groups;
-    }
+    return this.groupRequests.filter(
+      request =>
+        request.requesterId ===
+        this.user?.id
+    );
 
-    return this.groups.filter(
-      group =>
-        group.admins.includes(this.user?.id)
+  }
+
+
+  getPendingRequests() {
+
+    return this.groupRequests.filter(
+      request =>
+        request.status ===
+        'pending'
     );
 
   }

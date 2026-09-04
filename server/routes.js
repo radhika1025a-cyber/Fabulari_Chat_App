@@ -14,13 +14,14 @@ function getDefaultData() {
   return {
     users: [],
     groups: [],
-    channels: []
+    channels: [],
+    groupRequests: []
   };
 
 }
 
 
-// LOAD DATA WHEN SERVER STARTS
+// LOAD DATA
 
 function loadData() {
 
@@ -30,21 +31,22 @@ function loadData() {
       return getDefaultData();
     }
 
-    const fileContents = fs.readFileSync(
-      filePath,
-      'utf8'
-    );
+    const fileContents =
+      fs.readFileSync(filePath, 'utf8');
 
     if (!fileContents.trim()) {
       return getDefaultData();
     }
 
-    const loadedData = JSON.parse(fileContents);
+    const loadedData =
+      JSON.parse(fileContents);
 
     return {
       users: loadedData.users || [],
       groups: loadedData.groups || [],
-      channels: loadedData.channels || []
+      channels: loadedData.channels || [],
+      groupRequests:
+        loadedData.groupRequests || []
     };
 
   } catch (error) {
@@ -63,11 +65,12 @@ function loadData() {
 let data = loadData();
 
 
-// SAVE DATA AFTER CHANGES
+// SAVE DATA
 
 function saveData() {
 
-  const dataFolder = path.dirname(filePath);
+  const dataFolder =
+    path.dirname(filePath);
 
   if (!fs.existsSync(dataFolder)) {
 
@@ -88,7 +91,7 @@ function saveData() {
 }
 
 
-// CALCULATE AGE FROM DATE OF BIRTH
+// CALCULATE AGE
 
 function calculateAge(dob) {
 
@@ -124,22 +127,27 @@ function calculateAge(dob) {
 }
 
 
-// CHECK BOOTSTRAP STATUS
+// BOOTSTRAP STATUS
 
-router.get('/bootstrap-status', (req, res) => {
+router.get(
+  '/bootstrap-status',
+  (req, res) => {
 
-  res.json({
-    bootstrapRequired: data.users.length === 0
-  });
+    res.json({
+      bootstrapRequired:
+        data.users.length === 0
+    });
 
-});
+  }
+);
 
 
 // LOGIN
 
 router.post('/auth', (req, res) => {
 
-  const { username, password } = req.body;
+  const { username, password } =
+    req.body;
 
   const user = data.users.find(
     user =>
@@ -173,17 +181,19 @@ router.post('/auth', (req, res) => {
 
 router.get('/users', (req, res) => {
 
-  const users = data.users.map(user => ({
+  const users = data.users.map(
+    user => ({
 
-    id: user.id,
-    username: user.username,
-    dob: user.dob,
-    age: calculateAge(user.dob),
-    role: user.role,
-    groups: user.groups,
-    channels: user.channels
+      id: user.id,
+      username: user.username,
+      dob: user.dob,
+      age: calculateAge(user.dob),
+      role: user.role,
+      groups: user.groups,
+      channels: user.channels
 
-  }));
+    })
+  );
 
   res.json(users);
 
@@ -211,21 +221,26 @@ router.post('/users', (req, res) => {
   }
 
 
-  const existingUser = data.users.find(
-    user => user.username === username
-  );
+  const existingUser =
+    data.users.find(
+      user =>
+        user.username === username
+    );
 
 
   if (existingUser) {
 
     return res.status(400).json({
-      message: 'Username already exists'
+      message:
+        'Username already exists'
     });
 
   }
 
 
-  const birthDate = new Date(dob);
+  const birthDate =
+    new Date(dob);
+
 
   if (
     isNaN(birthDate.getTime()) ||
@@ -233,7 +248,8 @@ router.post('/users', (req, res) => {
   ) {
 
     return res.status(400).json({
-      message: 'Please enter a valid date of birth'
+      message:
+        'Please enter a valid date of birth'
     });
 
   }
@@ -293,85 +309,339 @@ router.get('/groups', (req, res) => {
 });
 
 
-// CREATE GROUP
-
-router.post('/groups', (req, res) => {
-
-  const newGroup = {
-
-    id: Date.now(),
-
-    name: req.body.name,
-
-    description: req.body.description,
-
-    members: [],
-
-    admins: []
-
-  };
-
-
-  data.groups.push(newGroup);
-
-  saveData();
-
-  res.json(newGroup);
-
-});
-
-
-// ASSIGN USER TO GROUP
+// CREATE GROUP REQUEST
 
 router.post(
-  '/groups/:groupId/users/:userId',
+  '/group-requests',
   (req, res) => {
 
-    const groupId =
-      Number(req.params.groupId);
-
-    const userId =
-      Number(req.params.userId);
-
-
-    const group = data.groups.find(
-      group => group.id === groupId
-    );
+    const {
+      requesterId,
+      name,
+      description,
+      minimumAge,
+      colorTheme
+    } = req.body;
 
 
-    const user = data.users.find(
-      user => user.id === userId
-    );
+    const requester =
+      data.users.find(
+        user =>
+          user.id ===
+          Number(requesterId)
+      );
 
 
-    if (!group || !user) {
+    if (!requester) {
 
       return res.status(404).json({
-        message: 'User or group not found'
+        message:
+          'Requesting user not found'
       });
 
     }
 
 
-    if (!group.members.includes(userId)) {
+    if (
+      requester.role ===
+      'superAdmin'
+    ) {
 
-      group.members.push(userId);
+      return res.status(400).json({
+        message:
+          'Super Admin cannot request their own group'
+      });
 
     }
 
 
-    if (!user.groups.includes(groupId)) {
+    if (
+      !name ||
+      minimumAge === '' ||
+      minimumAge === null ||
+      minimumAge === undefined ||
+      !colorTheme
+    ) {
 
-      user.groups.push(groupId);
+      return res.status(400).json({
+        message:
+          'Group name, minimum age and colour theme are required'
+      });
 
     }
+
+
+    const ageLimit =
+      Number(minimumAge);
+
+
+    if (
+      isNaN(ageLimit) ||
+      ageLimit < 0
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Minimum age must be valid'
+      });
+
+    }
+
+
+    const newRequest = {
+
+      id: Date.now(),
+
+      requesterId:
+        requester.id,
+
+      name: name,
+
+      description:
+        description || '',
+
+      minimumAge:
+        ageLimit,
+
+      colorTheme:
+        colorTheme,
+
+      status:
+        'pending',
+
+      reason: '',
+
+      createdAt:
+        new Date().toISOString()
+
+    };
+
+
+    data.groupRequests.push(
+      newRequest
+    );
+
+    saveData();
+
+
+    res.json({
+      message:
+        'Group request submitted',
+      request: newRequest
+    });
+
+  }
+);
+
+
+// GET GROUP REQUESTS
+
+router.get(
+  '/group-requests',
+  (req, res) => {
+
+    const requests =
+      data.groupRequests.map(
+        request => {
+
+          const requester =
+            data.users.find(
+              user =>
+                user.id ===
+                request.requesterId
+            );
+
+          return {
+            ...request,
+            requesterUsername:
+              requester
+                ? requester.username
+                : 'Unknown'
+          };
+
+        }
+      );
+
+    res.json(requests);
+
+  }
+);
+
+
+// APPROVE OR REJECT GROUP REQUEST
+
+router.put(
+  '/group-requests/:requestId',
+  (req, res) => {
+
+    const requestId =
+      Number(req.params.requestId);
+
+    const {
+      action,
+      reason
+    } = req.body;
+
+
+    const request =
+      data.groupRequests.find(
+        request =>
+          request.id === requestId
+      );
+
+
+    if (!request) {
+
+      return res.status(404).json({
+        message:
+          'Group request not found'
+      });
+
+    }
+
+
+    if (
+      request.status !==
+      'pending'
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Request has already been actioned'
+      });
+
+    }
+
+
+    if (action === 'reject') {
+
+      if (!reason) {
+
+        return res.status(400).json({
+          message:
+            'A rejection reason is required'
+        });
+
+      }
+
+      request.status =
+        'rejected';
+
+      request.reason =
+        reason;
+
+      request.actionedAt =
+        new Date().toISOString();
+
+      saveData();
+
+
+      return res.json({
+        message:
+          'Group request rejected'
+      });
+
+    }
+
+
+    if (action !== 'approve') {
+
+      return res.status(400).json({
+        message:
+          'Invalid request action'
+      });
+
+    }
+
+
+    const requester =
+      data.users.find(
+        user =>
+          user.id ===
+          request.requesterId
+      );
+
+
+    if (!requester) {
+
+      return res.status(404).json({
+        message:
+          'Requesting user not found'
+      });
+
+    }
+
+
+    const newGroup = {
+
+      id: Date.now(),
+
+      name:
+        request.name,
+
+      description:
+        request.description,
+
+      minimumAge:
+        request.minimumAge,
+
+      colorTheme:
+        request.colorTheme,
+
+      members: [
+        requester.id
+      ],
+
+      admins: [
+        requester.id
+      ]
+
+    };
+
+
+    data.groups.push(
+      newGroup
+    );
+
+
+    if (
+      !requester.groups.includes(
+        newGroup.id
+      )
+    ) {
+
+      requester.groups.push(
+        newGroup.id
+      );
+
+    }
+
+
+    requester.role =
+      'groupAdmin';
+
+
+    request.status =
+      'approved';
+
+    request.groupId =
+      newGroup.id;
+
+    request.actionedAt =
+      new Date().toISOString();
 
 
     saveData();
 
 
     res.json({
-      message: 'User assigned to group'
+
+      message:
+        'Group request approved',
+
+      group:
+        newGroup
+
     });
 
   }
@@ -389,46 +659,56 @@ router.get('/channels', (req, res) => {
 
 // CREATE CHANNEL
 
-router.post('/channels', (req, res) => {
+router.post(
+  '/channels',
+  (req, res) => {
 
-  const groupId =
-    Number(req.body.groupId);
-
-
-  const group = data.groups.find(
-    group => group.id === groupId
-  );
+    const groupId =
+      Number(req.body.groupId);
 
 
-  if (!group) {
+    const group =
+      data.groups.find(
+        group =>
+          group.id === groupId
+      );
 
-    return res.status(404).json({
-      message: 'Group not found'
-    });
+
+    if (!group) {
+
+      return res.status(404).json({
+        message:
+          'Group not found'
+      });
+
+    }
+
+
+    const newChannel = {
+
+      id: Date.now(),
+
+      name:
+        req.body.name,
+
+      groupId:
+        groupId,
+
+      members: []
+
+    };
+
+
+    data.channels.push(
+      newChannel
+    );
+
+    saveData();
+
+    res.json(newChannel);
 
   }
-
-
-  const newChannel = {
-
-    id: Date.now(),
-
-    name: req.body.name,
-
-    groupId: groupId,
-
-    members: []
-
-  };
-
-
-  data.channels.push(newChannel);
-
-  saveData();
-
-  res.json(newChannel);
-
-});
+);
 
 
 // ASSIGN USER TO CHANNEL
@@ -438,20 +718,28 @@ router.post(
   (req, res) => {
 
     const channelId =
-      Number(req.params.channelId);
+      Number(
+        req.params.channelId
+      );
 
     const userId =
-      Number(req.params.userId);
+      Number(
+        req.params.userId
+      );
 
 
-    const channel = data.channels.find(
-      channel => channel.id === channelId
-    );
+    const channel =
+      data.channels.find(
+        channel =>
+          channel.id === channelId
+      );
 
 
-    const user = data.users.find(
-      user => user.id === userId
-    );
+    const user =
+      data.users.find(
+        user =>
+          user.id === userId
+      );
 
 
     if (!channel || !user) {
@@ -479,19 +767,27 @@ router.post(
 
 
     if (
-      !channel.members.includes(userId)
+      !channel.members.includes(
+        userId
+      )
     ) {
 
-      channel.members.push(userId);
+      channel.members.push(
+        userId
+      );
 
     }
 
 
     if (
-      !user.channels.includes(channelId)
+      !user.channels.includes(
+        channelId
+      )
     ) {
 
-      user.channels.push(channelId);
+      user.channels.push(
+        channelId
+      );
 
     }
 

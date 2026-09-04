@@ -14,8 +14,10 @@
       "username": "user1",
       "password": "password123",
       "dob": "2004-10-25",
-      "role": "user",
-      "groups": [],
+      "role": "groupAdmin",
+      "groups": [
+        1788494674454
+      ],
       "channels": []
     },
     {
@@ -28,6 +30,35 @@
       "channels": []
     }
   ],
-  "groups": [],
-  "channels": []
+  "groups": [
+    {
+      "id": 1788494674454,
+      "name": "FUN",
+      "description": "fun chat",
+      "minimumAge": 15,
+      "colorTheme": "#fdb10d",
+      "members": [
+        1788494013000
+      ],
+      "admins": [
+        1788494013000
+      ]
+    }
+  ],
+  "channels": [],
+  "groupRequests": [
+    {
+      "id": 1788494596293,
+      "requesterId": 1788494013000,
+      "name": "FUN",
+      "description": "fun chat",
+      "minimumAge": 15,
+      "colorTheme": "#fdb10d",
+      "status": "approved",
+      "reason": "",
+      "createdAt": "2026-09-04T04:03:16.294Z",
+      "groupId": 1788494674454,
+      "actionedAt": "2026-09-04T04:04:34.454Z"
+    }
+  ]
 }

@@ -17,7 +17,8 @@ export class DataService {
   getBootstrapStatus() {
 
     return this.http.get<any>(
-      this.url + '/bootstrap-status'
+      this.url +
+      '/bootstrap-status'
     );
 
   }
@@ -26,7 +27,8 @@ export class DataService {
   getUsers() {
 
     return this.http.get<any[]>(
-      this.url + '/users'
+      this.url +
+      '/users'
     );
 
   }
@@ -35,7 +37,8 @@ export class DataService {
   registerUser(user: any) {
 
     return this.http.post<any>(
-      this.url + '/users',
+      this.url +
+      '/users',
       user
     );
 
@@ -45,34 +48,50 @@ export class DataService {
   getGroups() {
 
     return this.http.get<any[]>(
-      this.url + '/groups'
+      this.url +
+      '/groups'
     );
 
   }
 
 
-  createGroup(group: any) {
-
-    return this.http.post<any>(
-      this.url + '/groups',
-      group
-    );
-
-  }
-
-
-  assignUserToGroup(
-    groupId: number,
-    userId: number
+  createGroupRequest(
+    request: any
   ) {
 
     return this.http.post<any>(
       this.url +
-      '/groups/' +
-      groupId +
-      '/users/' +
-      userId,
-      {}
+      '/group-requests',
+      request
+    );
+
+  }
+
+
+  getGroupRequests() {
+
+    return this.http.get<any[]>(
+      this.url +
+      '/group-requests'
+    );
+
+  }
+
+
+  actionGroupRequest(
+    requestId: number,
+    action: string,
+    reason: string = ''
+  ) {
+
+    return this.http.put<any>(
+      this.url +
+      '/group-requests/' +
+      requestId,
+      {
+        action: action,
+        reason: reason
+      }
     );
 
   }
@@ -81,16 +100,20 @@ export class DataService {
   getChannels() {
 
     return this.http.get<any[]>(
-      this.url + '/channels'
+      this.url +
+      '/channels'
     );
 
   }
 
 
-  createChannel(channel: any) {
+  createChannel(
+    channel: any
+  ) {
 
     return this.http.post<any>(
-      this.url + '/channels',
+      this.url +
+      '/channels',
       channel
     );
 
