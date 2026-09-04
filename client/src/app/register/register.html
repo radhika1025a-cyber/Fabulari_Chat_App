@@ -28,8 +28,8 @@
             <div class="alert alert-info">
 
               No users currently exist.
-              The first account will become the
-              Super Admin.
+              The first account will become
+              the Super Admin.
 
             </div>
 
@@ -88,10 +88,34 @@
             </div>
 
 
+            <div class="mb-3">
+
+              <label
+                for="dob"
+                class="form-label">
+
+                Date of Birth
+
+              </label>
+
+              <input
+                type="date"
+                [(ngModel)]="dob"
+                name="dob"
+                id="dob"
+                class="form-control"
+                required
+              />
+
+            </div>
+
+
             @if(message()){
 
               <div class="alert alert-success">
+
                 {{ message() }}
+
               </div>
 
             }
@@ -100,7 +124,9 @@
             @if(errorMessage()){
 
               <div class="alert alert-danger">
+
                 {{ errorMessage() }}
+
               </div>
 
             }
@@ -128,7 +154,9 @@
           <div class="text-center mt-3">
 
             <a routerLink="/login">
+
               Back to Login
+
             </a>
 
           </div>

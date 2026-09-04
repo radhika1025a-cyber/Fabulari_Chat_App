@@ -6,45 +6,58 @@ import { HttpClient } from '@angular/common/http';
 })
 export class DataService {
 
-  private url = 'http://localhost:3000/api';
+  private url =
+    'http://localhost:3000/api';
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient
+  ) {}
 
 
   getBootstrapStatus() {
+
     return this.http.get<any>(
       this.url + '/bootstrap-status'
     );
+
   }
 
 
   getUsers() {
+
     return this.http.get<any[]>(
       this.url + '/users'
     );
+
   }
 
 
   registerUser(user: any) {
+
     return this.http.post<any>(
       this.url + '/users',
       user
     );
+
   }
 
 
   getGroups() {
+
     return this.http.get<any[]>(
       this.url + '/groups'
     );
+
   }
 
 
   createGroup(group: any) {
+
     return this.http.post<any>(
       this.url + '/groups',
       group
     );
+
   }
 
 
@@ -66,17 +79,21 @@ export class DataService {
 
 
   getChannels() {
+
     return this.http.get<any[]>(
       this.url + '/channels'
     );
+
   }
 
 
   createChannel(channel: any) {
+
     return this.http.post<any>(
       this.url + '/channels',
       channel
     );
+
   }
 
 

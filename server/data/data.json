@@ -1,17 +1,28 @@
 {
   "users": [
     {
-      "id": 1788493382563,
+      "id": 1788493991726,
       "username": "superadmin",
       "password": "super123",
+      "dob": "2007-10-25",
       "role": "superAdmin",
       "groups": [],
       "channels": []
     },
     {
-      "id": 1788493401276,
+      "id": 1788494013000,
       "username": "user1",
       "password": "password123",
+      "dob": "2004-10-25",
+      "role": "user",
+      "groups": [],
+      "channels": []
+    },
+    {
+      "id": 1788494046185,
+      "username": "user2",
+      "password": "password456",
+      "dob": "2018-10-25",
       "role": "user",
       "groups": [],
       "channels": []

@@ -23,13 +23,15 @@ export class Register implements OnInit {
 
   username = '';
   password = '';
+  dob = '';
 
   bootstrapRequired = signal(false);
 
   message = signal('');
   errorMessage = signal('');
 
-  private dataService = inject(DataService);
+  private dataService =
+    inject(DataService);
 
 
   ngOnInit() {
@@ -74,7 +76,8 @@ export class Register implements OnInit {
 
     const user = {
       username: this.username,
-      password: this.password
+      password: this.password,
+      dob: this.dob
     };
 
     this.dataService
@@ -88,7 +91,10 @@ export class Register implements OnInit {
             response
           );
 
-          if (response.role === 'superAdmin') {
+          if (
+            response.role ===
+            'superAdmin'
+          ) {
 
             this.message.set(
               'Super Admin account created successfully. You can now login.'
@@ -104,6 +110,7 @@ export class Register implements OnInit {
 
           this.username = '';
           this.password = '';
+          this.dob = '';
 
           this.checkBootstrapStatus();
 

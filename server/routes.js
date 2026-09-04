@@ -26,7 +26,6 @@ function loadData() {
 
   try {
 
-    // If the file does not exist, start with empty data
     if (!fs.existsSync(filePath)) {
       return getDefaultData();
     }
@@ -36,14 +35,12 @@ function loadData() {
       'utf8'
     );
 
-    // If the file exists but is empty, start with empty data
     if (!fileContents.trim()) {
       return getDefaultData();
     }
 
     const loadedData = JSON.parse(fileContents);
 
-    // Make sure all required arrays exist
     return {
       users: loadedData.users || [],
       groups: loadedData.groups || [],
@@ -72,20 +69,57 @@ function saveData() {
 
   const dataFolder = path.dirname(filePath);
 
-  // Recreate the data folder if required
   if (!fs.existsSync(dataFolder)) {
+
     fs.mkdirSync(
       dataFolder,
       {
         recursive: true
       }
     );
+
   }
 
   fs.writeFileSync(
     filePath,
     JSON.stringify(data, null, 2)
   );
+
+}
+
+
+// CALCULATE AGE FROM DATE OF BIRTH
+
+function calculateAge(dob) {
+
+  if (!dob) {
+    return null;
+  }
+
+  const birthDate = new Date(dob);
+  const today = new Date();
+
+  let age =
+    today.getFullYear() -
+    birthDate.getFullYear();
+
+  const monthDifference =
+    today.getMonth() -
+    birthDate.getMonth();
+
+  if (
+    monthDifference < 0 ||
+    (
+      monthDifference === 0 &&
+      today.getDate() < birthDate.getDate()
+    )
+  ) {
+
+    age--;
+
+  }
+
+  return age;
 
 }
 
@@ -125,6 +159,8 @@ router.post('/auth', (req, res) => {
     valid: true,
     id: user.id,
     username: user.username,
+    dob: user.dob,
+    age: calculateAge(user.dob),
     role: user.role,
     groups: user.groups,
     channels: user.channels
@@ -138,11 +174,15 @@ router.post('/auth', (req, res) => {
 router.get('/users', (req, res) => {
 
   const users = data.users.map(user => ({
+
     id: user.id,
     username: user.username,
+    dob: user.dob,
+    age: calculateAge(user.dob),
     role: user.role,
     groups: user.groups,
     channels: user.channels
+
   }));
 
   res.json(users);
@@ -154,19 +194,27 @@ router.get('/users', (req, res) => {
 
 router.post('/users', (req, res) => {
 
-  const { username, password } = req.body;
+  const {
+    username,
+    password,
+    dob
+  } = req.body;
 
-  if (!username || !password) {
+
+  if (!username || !password || !dob) {
 
     return res.status(400).json({
-      message: 'Username and password are required'
+      message:
+        'Username, password and date of birth are required'
     });
 
   }
 
+
   const existingUser = data.users.find(
     user => user.username === username
   );
+
 
   if (existingUser) {
 
@@ -176,27 +224,61 @@ router.post('/users', (req, res) => {
 
   }
 
-  // First registered account becomes the Super Admin
-  const isFirstUser = data.users.length === 0;
+
+  const birthDate = new Date(dob);
+
+  if (
+    isNaN(birthDate.getTime()) ||
+    birthDate > new Date()
+  ) {
+
+    return res.status(400).json({
+      message: 'Please enter a valid date of birth'
+    });
+
+  }
+
+
+  const isFirstUser =
+    data.users.length === 0;
+
 
   const newUser = {
+
     id: Date.now(),
+
     username: username,
+
     password: password,
-    role: isFirstUser ? 'superAdmin' : 'user',
+
+    dob: dob,
+
+    role:
+      isFirstUser
+        ? 'superAdmin'
+        : 'user',
+
     groups: [],
+
     channels: []
+
   };
+
 
   data.users.push(newUser);
 
   saveData();
 
+
   res.json({
-    message: isFirstUser
-      ? 'Super Admin account created'
-      : 'User registered',
+
+    message:
+      isFirstUser
+        ? 'Super Admin account created'
+        : 'User registered',
+
     role: newUser.role
+
   });
 
 });
@@ -216,12 +298,19 @@ router.get('/groups', (req, res) => {
 router.post('/groups', (req, res) => {
 
   const newGroup = {
+
     id: Date.now(),
+
     name: req.body.name,
+
     description: req.body.description,
+
     members: [],
+
     admins: []
+
   };
+
 
   data.groups.push(newGroup);
 
@@ -234,42 +323,59 @@ router.post('/groups', (req, res) => {
 
 // ASSIGN USER TO GROUP
 
-router.post('/groups/:groupId/users/:userId', (req, res) => {
+router.post(
+  '/groups/:groupId/users/:userId',
+  (req, res) => {
 
-  const groupId = Number(req.params.groupId);
-  const userId = Number(req.params.userId);
+    const groupId =
+      Number(req.params.groupId);
 
-  const group = data.groups.find(
-    group => group.id === groupId
-  );
+    const userId =
+      Number(req.params.userId);
 
-  const user = data.users.find(
-    user => user.id === userId
-  );
 
-  if (!group || !user) {
+    const group = data.groups.find(
+      group => group.id === groupId
+    );
 
-    return res.status(404).json({
-      message: 'User or group not found'
+
+    const user = data.users.find(
+      user => user.id === userId
+    );
+
+
+    if (!group || !user) {
+
+      return res.status(404).json({
+        message: 'User or group not found'
+      });
+
+    }
+
+
+    if (!group.members.includes(userId)) {
+
+      group.members.push(userId);
+
+    }
+
+
+    if (!user.groups.includes(groupId)) {
+
+      user.groups.push(groupId);
+
+    }
+
+
+    saveData();
+
+
+    res.json({
+      message: 'User assigned to group'
     });
 
   }
-
-  if (!group.members.includes(userId)) {
-    group.members.push(userId);
-  }
-
-  if (!user.groups.includes(groupId)) {
-    user.groups.push(groupId);
-  }
-
-  saveData();
-
-  res.json({
-    message: 'User assigned to group'
-  });
-
-});
+);
 
 
 // GET CHANNELS
@@ -285,11 +391,14 @@ router.get('/channels', (req, res) => {
 
 router.post('/channels', (req, res) => {
 
-  const groupId = Number(req.body.groupId);
+  const groupId =
+    Number(req.body.groupId);
+
 
   const group = data.groups.find(
     group => group.id === groupId
   );
+
 
   if (!group) {
 
@@ -299,12 +408,19 @@ router.post('/channels', (req, res) => {
 
   }
 
+
   const newChannel = {
+
     id: Date.now(),
+
     name: req.body.name,
+
     groupId: groupId,
+
     members: []
+
   };
+
 
   data.channels.push(newChannel);
 
@@ -317,50 +433,79 @@ router.post('/channels', (req, res) => {
 
 // ASSIGN USER TO CHANNEL
 
-router.post('/channels/:channelId/users/:userId', (req, res) => {
+router.post(
+  '/channels/:channelId/users/:userId',
+  (req, res) => {
 
-  const channelId = Number(req.params.channelId);
-  const userId = Number(req.params.userId);
+    const channelId =
+      Number(req.params.channelId);
 
-  const channel = data.channels.find(
-    channel => channel.id === channelId
-  );
+    const userId =
+      Number(req.params.userId);
 
-  const user = data.users.find(
-    user => user.id === userId
-  );
 
-  if (!channel || !user) {
+    const channel = data.channels.find(
+      channel => channel.id === channelId
+    );
 
-    return res.status(404).json({
-      message: 'User or channel not found'
+
+    const user = data.users.find(
+      user => user.id === userId
+    );
+
+
+    if (!channel || !user) {
+
+      return res.status(404).json({
+        message:
+          'User or channel not found'
+      });
+
+    }
+
+
+    if (
+      !user.groups.includes(
+        channel.groupId
+      )
+    ) {
+
+      return res.status(400).json({
+        message:
+          'User must belong to the group first'
+      });
+
+    }
+
+
+    if (
+      !channel.members.includes(userId)
+    ) {
+
+      channel.members.push(userId);
+
+    }
+
+
+    if (
+      !user.channels.includes(channelId)
+    ) {
+
+      user.channels.push(channelId);
+
+    }
+
+
+    saveData();
+
+
+    res.json({
+      message:
+        'User assigned to channel'
     });
 
   }
-
-  if (!user.groups.includes(channel.groupId)) {
-
-    return res.status(400).json({
-      message: 'User must belong to the group first'
-    });
-
-  }
-
-  if (!channel.members.includes(userId)) {
-    channel.members.push(userId);
-  }
-
-  if (!user.channels.includes(channelId)) {
-    user.channels.push(channelId);
-  }
-
-  saveData();
-
-  res.json({
-    message: 'User assigned to channel'
-  });
-
-});
+);
 
 
 module.exports = router;

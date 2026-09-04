@@ -30,12 +30,15 @@ export class Users implements OnInit {
 
   getUsers() {
 
-    this.dataService.getUsers()
-      .subscribe((users: any[]) => {
+    this.dataService
+      .getUsers()
+      .subscribe(
+        (users: any[]) => {
 
-        this.users = users;
+          this.users = users;
 
-      });
+        }
+      );
 
   }
 
