@@ -6,52 +6,185 @@
     Users
   </h2>
 
+
+  @if(message()){
+
+    <div class="alert alert-success mt-3">
+      {{ message() }}
+    </div>
+
+  }
+
+
+  @if(errorMessage()){
+
+    <div class="alert alert-danger mt-3">
+      {{ errorMessage() }}
+    </div>
+
+  }
+
+
   <div class="card shadow-sm mt-4">
 
     <div class="card-body">
 
-      <table class="table">
+      <div class="table-responsive">
 
-        <thead>
+        <table class="table">
 
-          <tr>
-            <th>Username</th>
-            <th>Role</th>
-            <th>Groups</th>
-            <th>Channels</th>
-          </tr>
-
-        </thead>
-
-        <tbody>
-
-          @for(user of users; track user.id){
+          <thead>
 
             <tr>
 
-              <td>
-                {{ user.username }}
-              </td>
+              <th>
+                Username
+              </th>
 
-              <td>
-                {{ user.role }}
-              </td>
+              <th>
+                DOB
+              </th>
 
-              <td>
-                {{ user.groups.join(', ') || 'None' }}
-              </td>
+              <th>
+                Age
+              </th>
 
-              <td>
-                {{ user.channels.join(', ') || 'None' }}
-              </td>
+              <th>
+                Role
+              </th>
+
+              <th>
+                Groups
+              </th>
+
+              <th>
+                Channels
+              </th>
+
+              @if(
+                user?.role === 'superAdmin'
+              ){
+
+                <th>
+                  Action
+                </th>
+
+              }
 
             </tr>
 
-          }
+          </thead>
 
-        </tbody>
 
-      </table>
+          <tbody>
+
+            @for(
+              account
+              of users;
+              track account.id
+            ){
+
+              <tr>
+
+                <td>
+                  {{ account.username }}
+                </td>
+
+
+                <td>
+                  {{ account.dob }}
+                </td>
+
+
+                <td>
+                  {{ account.age }}
+                </td>
+
+
+                <td>
+                  {{ account.role }}
+                </td>
+
+
+                <td>
+                  {{
+                    account.groups.join(', ')
+                    || 'None'
+                  }}
+                </td>
+
+
+                <td>
+                  {{
+                    account.channels.join(', ')
+                    || 'None'
+                  }}
+                </td>
+
+
+                @if(
+                  user?.role === 'superAdmin'
+                ){
+
+                  <td>
+
+                    @if(
+                      account.role !==
+                      'superAdmin'
+                    ){
+
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-danger"
+                        (click)="
+                          deleteUser(
+                            account.id
+                          )
+                        "
+                        [disabled]="deleting()">
+
+                        Delete
+
+                      </button>
+
+                    } @else {
+
+                      <span
+                        class="text-muted">
+
+                        Protected
+
+                      </span>
+
+                    }
+
+                  </td>
+
+                }
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td
+                  colspan="7"
+                  class="text-muted">
+
+                  No users found.
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
 
     </div>
 

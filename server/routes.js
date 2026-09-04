@@ -2033,4 +2033,194 @@ router.put(
   }
 );
 
+
+// DELETE USER
+
+router.delete(
+  '/users/:userId',
+  (req, res) => {
+
+    const userId =
+      Number(
+        req.params.userId
+      );
+
+    const adminId =
+      Number(
+        req.body.adminId
+      );
+
+
+    const admin =
+      data.users.find(
+        user =>
+          user.id === adminId
+      );
+
+
+    const user =
+      data.users.find(
+        user =>
+          user.id === userId
+      );
+
+
+    if (!admin) {
+
+      return res.status(404).json({
+        message:
+          'Admin user not found'
+      });
+
+    }
+
+
+    if (
+      admin.role !==
+      'superAdmin'
+    ) {
+
+      return res.status(403).json({
+        message:
+          'Only the Super Admin can delete users'
+      });
+
+    }
+
+
+    if (!user) {
+
+      return res.status(404).json({
+        message:
+          'User not found'
+      });
+
+    }
+
+
+    if (
+      user.role ===
+      'superAdmin'
+    ) {
+
+      return res.status(400).json({
+        message:
+          'The Super Admin cannot be deleted'
+      });
+
+    }
+
+
+    // Prevent deletion if user is the
+    // only admin of a group
+
+    const onlyAdmin =
+      data.groups.some(
+        group =>
+          group.admins.length === 1 &&
+          group.admins.includes(
+            userId
+          )
+      );
+
+
+    if (onlyAdmin) {
+
+      return res.status(400).json({
+        message:
+          'User cannot be deleted because they are the only Group Admin of a group'
+      });
+
+    }
+
+
+    // Remove user from groups
+
+    for (
+      const group
+      of data.groups
+    ) {
+
+      group.members =
+        group.members.filter(
+          id =>
+            id !== userId
+        );
+
+
+      group.admins =
+        group.admins.filter(
+          id =>
+            id !== userId
+        );
+
+    }
+
+
+    // Remove user from channels
+
+    for (
+      const channel
+      of data.channels
+    ) {
+
+      channel.members =
+        channel.members.filter(
+          id =>
+            id !== userId
+        );
+
+    }
+
+
+    // Remove their group requests
+
+    data.groupRequests =
+      data.groupRequests.filter(
+        request =>
+          request.requesterId !==
+          userId
+      );
+
+
+    // Remove their join requests
+
+    data.groupJoinRequests =
+      data.groupJoinRequests.filter(
+        request =>
+          request.requesterId !==
+          userId
+      );
+
+
+    // Remove their channel requests
+
+    data.channelRequests =
+      data.channelRequests.filter(
+        request =>
+          request.requesterId !==
+          userId
+      );
+
+
+    // Delete actual user
+
+    data.users =
+      data.users.filter(
+        user =>
+          user.id !== userId
+      );
+
+
+    saveData();
+
+
+    res.json({
+      message:
+        'User deleted successfully'
+    });
+
+  }
+);
+
 module.exports = router;

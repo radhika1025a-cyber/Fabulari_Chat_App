@@ -56,6 +56,26 @@ export class DataService {
   }
 
 
+  deleteUser(
+    userId: number,
+    adminId: number
+  ) {
+
+    return this.http.delete<any>(
+      this.url +
+      '/users/' +
+      userId,
+      {
+        body: {
+          adminId:
+            adminId
+        }
+      }
+    );
+
+  }
+
+
   getGroups() {
 
     return this.http.get<any[]>(

@@ -111,46 +111,37 @@
 
   @if(user?.role === 'superAdmin'){
 
-    <h3>
-      Super Admin Dashboard
-    </h3>
+  <h3>
+    Super Admin Dashboard
+  </h3>
 
-    <div class="mt-4">
+  <div class="mt-4">
 
-      <a
-        routerLink="/users"
-        class="btn btn-primary me-2 mb-2">
+    <a
+      routerLink="/groups"
+      class="btn btn-primary me-2 mb-2">
 
-        View Users
+      Groups
 
-      </a>
+    </a>
 
-      <a
-        routerLink="/groups"
-        class="btn btn-primary me-2 mb-2">
+    <a
+      routerLink="/channels"
+      class="btn btn-primary me-2 mb-2">
 
-        Groups
+      Channels
 
-      </a>
+    </a>
 
-      <a
-        routerLink="/channels"
-        class="btn btn-primary me-2 mb-2">
+    <button
+      class="btn btn-secondary me-2 mb-2"
+      disabled>
 
-        Channels
+      Audit Log
 
-      </a>
+    </button>
 
-      <button
-        class="btn btn-secondary me-2 mb-2"
-        disabled>
-
-        Audit Log
-
-      </button>
-
-    </div>
+   </div>
 
   }
-
 </div>
