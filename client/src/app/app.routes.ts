@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+import { Profile } from './profile/profile';
 import { Login } from './login/login';
 import { Register } from './register/register';
 import { Dashboard } from './dashboard/dashboard';
@@ -19,6 +20,12 @@ export const routes: Routes = [
     pathMatch: 'full'
   },
 
+  {
+  path: 'profile',
+  component: Profile,
+  canActivate: [authGuard]
+  },
+  
   {
     path: 'login',
     component: Login

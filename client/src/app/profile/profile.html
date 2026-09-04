@@ -1,1 +1,71 @@
-<p>profile works!</p>
+<app-navbar />
+
+<div class="container py-4">
+
+  <h2>
+    Profile
+  </h2>
+
+
+  @if(user){
+
+    <div class="card shadow-sm mt-4">
+
+      <div class="card-body">
+
+        <p>
+          <strong>Username:</strong>
+          {{ user.username }}
+        </p>
+
+
+        <p>
+          <strong>Date of Birth:</strong>
+          {{ user.dob }}
+        </p>
+
+
+        <p>
+          <strong>Age:</strong>
+          {{ user.age }}
+        </p>
+
+
+        <p>
+          <strong>Role:</strong>
+          {{ user.role }}
+        </p>
+
+
+        <p>
+          <strong>Groups:</strong>
+
+          {{
+            user.groups.join(', ')
+            || 'None'
+          }}
+        </p>
+
+
+        <p>
+          <strong>Channels:</strong>
+
+          {{
+            user.channels.join(', ')
+            || 'None'
+          }}
+        </p>
+
+      </div>
+
+    </div>
+
+  } @else {
+
+    <p class="text-muted mt-3">
+      Loading profile...
+    </p>
+
+  }
+
+</div>
