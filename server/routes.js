@@ -17,7 +17,8 @@ function getDefaultData() {
     channels: [],
     groupRequests: [],
     groupJoinRequests: [],
-    channelRequests: []
+    channelRequests: [],
+    auditLogs: []
   };
 
 }
@@ -60,7 +61,10 @@ function loadData() {
         loadedData.groupJoinRequests || [],
 
       channelRequests:
-        loadedData.channelRequests || []
+        loadedData.channelRequests || [],
+
+      auditLogs:
+        loadedData.auditLogs || []
     };
 
   } catch (error) {
@@ -2219,6 +2223,19 @@ router.delete(
       message:
         'User deleted successfully'
     });
+
+  }
+);
+
+// GET AUDIT LOGS
+
+router.get(
+  '/audit-logs',
+  (req, res) => {
+
+    res.json(
+      data.auditLogs
+    );
 
   }
 );

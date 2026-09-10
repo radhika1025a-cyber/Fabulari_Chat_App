@@ -279,4 +279,12 @@ export class DataService {
 
   }
 
+  getAuditLogs() {
+
+  return this.http.get<any[]>(
+    this.url +
+    '/audit-logs'
+  );
+
+  }  
 }

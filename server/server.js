@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 
+const { connectDB } = require('./db');
+
 const app = express();
 const PORT = 3000;
 
@@ -15,6 +17,31 @@ app.get('/', (req, res) => {
   res.send('Server is working');
 });
 
-app.listen(PORT, () => {
-  console.log('Server running on http://localhost:' + PORT);
-});
+
+async function startServer() {
+
+  try {
+
+    await connectDB();
+
+    app.listen(PORT, () => {
+
+      console.log(
+        'Server running on http://localhost:' + PORT
+      );
+
+    });
+
+  } catch (error) {
+
+    console.error(
+      'Unable to connect to MongoDB:',
+      error
+    );
+
+  }
+
+}
+
+
+startServer();
