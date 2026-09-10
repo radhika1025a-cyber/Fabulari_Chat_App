@@ -16,7 +16,7 @@ import { DataService } from '../data';
 })
 export class Users implements OnInit {
 
-  users: any[] = [];
+  users = signal<any[]>([]);
 
   user: any;
 
@@ -58,7 +58,7 @@ export class Users implements OnInit {
 
         next: (users: any[]) => {
 
-          this.users = users;
+          this.users.set(users);
 
         },
 

@@ -1,10 +1,11 @@
 const express = require('express');
-const fs = require('fs');
-const path = require('path');
+
+const {
+  loadData: loadMongoData,
+  saveData: saveMongoData
+} = require('./db');
 
 const router = express.Router();
-
-const filePath = path.join(__dirname, 'data', 'data.json');
 
 
 // DEFAULT DATA
@@ -24,90 +25,73 @@ function getDefaultData() {
 }
 
 
-// LOAD DATA
+// APPLICATION DATA
 
-function loadData() {
+let data =
+  getDefaultData();
 
-  try {
+let dataLoaded =
+  false;
 
-    if (!fs.existsSync(filePath)) {
-      return getDefaultData();
+
+// LOAD DATA FROM MONGODB BEFORE HANDLING REQUESTS
+
+router.use(
+  async (req, res, next) => {
+
+    if (dataLoaded) {
+      return next();
     }
 
-    const fileContents =
-      fs.readFileSync(filePath, 'utf8');
+    try {
 
-    if (!fileContents.trim()) {
-      return getDefaultData();
+      data =
+        await loadMongoData();
+
+      dataLoaded =
+        true;
+
+      console.log(
+        'Application data loaded from MongoDB'
+      );
+
+      next();
+
+    } catch (error) {
+
+      console.error(
+        'Unable to load data from MongoDB:',
+        error
+      );
+
+      res.status(500).json({
+        message:
+          'Unable to load application data'
+      });
+
     }
-
-    const loadedData =
-      JSON.parse(fileContents);
-
-    return {
-      users:
-        loadedData.users || [],
-
-      groups:
-        loadedData.groups || [],
-
-      channels:
-        loadedData.channels || [],
-
-      groupRequests:
-        loadedData.groupRequests || [],
-
-      groupJoinRequests:
-        loadedData.groupJoinRequests || [],
-
-      channelRequests:
-        loadedData.channelRequests || [],
-
-      auditLogs:
-        loadedData.auditLogs || []
-    };
-
-  } catch (error) {
-
-    console.error(
-      'Unable to load data.json. Starting with empty data.'
-    );
-
-    return getDefaultData();
 
   }
-
-}
-
-
-let data = loadData();
+);
 
 
-// SAVE DATA
+// SAVE APPLICATION DATA TO MONGODB
 
 function saveData() {
 
-  const dataFolder =
-    path.dirname(filePath);
+  saveMongoData(data)
+    .catch(
+      error => {
 
-  if (!fs.existsSync(dataFolder)) {
+        console.error(
+          'Unable to save application data:',
+          error
+        );
 
-    fs.mkdirSync(
-      dataFolder,
-      {
-        recursive: true
       }
     );
 
-  }
-
-  fs.writeFileSync(
-    filePath,
-    JSON.stringify(data, null, 2)
-  );
-
 }
-
 
 // CALCULATE AGE
 

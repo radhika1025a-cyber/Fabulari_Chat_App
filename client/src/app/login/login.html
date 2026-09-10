@@ -16,6 +16,7 @@
 
         </div>
 
+
         <form (ngSubmit)="login()">
 
           <div class="form-group mb-3">
@@ -62,11 +63,11 @@
           </div>
 
 
-          @if(errorMessage){
+          @if(errorMessage()){
 
             <div class="alert alert-danger">
 
-              {{ errorMessage }}
+              {{ errorMessage() }}
 
             </div>
 

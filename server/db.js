@@ -7,18 +7,20 @@ const client = new MongoClient(url);
 let db;
 
 
+// CONNECT TO MONGODB
+
 async function connectDB() {
 
   await client.connect();
 
   db = client.db('fabulari');
 
-  console.log(
-    'Connected to MongoDB'
-  );
+  console.log('Connected to MongoDB');
 
 }
 
+
+// GET DATABASE
 
 function getDB() {
 
@@ -27,7 +29,142 @@ function getDB() {
 }
 
 
+// LOAD ALL APPLICATION DATA
+
+async function loadData() {
+
+  const data = {
+
+    users: await db
+      .collection('users')
+      .find({})
+      .project({ _id: 0 })
+      .toArray(),
+
+    groups: await db
+      .collection('groups')
+      .find({})
+      .project({ _id: 0 })
+      .toArray(),
+
+    channels: await db
+      .collection('channels')
+      .find({})
+      .project({ _id: 0 })
+      .toArray(),
+
+    groupRequests: await db
+      .collection('groupRequests')
+      .find({})
+      .project({ _id: 0 })
+      .toArray(),
+
+    groupJoinRequests: await db
+      .collection('groupJoinRequests')
+      .find({})
+      .project({ _id: 0 })
+      .toArray(),
+
+    channelRequests: await db
+      .collection('channelRequests')
+      .find({})
+      .project({ _id: 0 })
+      .toArray(),
+
+    auditLogs: await db
+      .collection('auditLogs')
+      .find({})
+      .project({ _id: 0 })
+      .toArray()
+
+  };
+
+  return data;
+
+}
+
+
+// SAVE ONE COLLECTION
+
+async function saveCollection(
+  collectionName,
+  items
+) {
+
+  const collection =
+    db.collection(collectionName);
+
+  await collection.deleteMany({});
+
+  if (items.length > 0) {
+
+    await collection.insertMany(items);
+
+  }
+
+}
+
+
+// SAVE ALL APPLICATION DATA
+
+async function saveData(data) {
+
+  try {
+
+    await Promise.all([
+
+      saveCollection(
+        'users',
+        data.users || []
+      ),
+
+      saveCollection(
+        'groups',
+        data.groups || []
+      ),
+
+      saveCollection(
+        'channels',
+        data.channels || []
+      ),
+
+      saveCollection(
+        'groupRequests',
+        data.groupRequests || []
+      ),
+
+      saveCollection(
+        'groupJoinRequests',
+        data.groupJoinRequests || []
+      ),
+
+      saveCollection(
+        'channelRequests',
+        data.channelRequests || []
+      ),
+
+      saveCollection(
+        'auditLogs',
+        data.auditLogs || []
+      )
+
+    ]);
+
+  } catch (error) {
+
+    console.error(
+      'Unable to save data to MongoDB:',
+      error
+    );
+
+  }
+
+}
+
+
 module.exports = {
   connectDB,
-  getDB
+  getDB,
+  loadData,
+  saveData
 };
