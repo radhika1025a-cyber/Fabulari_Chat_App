@@ -1,8 +1,12 @@
-import { Component } from '@angular/core';
+import {
+  Component,
+  inject
+} from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 
 import { Navbar } from '../navbar/navbar';
+import { SocketService } from '../socket';
 
 @Component({
   selector: 'app-chat',
@@ -16,5 +20,28 @@ import { Navbar } from '../navbar/navbar';
 export class Chat {
 
   message = '';
+
+  private socketService =
+    inject(SocketService);
+
+  messages =
+    this.socketService.messages;
+
+
+  sendMessage() {
+
+    const message =
+      this.message.trim();
+
+    if (!message) {
+      return;
+    }
+
+    this.socketService
+      .sendMessage(message);
+
+    this.message = '';
+
+  }
 
 }
