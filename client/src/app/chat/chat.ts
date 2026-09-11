@@ -1,8 +1,11 @@
 import {
   Component,
   OnInit,
+  ElementRef,
+  ViewChild,
   inject,
-  signal
+  signal,
+  effect
 } from '@angular/core';
 
 import {
@@ -27,7 +30,13 @@ import { DataService } from '../data';
 })
 export class Chat implements OnInit {
 
+  @ViewChild('chatBox')
+  chatBox?: ElementRef;
+
   message = '';
+
+  image:
+    string | null = null;
 
   channels =
     signal<any[]>([]);
@@ -64,12 +73,42 @@ export class Chat implements OnInit {
 
     }
 
+
+    // SCROLL WHEN ANY NEW MESSAGE ARRIVES
+
+    effect(() => {
+
+      this.messages();
+
+      setTimeout(() => {
+
+        this.scrollToBottom();
+
+      }, 0);
+
+    });
+
   }
 
 
   ngOnInit(): void {
 
     this.loadChannels();
+
+  }
+
+
+  scrollToBottom() {
+
+    if (!this.chatBox) {
+      return;
+    }
+
+    const element =
+      this.chatBox.nativeElement;
+
+    element.scrollTop =
+      element.scrollHeight;
 
   }
 
@@ -153,27 +192,63 @@ export class Chat implements OnInit {
   }
 
 
+  selectImage(event: Event) {
+
+    const input =
+      event.target as HTMLInputElement;
+
+    const file =
+      input.files?.[0];
+
+
+    if (!file) {
+      return;
+    }
+
+
+    const reader =
+      new FileReader();
+
+
+    reader.onload = () => {
+
+      this.image =
+        reader.result as string;
+
+    };
+
+
+    reader.readAsDataURL(file);
+
+  }
+
+
   sendMessage() {
 
     const message =
       this.message.trim();
 
     if (
-      !message ||
+      (!message && !this.image) ||
       this.selectedChannelId === null
     ) {
       return;
     }
+
 
     this.socketService
       .sendMessage(
         this.selectedChannelId,
         message,
         this.user.username,
-        this.user.id
+        this.user.id,
+        this.image
       );
 
+
     this.message = '';
+
+    this.image = null;
 
   }
 

@@ -137,7 +137,8 @@ export class SocketService {
     channelId: number,
     message: string,
     username: string,
-    userId: number
+    userId: number,
+    image: string | null = null
   ) {
 
     this.socket.emit(
@@ -146,7 +147,8 @@ export class SocketService {
         channelId,
         message,
         username,
-        userId
+        userId,
+        image
       }
     );
 

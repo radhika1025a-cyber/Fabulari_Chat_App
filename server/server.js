@@ -41,7 +41,10 @@ const io =
         'GET',
         'POST'
       ]
-    }
+    },
+
+    maxHttpBufferSize:
+      5 * 1024 * 1024
 
   });
 
@@ -273,6 +276,9 @@ io.on('connection', (socket) => {
 
         message:
           data.message,
+
+        image:
+          data.image || null,
 
         isGroupAdmin:
           isGroupAdmin,
