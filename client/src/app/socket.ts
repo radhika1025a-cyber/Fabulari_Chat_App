@@ -91,14 +91,16 @@ export class SocketService {
 
   sendMessage(
     channelId: number,
-    message: string
+    message: string,
+    username: string
   ) {
 
     this.socket.emit(
       'chat message',
       {
         channelId,
-        message
+        message,
+        username
       }
     );
 

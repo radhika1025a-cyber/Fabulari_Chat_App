@@ -123,6 +123,9 @@ io.on('connection', (socket) => {
         channelId:
           Number(data.channelId),
 
+        username:
+          data.username,
+
         message:
           data.message,
 

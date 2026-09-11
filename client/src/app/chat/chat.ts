@@ -5,6 +5,10 @@ import {
   signal
 } from '@angular/core';
 
+import {
+  DatePipe
+} from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 
 import { Navbar } from '../navbar/navbar';
@@ -15,7 +19,8 @@ import { DataService } from '../data';
   selector: 'app-chat',
   imports: [
     Navbar,
-    FormsModule
+    FormsModule,
+    DatePipe
   ],
   templateUrl: './chat.html',
   styleUrl: './chat.css'
@@ -159,7 +164,8 @@ export class Chat implements OnInit {
     this.socketService
       .sendMessage(
         this.selectedChannelId,
-        message
+        message,
+        this.user.username
       );
 
     this.message = '';
