@@ -3,7 +3,11 @@ const cors = require('cors');
 const http = require('http');
 
 const { Server } = require('socket.io');
-const { connectDB } = require('./db');
+
+const {
+  connectDB,
+  getDB
+} = require('./db');
 
 const app = express();
 const PORT = 3000;
@@ -53,7 +57,7 @@ io.on('connection', (socket) => {
 
   socket.on(
     'join channel',
-    (channelId) => {
+    async (channelId) => {
 
       socket.join(
         String(channelId)
@@ -62,6 +66,27 @@ io.on('connection', (socket) => {
       console.log(
         'User joined channel:',
         channelId
+      );
+
+
+      // LOAD SAVED MESSAGES
+
+      const messages =
+        await getDB()
+          .collection('messages')
+          .find({
+            channelId:
+              Number(channelId)
+          })
+          .sort({
+            createdAt: 1
+          })
+          .toArray();
+
+
+      socket.emit(
+        'chat history',
+        messages
       );
 
     }
@@ -91,13 +116,32 @@ io.on('connection', (socket) => {
 
   socket.on(
     'chat message',
-    (data) => {
+    async (data) => {
+
+      const message = {
+
+        channelId:
+          Number(data.channelId),
+
+        message:
+          data.message,
+
+        createdAt:
+          new Date()
+
+      };
+
+
+      await getDB()
+        .collection('messages')
+        .insertOne(message);
+
 
       io.to(
         String(data.channelId)
       ).emit(
         'chat message',
-        data
+        message
       );
 
     }

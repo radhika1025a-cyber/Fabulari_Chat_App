@@ -27,6 +27,23 @@ export class SocketService {
     this.socket =
       io('http://localhost:3000');
 
+
+    // LOAD SAVED CHAT HISTORY
+
+    this.socket.on(
+      'chat history',
+      (messages: any[]) => {
+
+        this.messages.set(
+          messages
+        );
+
+      }
+    );
+
+
+    // RECEIVE NEW MESSAGE
+
     this.socket.on(
       'chat message',
       (message: any) => {
