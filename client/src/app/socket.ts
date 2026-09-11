@@ -92,7 +92,8 @@ export class SocketService {
   sendMessage(
     channelId: number,
     message: string,
-    username: string
+    username: string,
+    userId: number
   ) {
 
     this.socket.emit(
@@ -100,7 +101,8 @@ export class SocketService {
       {
         channelId,
         message,
-        username
+        username,
+        userId
       }
     );
 

@@ -165,7 +165,8 @@ export class Chat implements OnInit {
       .sendMessage(
         this.selectedChannelId,
         message,
-        this.user.username
+        this.user.username,
+        this.user.id
       );
 
     this.message = '';

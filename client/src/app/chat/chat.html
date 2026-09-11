@@ -79,6 +79,18 @@
 
               }
 
+
+              @if(chatMessage.isGroupAdmin){
+
+                <span class="badge bg-warning text-dark ms-2">
+
+                  Group Admin
+
+                </span>
+
+              }
+
+
               @if(chatMessage.createdAt){
 
                 <small class="text-muted ms-2">
@@ -91,6 +103,7 @@
                 </small>
 
               }
+
 
               <br />
 

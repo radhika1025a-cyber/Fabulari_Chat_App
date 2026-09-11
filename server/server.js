@@ -118,16 +118,61 @@ io.on('connection', (socket) => {
     'chat message',
     async (data) => {
 
+      const channel =
+        await getDB()
+          .collection('channels')
+          .findOne({
+            id:
+              Number(data.channelId)
+          });
+
+
+      let isGroupAdmin =
+        false;
+
+
+      if (channel) {
+
+        const group =
+          await getDB()
+            .collection('groups')
+            .findOne({
+              id:
+                Number(channel.groupId)
+            });
+
+
+        if (
+          group &&
+          group.admins?.includes(
+            Number(data.userId)
+          )
+        ) {
+
+          isGroupAdmin =
+            true;
+
+        }
+
+      }
+
+
       const message = {
 
         channelId:
           Number(data.channelId),
+
+        userId:
+          Number(data.userId),
 
         username:
           data.username,
 
         message:
           data.message,
+
+        isGroupAdmin:
+          isGroupAdmin,
 
         createdAt:
           new Date()
