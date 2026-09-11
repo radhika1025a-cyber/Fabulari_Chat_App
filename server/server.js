@@ -48,14 +48,61 @@ io.on('connection', (socket) => {
 
   console.log('A user connected');
 
-  socket.on('chat message', (message) => {
 
-    io.emit(
-      'chat message',
-      message
-    );
+  // JOIN A CHANNEL ROOM
 
-  });
+  socket.on(
+    'join channel',
+    (channelId) => {
+
+      socket.join(
+        String(channelId)
+      );
+
+      console.log(
+        'User joined channel:',
+        channelId
+      );
+
+    }
+  );
+
+
+  // LEAVE A CHANNEL ROOM
+
+  socket.on(
+    'leave channel',
+    (channelId) => {
+
+      socket.leave(
+        String(channelId)
+      );
+
+      console.log(
+        'User left channel:',
+        channelId
+      );
+
+    }
+  );
+
+
+  // SEND MESSAGE TO ONE CHANNEL
+
+  socket.on(
+    'chat message',
+    (data) => {
+
+      io.to(
+        String(data.channelId)
+      ).emit(
+        'chat message',
+        data
+      );
+
+    }
+  );
+
 
   socket.on('disconnect', () => {
 

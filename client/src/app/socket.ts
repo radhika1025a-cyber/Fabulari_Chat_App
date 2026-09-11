@@ -15,8 +15,11 @@ export class SocketService {
 
   private socket: Socket;
 
+  private currentChannelId:
+    number | null = null;
+
   messages =
-    signal<string[]>([]);
+    signal<any[]>([]);
 
 
   constructor() {
@@ -26,7 +29,7 @@ export class SocketService {
 
     this.socket.on(
       'chat message',
-      (message: string) => {
+      (message: any) => {
 
         this.messages.update(
           currentMessages => [
@@ -41,11 +44,45 @@ export class SocketService {
   }
 
 
-  sendMessage(message: string) {
+  joinChannel(channelId: number) {
+
+    if (
+      this.currentChannelId !== null
+    ) {
+
+      this.socket.emit(
+        'leave channel',
+        this.currentChannelId
+      );
+
+    }
+
+
+    this.currentChannelId =
+      channelId;
+
+    this.messages.set([]);
+
+
+    this.socket.emit(
+      'join channel',
+      channelId
+    );
+
+  }
+
+
+  sendMessage(
+    channelId: number,
+    message: string
+  ) {
 
     this.socket.emit(
       'chat message',
-      message
+      {
+        channelId,
+        message
+      }
     );
 
   }
