@@ -48,6 +48,9 @@ export class Chat implements OnInit {
   messages =
     this.socketService.messages;
 
+  channelUsers =
+    this.socketService.channelUsers;
+
 
   constructor() {
 
@@ -143,7 +146,8 @@ export class Chat implements OnInit {
 
     this.socketService
       .joinChannel(
-        this.selectedChannelId
+        this.selectedChannelId,
+        this.user.username
       );
 
   }

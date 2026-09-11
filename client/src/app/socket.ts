@@ -21,6 +21,9 @@ export class SocketService {
   messages =
     signal<any[]>([]);
 
+  channelUsers =
+    signal<string[]>([]);
+
 
   constructor() {
 
@@ -58,10 +61,47 @@ export class SocketService {
       }
     );
 
+
+    // RECEIVE SYSTEM MESSAGE
+
+    this.socket.on(
+      'system message',
+      (message: string) => {
+
+        this.messages.update(
+          currentMessages => [
+            ...currentMessages,
+            {
+              system: true,
+              message: message
+            }
+          ]
+        );
+
+      }
+    );
+
+
+    // RECEIVE CURRENT USERS
+
+    this.socket.on(
+      'channel users',
+      (users: string[]) => {
+
+        this.channelUsers.set(
+          users
+        );
+
+      }
+    );
+
   }
 
 
-  joinChannel(channelId: number) {
+  joinChannel(
+    channelId: number,
+    username: string
+  ) {
 
     if (
       this.currentChannelId !== null
@@ -79,11 +119,15 @@ export class SocketService {
       channelId;
 
     this.messages.set([]);
+    this.channelUsers.set([]);
 
 
     this.socket.emit(
       'join channel',
-      channelId
+      {
+        channelId,
+        username
+      }
     );
 
   }

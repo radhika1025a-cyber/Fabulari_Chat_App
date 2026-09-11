@@ -57,14 +57,30 @@ io.on('connection', (socket) => {
 
   socket.on(
     'join channel',
-    async (channelId) => {
+    async (data) => {
+
+      const channelId =
+        Number(data.channelId);
+
+      const username =
+        data.username;
+
 
       socket.join(
         String(channelId)
       );
 
+
+      socket.data.channelId =
+        channelId;
+
+      socket.data.username =
+        username;
+
+
       console.log(
-        'User joined channel:',
+        username,
+        'joined channel:',
         channelId
       );
 
@@ -76,7 +92,7 @@ io.on('connection', (socket) => {
           .collection('messages')
           .find({
             channelId:
-              Number(channelId)
+              channelId
           })
           .sort({
             createdAt: 1
@@ -89,6 +105,45 @@ io.on('connection', (socket) => {
         messages
       );
 
+
+      // TELL OTHER USERS SOMEONE JOINED
+
+      socket
+        .to(String(channelId))
+        .emit(
+          'system message',
+          username +
+          ' joined the channel'
+        );
+
+
+      // SEND CURRENT USERS IN CHANNEL
+
+      const sockets =
+        await io
+          .in(String(channelId))
+          .fetchSockets();
+
+
+      const users =
+        sockets
+          .map(
+            currentSocket =>
+              currentSocket.data.username
+          )
+          .filter(
+            currentUsername =>
+              currentUsername
+          );
+
+
+      io.to(
+        String(channelId)
+      ).emit(
+        'channel users',
+        users
+      );
+
     }
   );
 
@@ -97,15 +152,63 @@ io.on('connection', (socket) => {
 
   socket.on(
     'leave channel',
-    (channelId) => {
+    async (channelId) => {
+
+      const roomId =
+        String(channelId);
+
+      const username =
+        socket.data.username;
+
 
       socket.leave(
-        String(channelId)
+        roomId
       );
 
+
       console.log(
-        'User left channel:',
+        username,
+        'left channel:',
         channelId
+      );
+
+
+      if (username) {
+
+        socket
+          .to(roomId)
+          .emit(
+            'system message',
+            username +
+            ' left the channel'
+          );
+
+      }
+
+
+      const sockets =
+        await io
+          .in(roomId)
+          .fetchSockets();
+
+
+      const users =
+        sockets
+          .map(
+            currentSocket =>
+              currentSocket.data.username
+          )
+          .filter(
+            currentUsername =>
+              currentUsername
+          );
+
+
+      io.to(
+        roomId
+      ).emit(
+        'channel users',
+        users
       );
 
     }
@@ -196,13 +299,69 @@ io.on('connection', (socket) => {
   );
 
 
-  socket.on('disconnect', () => {
+  socket.on(
+    'disconnect',
+    async () => {
 
-    console.log(
-      'A user disconnected'
-    );
+      const channelId =
+        socket.data.channelId;
 
-  });
+      const username =
+        socket.data.username;
+
+
+      if (
+        channelId &&
+        username
+      ) {
+
+        const roomId =
+          String(channelId);
+
+
+        socket
+          .to(roomId)
+          .emit(
+            'system message',
+            username +
+            ' left the channel'
+          );
+
+
+        const sockets =
+          await io
+            .in(roomId)
+            .fetchSockets();
+
+
+        const users =
+          sockets
+            .map(
+              currentSocket =>
+                currentSocket.data.username
+            )
+            .filter(
+              currentUsername =>
+                currentUsername
+            );
+
+
+        io.to(
+          roomId
+        ).emit(
+          'channel users',
+          users
+        );
+
+      }
+
+
+      console.log(
+        'A user disconnected'
+      );
+
+    }
+  );
 
 });
 
