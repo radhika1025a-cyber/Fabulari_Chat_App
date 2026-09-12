@@ -11,6 +11,80 @@
 
     <div class="card-body">
 
+      <div class="row mb-4">
+
+        <div class="col-md-4">
+
+          <label
+            class="form-label">
+
+            Action
+
+          </label>
+
+          <select
+            class="form-select"
+            [(ngModel)]="actionFilter"
+            (change)="applyFilters()">
+
+            <option value="">
+              All actions
+            </option>
+
+            @for(
+              action
+              of getActions();
+              track action
+            ){
+
+              <option
+                [value]="action">
+
+                {{ action }}
+
+              </option>
+
+            }
+
+          </select>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+          <label
+            class="form-label">
+
+            Date
+
+          </label>
+
+          <input
+            type="date"
+            class="form-control"
+            [(ngModel)]="dateFilter"
+            (change)="applyFilters()"
+          />
+
+        </div>
+
+
+        <div class="col-md-4 d-flex align-items-end">
+
+          <button
+            class="btn btn-outline-secondary"
+            (click)="clearFilters()">
+
+            Clear Filters
+
+          </button>
+
+        </div>
+
+      </div>
+
+
       <table class="table">
 
         <thead>
@@ -37,7 +111,7 @@
         <tbody>
 
           @for(
-            log of logs;
+            log of filteredLogs();
             track log.id
           ){
 
@@ -65,7 +139,7 @@
                 colspan="3"
                 class="text-muted">
 
-                No audit log entries yet.
+                No audit log entries found.
 
               </td>
 

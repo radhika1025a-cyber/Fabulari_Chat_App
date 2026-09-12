@@ -1,21 +1,35 @@
 import {
   Component,
   OnInit,
-  inject
+  inject,
+  signal
 } from '@angular/core';
+
+import { FormsModule } from '@angular/forms';
 
 import { Navbar } from '../navbar/navbar';
 import { DataService } from '../data';
 
 @Component({
   selector: 'app-audit-log',
-  imports: [Navbar],
+  imports: [
+    Navbar,
+    FormsModule
+  ],
   templateUrl: './audit-log.html',
   styleUrl: './audit-log.css'
 })
 export class AuditLog implements OnInit {
 
-  logs: any[] = [];
+  logs =
+    signal<any[]>([]);
+
+  filteredLogs =
+    signal<any[]>([]);
+
+  actionFilter = '';
+
+  dateFilter = '';
 
   private dataService =
     inject(DataService);
@@ -36,11 +50,80 @@ export class AuditLog implements OnInit {
 
         next: (logs: any[]) => {
 
-          this.logs = logs;
+          this.logs.set(logs);
+
+          this.filteredLogs.set(
+            logs
+          );
 
         }
 
       });
+
+  }
+
+
+  applyFilters() {
+
+    let result =
+      this.logs();
+
+
+    if (this.actionFilter) {
+
+      result =
+        result.filter(
+          log =>
+            log.action ===
+            this.actionFilter
+        );
+
+    }
+
+
+    if (this.dateFilter) {
+
+      result =
+        result.filter(
+          log =>
+            log.date.startsWith(
+              this.dateFilter
+            )
+        );
+
+    }
+
+
+    this.filteredLogs.set(
+      result
+    );
+
+  }
+
+
+  clearFilters() {
+
+    this.actionFilter = '';
+
+    this.dateFilter = '';
+
+    this.filteredLogs.set(
+      this.logs()
+    );
+
+  }
+
+
+  getActions() {
+
+    return [
+      ...new Set(
+        this.logs().map(
+          log =>
+            log.action
+        )
+      )
+    ];
 
   }
 

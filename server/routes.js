@@ -93,6 +93,37 @@ function saveData() {
 
 }
 
+// ADD AUDIT LOG ENTRY
+
+function addAuditLog(
+  action,
+  details
+) {
+
+  data.auditLogs.push({
+
+    id:
+      Date.now(),
+
+    date:
+      new Date().toISOString(),
+
+    action:
+      action,
+
+    details:
+      details
+
+  });
+
+
+  console.log(
+    'AUDIT LOG ADDED:',
+    data.auditLogs
+  );
+
+}
+
 // CALCULATE AGE
 
 function calculateAge(dob) {
@@ -388,9 +419,18 @@ router.post(
 
     data.users.push(
       newUser
-    );
+   );
 
-    saveData();
+
+    addAuditLog(
+      'User Registered',
+      newUser.username +
+      ' registered as ' +
+      newUser.role
+   );
+
+
+saveData();
 
 
     res.json({
@@ -538,6 +578,16 @@ router.post(
       newRequest
     );
 
+
+    addAuditLog(
+      'Group Request Submitted',
+      requester.username +
+      ' requested group "' +
+      name +
+      '"'
+    );
+
+
     saveData();
 
 
@@ -667,7 +717,15 @@ router.put(
         new Date().toISOString();
 
 
-      saveData();
+addAuditLog(
+  'Group Request Rejected',
+  'Group request "' +
+  request.name +
+  '" was rejected'
+);
+
+
+saveData();
 
 
       return res.json({
@@ -706,7 +764,6 @@ router.put(
       });
 
     }
-
 
     const newGroup = {
 
@@ -768,7 +825,15 @@ router.put(
       new Date().toISOString();
 
 
-    saveData();
+addAuditLog(
+  'Group Request Approved',
+  'Group "' +
+  newGroup.name +
+  '" was created'
+);
+
+
+saveData();
 
 
     res.json({
@@ -930,6 +995,16 @@ router.post(
     data.groupJoinRequests.push(
       newRequest
     );
+
+
+    addAuditLog(
+      'Join Request Submitted',
+      requester.username +
+      ' requested to join "' +
+      group.name +
+      '"'
+    );
+
 
     saveData();
 
@@ -1107,6 +1182,14 @@ router.put(
         new Date().toISOString();
 
 
+      addAuditLog(
+        'Join Request Rejected',
+        'Join request for group "' +
+        group.name +
+        '" was rejected'
+      );
+
+
       saveData();
 
 
@@ -1244,6 +1327,15 @@ router.put(
       new Date().toISOString();
 
 
+    addAuditLog(
+      'Join Request Approved',
+      requester.username +
+      ' joined group "' +
+      group.name +
+      '"'
+    );
+
+
     saveData();
 
 
@@ -1354,10 +1446,34 @@ router.post(
 
 
     data.channels.push(
-      newChannel
-    );
+  newChannel
+);
 
-    saveData();
+
+const channelAdmin =
+  data.users.find(
+    user =>
+      user.id ===
+      Number(adminId)
+  );
+
+
+addAuditLog(
+  'Channel Created',
+  (
+    channelAdmin
+      ? channelAdmin.username
+      : 'Group Admin'
+  ) +
+  ' created channel "' +
+  newChannel.name +
+  '" in "' +
+  group.name +
+  '"'
+);
+
+
+saveData();
 
 
     res.json(
@@ -1508,6 +1624,18 @@ router.post(
     data.channelRequests.push(
       newRequest
     );
+
+
+    addAuditLog(
+      'Channel Request Submitted',
+      requester.username +
+      ' requested channel "' +
+      name +
+      '" in "' +
+      group.name +
+      '"'
+    );
+
 
     saveData();
 
@@ -1689,16 +1817,26 @@ router.put(
 
 
       request.status =
-        'rejected';
+  'rejected';
 
-      request.reason =
-        reason;
+request.reason =
+  reason;
 
-      request.actionedAt =
-        new Date().toISOString();
+request.actionedAt =
+  new Date().toISOString();
 
 
-      saveData();
+addAuditLog(
+  'Channel Request Rejected',
+  'Channel request "' +
+  request.name +
+  '" in "' +
+  group.name +
+  '" was rejected'
+);
+
+
+saveData();
 
 
       return res.json({
@@ -1755,16 +1893,26 @@ router.put(
 
 
     request.status =
-      'approved';
+  'approved';
 
-    request.channelId =
-      newChannel.id;
+request.channelId =
+  newChannel.id;
 
-    request.actionedAt =
-      new Date().toISOString();
+request.actionedAt =
+  new Date().toISOString();
 
 
-    saveData();
+addAuditLog(
+  'Channel Request Approved',
+  'Channel "' +
+  newChannel.name +
+  '" was created in "' +
+  group.name +
+  '"'
+);
+
+
+saveData();
 
 
     res.json({
@@ -1939,6 +2087,15 @@ router.put(
         'groupAdmin';
 
 
+      addAuditLog(
+        'Group Admin Promoted',
+        user.username +
+        ' was promoted in "' +
+        group.name +
+        '"'
+      );
+
+
       saveData();
 
 
@@ -2000,6 +2157,15 @@ router.put(
         stillAdmin
           ? 'groupAdmin'
           : 'user';
+
+
+      addAuditLog(
+        'Group Admin Demoted',
+        user.username +
+        ' was demoted in "' +
+        group.name +
+        '"'
+      );
 
 
       saveData();
@@ -2200,6 +2366,14 @@ router.delete(
       );
 
 
+    addAuditLog(
+      'User Deleted',
+      user.username +
+      ' was deleted by ' +
+      admin.username
+    );
+
+
     saveData();
 
 
@@ -2217,8 +2391,17 @@ router.get(
   '/audit-logs',
   (req, res) => {
 
+    const logs =
+      [...data.auditLogs]
+        .sort(
+          (a, b) =>
+            new Date(b.date).getTime() -
+            new Date(a.date).getTime()
+        );
+
+
     res.json(
-      data.auditLogs
+      logs
     );
 
   }
