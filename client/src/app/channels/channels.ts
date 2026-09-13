@@ -31,6 +31,11 @@ export class Channels implements OnInit {
   requestName = '';
   requestGroupId = '';
 
+  editingChannelId:
+    number | null = null;
+
+  editChannelName = '';
+
   rejectionReasons: {
     [key: number]: string
   } = {};
@@ -270,6 +275,97 @@ export class Channels implements OnInit {
   }
 
 
+  startEditChannel(
+    channel: any
+  ) {
+
+    this.editingChannelId =
+      channel.id;
+
+    this.editChannelName =
+      channel.name;
+
+  }
+
+
+  cancelEditChannel() {
+
+    this.editingChannelId =
+      null;
+
+    this.editChannelName = '';
+
+  }
+
+
+  saveChannel(
+    channelId: number
+  ) {
+
+    this.message.set('');
+    this.errorMessage.set('');
+
+
+    if (
+      !this.editChannelName.trim()
+    ) {
+
+      this.errorMessage.set(
+        'Please enter a channel name.'
+      );
+
+      return;
+
+    }
+
+
+    this.actioning.set(
+      true
+    );
+
+
+    this.dataService
+      .updateChannel(
+        channelId,
+        this.user.id,
+        this.editChannelName.trim()
+      )
+      .subscribe({
+
+        next: () => {
+
+          this.message.set(
+            'Channel updated successfully.'
+          );
+
+          this.actioning.set(
+            false
+          );
+
+          this.cancelEditChannel();
+
+          this.getChannels();
+
+        },
+
+        error: (error) => {
+
+          this.errorMessage.set(
+            error.error?.message ||
+            'Unable to update channel.'
+          );
+
+          this.actioning.set(
+            false
+          );
+
+        }
+
+      });
+
+  }
+
+
   requestChannel() {
 
     this.message.set('');
@@ -493,6 +589,42 @@ export class Channels implements OnInit {
     return group
       ? group.name
       : 'Unknown';
+
+  }
+
+
+  getGroupTheme(
+    groupId: number
+  ) {
+
+    const group =
+      this.groups.find(
+        group =>
+          group.id === groupId
+      );
+
+    return (
+      group?.colorTheme ||
+      '#0d6efd'
+    );
+
+  }
+
+
+  isChannelAdmin(
+    channel: any
+  ) {
+
+    const group =
+      this.groups.find(
+        group =>
+          group.id === channel.groupId
+      );
+
+    return !!group &&
+      group.admins.includes(
+        this.user?.id
+      );
 
   }
 

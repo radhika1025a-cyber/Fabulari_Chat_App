@@ -1842,6 +1842,129 @@ saveData();
 );
 
 
+// GROUP ADMIN EDITS CHANNEL
+
+router.put(
+  '/channels/:channelId',
+  (req, res) => {
+
+    const channelId =
+      Number(
+        req.params.channelId
+      );
+
+    const {
+      adminId,
+      name
+    } = req.body;
+
+
+    const channel =
+      data.channels.find(
+        channel =>
+          channel.id === channelId
+      );
+
+
+    if (!channel) {
+
+      return res.status(404).json({
+        message:
+          'Channel not found'
+      });
+
+    }
+
+
+    const group =
+      data.groups.find(
+        group =>
+          group.id ===
+          channel.groupId
+      );
+
+
+    if (!group) {
+
+      return res.status(404).json({
+        message:
+          'Group not found'
+      });
+
+    }
+
+
+    if (
+      !group.admins.includes(
+        Number(adminId)
+      )
+    ) {
+
+      return res.status(403).json({
+        message:
+          'Only a Group Admin can edit this channel'
+      });
+
+    }
+
+
+    if (
+      !name ||
+      !name.trim()
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Channel name is required'
+      });
+
+    }
+
+
+    channel.name =
+      name.trim();
+
+    channel.colorTheme =
+      group.colorTheme;
+
+
+    const channelAdmin =
+      data.users.find(
+        user =>
+          user.id ===
+          Number(adminId)
+      );
+
+
+    addAuditLog(
+      'Channel Updated',
+      (
+        channelAdmin
+          ? channelAdmin.username
+          : 'Group Admin'
+      ) +
+      ' updated channel "' +
+      channel.name +
+      '" in "' +
+      group.name +
+      '"'
+    );
+
+
+    saveData();
+
+
+    res.json({
+      message:
+        'Channel updated successfully',
+      channel:
+        channel
+    });
+
+  }
+);
+
+
 // CREATE CHANNEL REQUEST
 
 router.post(

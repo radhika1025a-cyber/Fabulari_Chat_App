@@ -520,6 +520,10 @@
                   Members
                 </th>
 
+                <th>
+                  Actions
+                </th>
+
               </tr>
 
             </thead>
@@ -533,11 +537,34 @@
                 track channel.id
               ){
 
-                <tr>
+                <tr
+                  [style.border-left]="
+                    '5px solid ' +
+                    getGroupTheme(
+                      channel.groupId
+                    )
+                  ">
 
                   <td>
 
-                    {{ channel.name }}
+                    @if(
+                      editingChannelId ===
+                      channel.id
+                    ){
+
+                      <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="
+                          editChannelName
+                        "
+                      />
+
+                    } @else {
+
+                      {{ channel.name }}
+
+                    }
 
                   </td>
 
@@ -558,6 +585,78 @@
                     {{
                       channel.members.length
                     }}
+
+                  </td>
+
+
+                  <td>
+
+                    @if(
+                      isChannelAdmin(
+                        channel
+                      )
+                    ){
+
+                      @if(
+                        editingChannelId ===
+                        channel.id
+                      ){
+
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-success me-2"
+                          (click)="
+                            saveChannel(
+                              channel.id
+                            )
+                          "
+                          [disabled]="
+                            actioning()
+                          ">
+
+                          Save
+
+                        </button>
+
+
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-secondary"
+                          (click)="
+                            cancelEditChannel()
+                          "
+                          [disabled]="
+                            actioning()
+                          ">
+
+                          Cancel
+
+                        </button>
+
+                      } @else {
+
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-primary"
+                          (click)="
+                            startEditChannel(
+                              channel
+                            )
+                          ">
+
+                          Edit
+
+                        </button>
+
+                      }
+
+                    } @else {
+
+                      <span class="text-muted">
+                        —
+                      </span>
+
+                    }
 
                   </td>
 

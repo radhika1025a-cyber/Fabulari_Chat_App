@@ -246,6 +246,28 @@ export class DataService {
   }
 
 
+  updateChannel(
+    channelId: number,
+    adminId: number,
+    name: string
+  ) {
+
+    return this.http.put<any>(
+      this.url +
+      '/channels/' +
+      channelId,
+      {
+        adminId:
+          adminId,
+
+        name:
+          name
+      }
+    );
+
+  }
+
+
   createChannelRequest(
     request: any
   ) {
