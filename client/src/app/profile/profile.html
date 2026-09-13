@@ -52,6 +52,97 @@
 
       <div class="card-body">
 
+        <div class="text-center mb-4">
+
+          @if(
+            editing
+              ? editProfileImage
+              : user.profileImage
+          ){
+
+            <img
+              [src]="
+                editing
+                  ? editProfileImage
+                  : user.profileImage
+              "
+              alt="Profile image"
+              class="profile-image"
+            />
+
+          } @else {
+
+            <div
+              class="profile-placeholder mx-auto">
+
+              {{
+                user.username
+                  .charAt(0)
+                  .toUpperCase()
+              }}
+
+            </div>
+
+          }
+
+
+          @if(editing){
+
+            <div class="mt-3">
+
+              <input
+                id="profileImageInput"
+                type="file"
+                accept="image/*"
+                class="d-none"
+                (change)="selectProfileImage($event)"
+              />
+
+
+              <label
+                for="profileImageInput"
+                class="btn btn-outline-primary me-2">
+
+                Change Profile Image
+
+              </label>
+
+
+              @if(editProfileImage){
+
+                <button
+                  type="button"
+                  class="btn btn-outline-danger"
+                  (click)="removeProfileImage()">
+
+                  Remove Image
+
+                </button>
+
+              }
+
+            </div>
+
+
+            <small class="text-muted d-block mt-2">
+              JPG, PNG or other image file.
+              Maximum size: 3 MB.
+            </small>
+
+
+            @if(imageError){
+
+              <div class="text-danger mt-2">
+                {{ imageError }}
+              </div>
+
+            }
+
+          }
+
+        </div>
+
+
         <div class="mb-3">
 
           <strong>

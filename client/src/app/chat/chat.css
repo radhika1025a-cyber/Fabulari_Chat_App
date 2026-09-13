@@ -1,0 +1,54 @@
+.chat-box {
+  height: 300px;
+  overflow-y: auto;
+}
+
+.message-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.message-avatar {
+  flex-shrink: 0;
+}
+
+.chat-profile-image,
+.chat-profile-placeholder {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+
+.chat-profile-image {
+  object-fit: cover;
+  border: 2px solid #e9ecef;
+}
+
+.chat-profile-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #e9ecef;
+
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.message-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-message-image {
+  max-height: 250px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.selected-chat-image {
+  max-height: 150px;
+  max-width: 100%;
+  object-fit: contain;
+}

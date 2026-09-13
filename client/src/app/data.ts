@@ -47,7 +47,8 @@ export class DataService {
 
   updateProfile(
     userId: number,
-    dob: string
+    dob: string,
+    profileImage: string | null
   ) {
 
     return this.http.put<any>(
@@ -57,7 +58,10 @@ export class DataService {
       '/profile',
       {
         dob:
-          dob
+          dob,
+
+        profileImage:
+          profileImage
       }
     );
 

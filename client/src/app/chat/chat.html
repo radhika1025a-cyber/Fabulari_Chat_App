@@ -90,8 +90,7 @@
 
             <div
               #chatBox
-              class="border rounded p-3 mb-3"
-              style="height: 300px; overflow-y: auto;">
+              class="border rounded p-3 mb-3 chat-box">
 
               @for(
                 chatMessage
@@ -110,69 +109,108 @@
 
                 } @else {
 
-                  <div class="mb-3">
+                  <div
+                    class="message-row mb-3">
 
-                    @if(chatMessage.username){
+                    <div class="message-avatar">
 
-                      <strong>
-                        {{ chatMessage.username }}
-                      </strong>
-
-                    }
-
-
-                    @if(chatMessage.isGroupAdmin){
-
-                      <span
-                        class="badge bg-warning text-dark ms-2">
-
-                        Group Admin
-
-                      </span>
-
-                    }
-
-
-                    @if(chatMessage.createdAt){
-
-                      <small class="text-muted ms-2">
-
-                        {{
-                          chatMessage.createdAt
-                          | date:'short'
-                        }}
-
-                      </small>
-
-                    }
-
-
-                    @if(chatMessage.message){
-
-                      <div class="mt-1">
-
-                        {{ chatMessage.message }}
-
-                      </div>
-
-                    }
-
-
-                    @if(chatMessage.image){
-
-                      <div class="mt-2">
+                      @if(chatMessage.profileImage){
 
                         <img
-                          [src]="chatMessage.image"
-                          alt="Chat image"
-                          class="img-fluid rounded"
-                          style="max-height: 250px;"
-                          (load)="scrollToBottom()"
+                          [src]="chatMessage.profileImage"
+                          [alt]="chatMessage.username + ' profile image'"
+                          class="chat-profile-image"
                         />
+
+                      } @else {
+
+                        <div
+                          class="chat-profile-placeholder">
+
+                          {{
+                            chatMessage.username
+                              ? chatMessage.username
+                                  .charAt(0)
+                                  .toUpperCase()
+                              : '?'
+                          }}
+
+                        </div>
+
+                      }
+
+                    </div>
+
+
+                    <div class="message-content">
+
+                      <div
+                        class="d-flex flex-wrap align-items-center">
+
+                        @if(chatMessage.username){
+
+                          <strong>
+                            {{ chatMessage.username }}
+                          </strong>
+
+                        }
+
+
+                        @if(chatMessage.isGroupAdmin){
+
+                          <span
+                            class="badge bg-warning text-dark ms-2">
+
+                            Group Admin
+
+                          </span>
+
+                        }
+
+
+                        @if(chatMessage.createdAt){
+
+                          <small class="text-muted ms-2">
+
+                            {{
+                              chatMessage.createdAt
+                              | date:'short'
+                            }}
+
+                          </small>
+
+                        }
 
                       </div>
 
-                    }
+
+                      @if(chatMessage.message){
+
+                        <div class="mt-1">
+
+                          {{ chatMessage.message }}
+
+                        </div>
+
+                      }
+
+
+                      @if(chatMessage.image){
+
+                        <div class="mt-2">
+
+                          <img
+                            [src]="chatMessage.image"
+                            alt="Chat image"
+                            class="chat-message-image rounded"
+                            (load)="scrollToBottom()"
+                          />
+
+                        </div>
+
+                      }
+
+                    </div>
 
                   </div>
 
@@ -202,8 +240,7 @@
                 <img
                   [src]="image"
                   alt="Selected image"
-                  class="img-fluid rounded"
-                  style="max-height: 150px;"
+                  class="selected-chat-image rounded"
                 />
 
               </div>

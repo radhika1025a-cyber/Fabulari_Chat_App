@@ -294,7 +294,11 @@ router.post(
         user.groups,
 
       channels:
-        user.channels
+        user.channels,
+
+      profileImage:
+        user.profileImage ||
+        null
 
     });
 
@@ -333,7 +337,11 @@ router.get(
             user.groups,
 
           channels:
-            user.channels
+            user.channels,
+
+          profileImage:
+            user.profileImage ||
+            null
 
         })
       );
@@ -452,7 +460,9 @@ router.post(
 
       groups: [],
 
-      channels: []
+      channels: [],
+
+      profileImage: null
 
     };
 
@@ -2999,7 +3009,11 @@ router.get(
         user.groups,
 
       channels:
-        user.channels
+        user.channels,
+
+      profileImage:
+        user.profileImage ||
+        null
 
     });
 
@@ -3020,7 +3034,8 @@ router.put(
 
 
     const {
-      dob
+      dob,
+      profileImage
     } = req.body;
 
 
@@ -3068,6 +3083,71 @@ router.put(
         message:
           'Please enter a valid date of birth'
       });
+
+    }
+
+
+    if (
+      profileImage !==
+        undefined &&
+      profileImage !==
+        null &&
+      profileImage !==
+        ''
+    ) {
+
+      if (
+        typeof profileImage !==
+          'string' ||
+        !profileImage.startsWith(
+          'data:image/'
+        )
+      ) {
+
+        return res.status(400).json({
+          message:
+            'Only image files are allowed'
+        });
+
+      }
+
+
+      const base64Data =
+        profileImage.split(',')[1];
+
+
+      if (!base64Data) {
+
+        return res.status(400).json({
+          message:
+            'Invalid profile image'
+        });
+
+      }
+
+
+      const imageSize =
+        Buffer.byteLength(
+          base64Data,
+          'base64'
+        );
+
+
+      const maxImageSize =
+        3 * 1024 * 1024;
+
+
+      if (
+        imageSize >
+        maxImageSize
+      ) {
+
+        return res.status(400).json({
+          message:
+            'Profile image must be 3 MB or smaller'
+        });
+
+      }
 
     }
 
@@ -3225,6 +3305,18 @@ router.put(
       dob;
 
 
+    if (
+      profileImage !==
+      undefined
+    ) {
+
+      user.profileImage =
+        profileImage ||
+        null;
+
+    }
+
+
     addAuditLog(
       'Profile Updated',
       user.username +
@@ -3269,7 +3361,11 @@ router.put(
           user.groups,
 
         channels:
-          user.channels
+          user.channels,
+
+        profileImage:
+          user.profileImage ||
+          null
 
       }
 

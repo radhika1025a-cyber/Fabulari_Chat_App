@@ -1,683 +1,298 @@
 # Fabulari - Phase 2 Documentation
 
-**Snumber:** s5423984  
-**Name:** Radhika Agarwal  
-**Workshop Time:** 9am Thursday  
-**GitHub Repository:**  
+**Snumber:** s5423984\
+**Name:** Radhika Agarwal\
+**Workshop Time:** 9am Thursday\
+**GitHub Repository:**
 https://github.com/radhika1025a-cyber/Fabulari_Chat_App
 
----
+------------------------------------------------------------------------
 
 # 1. Project Overview
 
-Fabulari is a full-stack chat application developed using MongoDB, Express, Angular 20+, Node.js, and Socket.IO.
+Fabulari is a full-stack community chat application developed using
+Angular 20+, Node.js, Express, MongoDB and Socket.IO. It provides
+role-based functionality for **User**, **Group Admin**, and **Super
+Admin** accounts.
 
-The application provides role-based functionality for three permission levels:
+The completed application includes registration and login, first-run
+Super Admin bootstrap, role-based navigation, group and channel
+workflows, age-controlled membership, Group Admin management, editable
+profiles, reports and moderation, permanent system bans, audit logging,
+persistent MongoDB storage, and real-time channel chat with text,
+images, presence and join/leave notifications.
 
-- **User**
-- **Group Admin**
-- **Super Admin**
+MongoDB is accessed using the **standard native MongoDB Node.js
+driver**. Mongoose is not used.
 
-The interface and available controls change according to the logged-in user's role and group-specific permissions.
-
-The application includes authentication, registration, role-based navigation, group and channel management, request and approval workflows, user profile functionality, user administration, audit logging, and a chat interface.
-
-Persistent application data is being migrated to MongoDB using the **standard native MongoDB Node.js driver**. **Mongoose is not used or permitted.**
-
-The completed application will provide persistent MongoDB storage, real-time Socket.IO chat, text and image messaging, room presence, join/leave notifications, validation, error handling, automated testing, responsive UI/UX, and accessibility-conscious design.
-
----
+------------------------------------------------------------------------
 
 # 2. Git Development Strategy
 
-**Repository:**  
-https://github.com/radhika1025a-cyber/Fabulari_Chat_App
+Development is stored in a private GitHub repository. The main branch is
+kept in a working state and changes are committed in meaningful
+functional units. Important functionality is tested before commits are
+pushed.
 
-```text
-RadhikaAgarwal_s5423984_FabulariApp/
-├── client/
-├── server/
-│   ├── db.js
-│   └── data/
-├── design/
-├── Fabulari_storyboards_s5423984.drawio
-├── Phase1.md
-├── Phase2.md
-└── .gitignore
-```
+Examples of completed development milestones include real-time image
+chat and presence, audit logging, report moderation and banning, system
+bans, group editing and inherited themes, channel editing, profile
+editing, and automated testing.
 
-| Practice | Approach |
-|---|---|
-| Main branch | Keep stable and working. |
-| Development | Make changes in logical units and use feature branches where appropriate. |
-| Commits | Use clear commit messages describing meaningful changes. |
-| Testing | Test important functionality before committing and pushing. |
-| Conflicts | Review and resolve conflicts rather than overwriting changes blindly. |
-| `.gitignore` | Exclude generated/unnecessary files such as `node_modules`, Angular cache, editor settings, and environment files. |
-| Remote | Push development to the private GitHub repository at appropriate intervals. |
-| Version history | Git history provides evidence of development progress and design decisions. |
+Generated files such as `node_modules`, Angular cache files and
+editor-specific files are excluded using `.gitignore`.
 
----
+------------------------------------------------------------------------
 
-# 3. Specifications and Functional Requirements
+# 3. Functional Requirements and Implemented Behaviour
 
 ## 3.1 Authentication and Accounts
 
-The application must support:
+Fabulari supports:
 
-- user registration
-- username/password login
-- first-run Super Admin bootstrap
-- only one Super Admin
-- LocalStorage storage of the logged-in user
-- logout
-- route protection
-- user-friendly login errors
-- date of birth capture
-- dynamic age calculation
-- private user profiles
-- a final unique email identifier where required by the supplied specification
-- prevention of reuse of permanently banned email addresses
+-   user registration
+-   username/password login
+-   first-run Super Admin bootstrap
+-   only one Super Admin
+-   logout
+-   authenticated route protection
+-   administrative route protection
+-   date of birth capture
+-   dynamic age calculation
+-   private profiles
+-   user-friendly backend error messages
+-   permanent system bans
 
-The first registered account is created as the Super Admin. After the Super Admin exists, the bootstrap option is not displayed again.
+When the database contains no users, the first registered account
+becomes the Super Admin. Once this account exists, later registrations
+create ordinary users and the bootstrap state is no longer displayed.
 
-New ordinary accounts are created with the `user` role.
+The logged-in user is stored in LocalStorage for client session state.
+Passwords are not returned in normal user data responses.
 
-The server does not return passwords when user data is requested by the Angular client.
+The current implementation uses the username as the login identifier.
+Teacher test accounts can therefore use email-form usernames such as
+`user1@com.au`.
 
 ## 3.2 Roles and Permissions
 
 ### User
 
-A User can:
-
-- register and log in
-- view their private profile
-- browse available groups
-- browse channels available through their group memberships
-- request creation of a new group
-- request to join a group
-- request creation of a new channel/room in a group they belong to
-- view their own pending and rejected requests
-- access chat rooms available through their group memberships
-- send text and image messages once real-time chat is fully implemented
+A User can register, log in, view and edit their profile, browse groups,
+request a group, request to join a group, request a channel in a group
+they belong to, view their request status, access channels granted
+through group membership, use real-time chat, send images, and submit
+reports about another member of their group.
 
 ### Group Admin
 
-A Group Admin can:
-
-- perform all normal User functions
-- manage groups they administer
-- view group members
-- action join requests for groups they administer
-- approve or reject channel requests for groups they administer
-- add channels to groups they administer where required
-- promote an existing group member to Group Admin
-- demote another Group Admin while ensuring the group retains at least one admin
-- administer any group in which their user ID appears in the group's admin list
-- perform group-level moderation functions required by the final specification
+A Group Admin can perform normal User functions and administer groups in
+which their ID appears in the group's `admins` array. This includes
+editing group details, managing join requests, creating channels,
+approving/rejecting channel requests, editing channels, viewing members,
+promoting members to Group Admin, demoting another Group Admin where at
+least one admin remains, and actioning group-level reports where
+self-action is not allowed.
 
 ### Super Admin
 
-The Super Admin can:
+The Super Admin can view users, approve/reject new-group requests,
+delete permitted users, view and filter audit logs, view reports, and
+apply permanent system-wide bans from report records.
 
-- access system-level administration
-- view all users
-- action new-group requests
-- delete permitted users
-- access the audit log
-- perform system-wide moderation/ban functions required by the specification
-- view permanently banned system accounts where required
+## 3.3 Groups
 
-## 3.3 Group Creation
+A group contains a name, description, minimum age, colour theme, members
+and Group Admins.
 
-A user can request creation of a group.
+Users submit group creation requests containing:
 
-A group creation request includes:
+-   group name
+-   description
+-   minimum age
+-   colour theme
+-   requester ID
 
-- group name/title
-- description
-- minimum age
-- colour theme
-- requester ID
-- request status
-- rejection reason where applicable
-- timestamps
+The Super Admin approves or rejects the request. Approval creates the
+group, adds the requester as a member and makes the requester the first
+Group Admin. Rejection requires a reason.
 
-The Super Admin reviews group requests.
+A group must always retain at least one Group Admin and may contain zero
+or more channels.
 
-If approved:
+Group Admins can edit the group name, description, minimum age and
+colour theme. If the minimum age is raised, members who no longer
+satisfy the age requirement are automatically removed from that group
+and its channels. An update is rejected if it would remove every Group
+Admin.
 
-- the group is created
-- the requester is added as a member
-- the requester becomes the default Group Admin
-- the group ID is added to the user's group list
-- the request is marked approved
+The group's colour theme is inherited by its channels and is displayed
+in the group and chat interfaces.
 
-If rejected:
+## 3.4 Group Membership and Age Rules
 
-- a rejection reason is required
-- the request is marked rejected
-- the user can view the rejection reason
+Users request membership rather than being manually invited.
 
-## 3.4 Group Joining
+Before a join request is created, the server checks that:
 
-Users request to join groups rather than being invited by Group Admins.
+-   the user and group exist
+-   the requester is not the Super Admin
+-   the user is not already a member
+-   the user satisfies the minimum age
+-   the user is not banned from that group
+-   there is no duplicate pending request
 
-The server checks:
+An under-age user is rejected before a join request is created.
 
-- the group exists
-- the user exists
-- the requester is not the Super Admin
-- the user is not already a member
-- the user meets the group's minimum age requirement
-- no duplicate pending join request exists
+A Group Admin can approve or reject requests only for groups they
+administer. Approval adds the group to the user and grants access to all
+existing channels in that group. Rejection requires a reason.
 
-Under-age users are rejected before a join request is created.
+Age is calculated from the stored date of birth when user data is
+returned, so the displayed age changes naturally as the user gets older
+without changing the DOB.
 
-A Group Admin can approve or reject join requests only for groups they administer.
+## 3.5 Channels / Rooms
 
-On approval:
+Channels belong to a parent group. Group membership grants access to
+every channel in that group, so there is no separate channel-join
+workflow.
 
-- the user is added to `group.members`
-- the group ID is added to `user.groups`
-- the user gains access to all existing channels in the group
-- the request is marked approved
+Fabulari supports:
 
-On rejection:
+-   viewing available channels
+-   direct channel creation by a Group Admin
+-   channel requests by ordinary group members
+-   Group Admin approval/rejection
+-   mandatory rejection reasons
+-   Group Admin channel editing
+-   inherited group colour themes
+-   automatic access for group members
 
-- a reason is required
-- the request is marked rejected
+A Group Admin can edit a channel only when they administer that
+channel's parent group.
 
-## 3.5 Group Administration
+## 3.6 Group Admin Promotion and Demotion
 
-A group:
+An existing Group Admin can promote an existing group member. A Group
+Admin can demote another admin only if at least one Group Admin will
+remain.
 
-- must always have at least one Group Admin
-- may have multiple Group Admins
-- may have zero or more channels
-- has a minimum age
-- has a colour theme
-- has no group profile picture
+Demotion removes the user from the group's admin list but does not
+remove their membership. A user's overall `groupAdmin` role remains if
+they administer another group; otherwise it returns to `user`.
 
-An existing Group Admin can promote an existing group member to Group Admin.
+## 3.7 Profile
 
-A Group Admin can demote another Group Admin provided another admin remains.
+The Profile page is private. It displays the current user's login
+identifier, date of birth, calculated age, role, groups and channels.
 
-When an admin is demoted:
+The login identifier is read-only. Date of birth can be edited. The
+server validates the new DOB, rejects future dates, recalculates age
+dynamically, persists the change to MongoDB, and returns the updated
+user to the client.
 
-- they remain a group member
-- they are removed only from the group's admin list
-- their overall role returns to `user` only if they do not administer any other group
-
-The group minimum age applies to all channels in the group.
-
-If the minimum age is raised, existing members who no longer meet the age requirement must be removed as required by the final specification.
-
-## 3.6 Channels / Rooms
-
-Channels belong to a parent group.
-
-The application supports:
-
-- viewing channels
-- Group Admin channel creation
-- user channel requests
-- Group Admin approval/rejection of channel requests
-- mandatory rejection reason
-- automatic channel access through group membership
-- no separate per-channel join process
-
-When a channel is created:
-
-- the parent group must exist
-- the creator must have suitable Group Admin permissions where required
-- current group members automatically receive access
-- the channel inherits the parent group's colour theme
-
-When a new user later joins a group, they receive access to all existing channels in that group.
-
-The final implementation also requires appropriate room editing/deletion behaviour according to the supplied specification.
-
-## 3.7 Requests and Approval Rules
-
-General request rules include:
-
-- pending requests cannot be cancelled
-- rejected requests require a reason
-- users can view their own pending requests
-- users can view their own rejected requests
-- approval is limited to the correct administrative role
-- no self-approval where the supplied specification prohibits it
-
-| Action | Requested by | Actioned by |
-|---|---|---|
-| New group | User | Super Admin |
-| Join group | User | Group Admin |
-| New channel/room | User / group member | Group Admin |
-| Group deletion | Group Admin | Super Admin |
-| System-wide ban | Group Admin after report | Super Admin |
-
-## 3.8 User Deletion and Moderation
+## 3.8 User Deletion
 
 The Super Admin can delete permitted users.
 
-Deletion currently:
+Deletion:
 
-- prevents deletion of the Super Admin
-- prevents deletion of a Group Admin who is the only admin of a group
-- removes the user from group membership
-- removes the user from group admin lists where safe
-- removes the user from channel membership
-- removes associated request data
-- removes the user record
+-   prevents deletion of the Super Admin
+-   prevents deletion of the sole Group Admin of a group
+-   removes the user from group membership
+-   safely removes admin membership
+-   removes channel membership
+-   removes associated request data where applicable
+-   removes the user record
 
-The final moderation model distinguishes:
+## 3.9 Reports, Group Bans and System Bans
 
-### System-wide ban
+A user can report another member of the same group. Self-reporting and
+duplicate pending reports are rejected.
 
-- requires a report
-- is performed by the Super Admin
-- permanently removes the account
-- prevents reuse of the banned email address
+A Group Admin can dismiss a report or ban the reported user from that
+group. The Group Admin cannot action their own report. A Group Admin
+target must first be handled safely so that group administration rules
+are not broken.
 
-### Group-level ban
+A group ban removes the target from that group and its channels and
+prevents the user from requesting to rejoin.
 
-- is performed by a Group Admin
-- removes the user from that group only
-- does not remove unrelated account/group memberships
-
-## 3.9 Profile
-
-The Profile page is private and displays the logged-in user's current information.
-
-Current fields displayed include:
-
-- username
-- date of birth
-- calculated age
-- role
-- groups
-- channels
-
-The Profile component loads LocalStorage information immediately and refreshes the latest user record from the server.
-
-All profile fields except the unique email identifier must be editable where required by the final specification.
+The Super Admin can apply a permanent Fabulari system ban from a report.
+A system-banned account cannot log in and its banned username cannot be
+registered again. The ban is stored persistently in MongoDB.
 
 ## 3.10 Audit Log
 
-The Super Admin has access to an Audit Log page.
+Significant actions create persistent audit records. Implemented audit
+events include:
 
-The final audit log must:
+-   user registration
+-   group request submission/approval/rejection
+-   join request submission/approval/rejection
+-   channel request submission/approval/rejection
+-   channel creation
+-   channel update
+-   group update
+-   Group Admin promotion/demotion
+-   user deletion
+-   report submission
+-   group ban/report dismissal
+-   system ban
 
-- store significant system events
-- display date/time
-- display action/type
-- display event details
-- support filtering by type
-- be ordered by date
-- remain restricted to Super Admin access
+The Super Admin Audit Log page displays entries newest first and
+supports filtering by action/type and date.
 
-Events to record include suitable administrative actions such as:
+------------------------------------------------------------------------
 
-- registrations
-- group request actions
-- membership request actions
-- channel request actions
-- Group Admin promotion/demotion
-- user deletion/ban actions
-- other important administrative events
+# 4. Real-Time Chat and Socket.IO
 
-## 3.11 Chat and Real-Time Communication
+Fabulari uses Socket.IO for channel-specific real-time communication.
 
-The application contains a Chat interface.
+Implemented functionality includes:
 
-The completed chat functionality must support:
+-   joining Socket.IO channel rooms
+-   leaving/changing rooms
+-   real-time text messages
+-   real-time image messages
+-   persistent MongoDB message history
+-   username and timestamp display
+-   current-room presence
+-   join notifications
+-   leave notifications
+-   Group Admin indicator
+-   automatic chat scrolling
+-   channel isolation so messages are not broadcast to unrelated rooms
 
-- Socket.IO room joining
-- Socket.IO room leaving
-- real-time text messages
-- real-time image messages
-- presence list showing users currently in the room
-- join system notifications
-- leave system notifications
-- a visible Group Admin indicator when an admin is chatting in their own group
-- persisted message history where required
+The client uses `socket.io-client` and the Node server uses `socket.io`.
 
----
+Images are transferred as Base64 data through the chat workflow. Both
+client and server validate image input. Only image data is accepted and
+the implemented maximum image size is **3 MB**. The Socket.IO server
+buffer is configured to support the permitted image payload.
 
-# 4. Current Implemented Functionality
+------------------------------------------------------------------------
 
-## 4.1 Super Admin Bootstrap
+# 5. MongoDB Storage
 
-The application checks whether users exist.
+Fabulari uses MongoDB for persistent application storage.
 
-If no users exist:
+**Driver:** `mongodb@7.6.0`\
+**Connection:** `mongodb://127.0.0.1:27017`\
+**Database:** `fabulari`
 
-- registration is shown as Super Admin bootstrap
-- the first account receives the `superAdmin` role
+Connection code uses:
 
-Once the first account exists:
-
-- bootstrap is no longer shown
-- later registrations receive the normal `user` role
-
-## 4.2 Registration and Age
-
-Registration currently requires:
-
-- username
-- password
-- date of birth
-
-The server rejects:
-
-- missing required values
-- invalid date of birth
-- future date of birth
-- duplicate usernames
-
-Age is calculated dynamically from date of birth.
-
-## 4.3 Login and User State
-
-Login sends credentials to the Express API.
-
-A successful response contains sanitized user data, including:
-
-- user ID
-- username
-- DOB
-- calculated age
-- role
-- groups
-- channels
-
-The response is stored in LocalStorage under `user`.
-
-Logout clears the stored user and returns to the login page.
-
-## 4.4 Route Guards
-
-The application currently uses:
-
-- `authGuard` for authenticated routes
-- `adminGuard` for administrative routes
-
-Backend routes also perform permission checks for sensitive group/admin actions.
-
-## 4.5 Group Requests
-
-Users can submit group requests containing:
-
-```json
-{
-  "requesterId": 2,
-  "name": "group1",
-  "description": "Example group",
-  "minimumAge": 15,
-  "colorTheme": "#0d6efd"
-}
-```
-
-The Super Admin can approve or reject requests.
-
-Approved requests create the group and make the requester its first Group Admin.
-
-## 4.6 Join Requests and Age Checks
-
-Users can request to join groups.
-
-The server validates age before creating the request.
-
-Relevant Group Admins can approve/reject pending requests.
-
-Approved users automatically receive access to the group's existing channels.
-
-## 4.7 Channel Management
-
-The Channels page supports:
-
-- available-channel display
-- Group Admin direct channel creation
-- channel requests by ordinary group members
-- Group Admin approval/rejection
-- request status/history
-- automatic membership/access based on group membership
-
-Manual assignment of individual users to channels was removed because group membership grants channel access.
-
-## 4.8 Group Admin Promotion and Demotion
-
-The Groups page contains Group Administration controls.
-
-An admin can:
-
-- view members
-- identify current admins
-- promote a member
-- demote an admin where another admin remains
-
-A server endpoint updates both the group's admin list and the affected user's current role.
-
-A single-user refresh endpoint allows already logged-in clients to refresh their current role from the server.
-
-## 4.9 User Administration and Deletion
-
-The Users page provides:
-
-- user list
-- DOB
-- age
-- role
-- group assignments
-- channel assignments
-- deletion controls for Super Admin
-
-The Super Admin account is protected.
-
-## 4.10 Profile Page
-
-A Profile component has been added and is available through a protected route.
-
-It retrieves current user information and displays account details.
-
-## 4.11 Chat Page
-
-A Chat component has been created with:
-
-- chat heading
-- message area
-- message input
-- Send button
-
-Socket.IO functionality will be connected to this interface.
-
-## 4.12 Audit Log Page
-
-An Audit Log component has been created with:
-
-- Date
-- Action
-- Details
-
-The API route and page location exist. Event population and filtering remain to be completed.
-
-## 4.13 Navigation and UI
-
-The application includes:
-
-- Fabulari logo
-- persistent navbar
-- role-aware navigation
-- dashboard
-- Groups page
-- Channels page
-- Users page
-- Profile page
-- Chat page
-- Audit Log page
-
-Redundant request shortcuts were removed from the dashboard because the corresponding request workflows already exist inside the Groups and Channels pages.
-
----
-
-# 5. Data Structures
-
-## 5.1 User
-
-| Field | Type | Purpose |
-|---|---|---|
-| `id` | Number / MongoDB identifier | User identifier. |
-| `username` | String | Current login/display identifier. |
-| `email` | String | Final unique account identifier where implemented. |
-| `password` | String | Authentication password. |
-| `dob` | String/Date | Date of birth. |
-| `role` | String | `user`, `groupAdmin`, or `superAdmin`. |
-| `groups` | Array | Associated group IDs. |
-| `channels` | Array | Associated channel IDs. |
-
-Example:
-
-```json
-{
-  "id": 2,
-  "username": "user1@com.au",
-  "password": "123",
-  "dob": "1971-01-01",
-  "role": "groupAdmin",
-  "groups": [101],
-  "channels": [201]
-}
-```
-
-## 5.2 Group
-
-| Field | Type | Purpose |
-|---|---|---|
-| `id` | Number / MongoDB identifier | Group identifier. |
-| `name` | String | Group name. |
-| `description` | String | Group description. |
-| `minimumAge` | Number | Minimum age required to join. |
-| `colorTheme` | String | Group colour theme. |
-| `members` | Array | Member user IDs. |
-| `admins` | Array | Group Admin user IDs. |
-
-## 5.3 Channel
-
-| Field | Type | Purpose |
-|---|---|---|
-| `id` | Number / MongoDB identifier | Channel identifier. |
-| `name` | String | Channel name. |
-| `groupId` | Number / MongoDB identifier | Parent group. |
-| `createdBy` | User ID | Creator/approving admin. |
-| `requestedBy` | User ID / null | Original requester where applicable. |
-| `members` | Array | Current member IDs. |
-
-## 5.4 Group Request
-
-| Field | Purpose |
-|---|---|
-| `id` | Request identifier. |
-| `requesterId` | User submitting the request. |
-| `name` | Requested group name. |
-| `description` | Requested description. |
-| `minimumAge` | Requested age limit. |
-| `colorTheme` | Requested colour theme. |
-| `status` | `pending`, `approved`, or `rejected`. |
-| `reason` | Rejection reason where applicable. |
-| `createdAt` | Creation date/time. |
-| `actionedAt` | Approval/rejection date/time. |
-
-## 5.5 Group Join Request
-
-| Field | Purpose |
-|---|---|
-| `id` | Request identifier. |
-| `groupId` | Requested group. |
-| `requesterId` | User requesting membership. |
-| `status` | Request status. |
-| `reason` | Rejection reason where applicable. |
-| `createdAt` | Request date/time. |
-| `actionedAt` | Action date/time. |
-
-## 5.6 Channel Request
-
-| Field | Purpose |
-|---|---|
-| `id` | Request identifier. |
-| `requesterId` | Requesting user. |
-| `groupId` | Parent group. |
-| `name` | Requested channel name. |
-| `status` | Request status. |
-| `reason` | Rejection reason where applicable. |
-| `createdAt` | Creation date/time. |
-| `actionedAt` | Action date/time. |
-
-## 5.7 Audit Log
-
-| Field | Purpose |
-|---|---|
-| `_id` / `id` | Unique audit entry. |
-| `date` | Event date/time. |
-| `type` | Filterable event type. |
-| `action` | Action performed. |
-| `details` | Human-readable details. |
-| `actorId` | User responsible for the event where relevant. |
-
-## 5.8 Message
-
-| Field | Purpose |
-|---|---|
-| `_id` | MongoDB message identifier. |
-| `channelId` | Channel/room. |
-| `senderId` | Sender. |
-| `content` | Text content. |
-| `image` | Image data/reference where applicable. |
-| `messageType` | Text, image, or system. |
-| `timestamp` | Date/time sent. |
-
----
-
-# 6. MongoDB Storage
-
-The completed application stores all relevant persistent data in MongoDB.
-
-The teacher has specified that the **standard Node.js MongoDB driver** must be used.
-
-Mongoose is not permitted.
-
-The installed server dependency is:
-
-```text
-mongodb@7.6.0
-```
-
-The database connection is implemented with:
-
-```js
+``` js
 const { MongoClient } = require('mongodb');
 ```
 
-Current local connection:
+Mongoose is not used.
 
-```text
-mongodb://127.0.0.1:27017
-```
+Persistent collections include application data for:
 
-Database:
-
-```text
-fabulari
-```
-
-MongoDB Compass is used to inspect collections and persisted data during development.
-
-## 6.1 Collections
-
-The planned/required collection structure includes:
-
-```text
+``` text
 users
 groups
 channels
@@ -686,535 +301,636 @@ groupJoinRequests
 channelRequests
 auditLogs
 messages
-```
-
-Additional collections may be used where required, for example:
-
-```text
 reports
-bannedUsers
+systemBans
 ```
 
-## 6.2 Migration
+The application loads persistent data from MongoDB and saves updates
+back to the relevant collections. Persistence was manually verified by
+restarting the server and confirming that users, groups, requests,
+channels, moderation data and messages remained available.
 
-The existing JSON persistence mechanism is being replaced by MongoDB.
+MongoDB Compass was used during development to inspect the database and
+collections.
 
-Migration will be completed incrementally to preserve currently working functionality:
+------------------------------------------------------------------------
 
-1. establish MongoDB connection
-2. migrate users
-3. migrate groups
-4. migrate channels
-5. migrate request data
-6. migrate audit data
-7. add persisted message data
-8. remove remaining JSON dependencies
-9. verify persistence after server restart
-10. verify collections through MongoDB Compass
+# 6. Main Data Structures
 
----
+## 6.1 User
+
+  -----------------------------------------------------------------------
+  Field                               Purpose
+  ----------------------------------- -----------------------------------
+  `id`                                Application user identifier
+
+  `username`                          Login/display identifier
+
+  `password`                          Authentication credential stored by
+                                      the current implementation
+
+  `dob`                               Date of birth
+
+  `role`                              `user`, `groupAdmin`, or
+                                      `superAdmin`
+
+  `groups`                            Group IDs
+
+  `channels`                          Channel IDs
+  -----------------------------------------------------------------------
+
+`age` is calculated dynamically from `dob`.
+
+## 6.2 Group
+
+  Field           Purpose
+  --------------- ------------------------------
+  `id`            Group identifier
+  `name`          Group name
+  `description`   Group description
+  `minimumAge`    Minimum membership age
+  `colorTheme`    Group/room visual theme
+  `members`       Member user IDs
+  `admins`        Group Admin user IDs
+  `bannedUsers`   Users banned from this group
+
+## 6.3 Channel
+
+  Field           Purpose
+  --------------- -------------------------------------
+  `id`            Channel identifier
+  `name`          Channel name
+  `groupId`       Parent group
+  `createdBy`     Creator/admin ID
+  `requestedBy`   Original requester where applicable
+  `members`       Member IDs
+  `colorTheme`    Theme inherited from parent group
+
+## 6.4 Requests
+
+Group, join and channel request records contain IDs identifying the
+requester and target group, request details, a status such as `pending`,
+`approved` or `rejected`, rejection/action reasons where required, and
+timestamps.
+
+## 6.5 Message
+
+  Field                             Purpose
+  --------------------------------- ---------------------------------
+  `channelId`                       Channel/room
+  `username` / sender information   Message sender
+  `message`                         Text content
+  `image`                           Base64 image data where present
+  `timestamp`                       Date/time sent
+
+## 6.6 Report / Ban
+
+Report records identify the reporter, reported user, group, reason,
+status and action reason. System-ban records preserve the banned
+username/user reference, report reference, reason, banning administrator
+and timestamp.
+
+## 6.7 Audit Log
+
+Audit entries store a unique ID, date/time, action and human-readable
+details.
+
+------------------------------------------------------------------------
 
 # 7. Angular Architecture
 
 ## 7.1 Components
 
-| Component | Purpose |
-|---|---|
-| `App` | Root component and router outlet. |
-| `Login` | User authentication interface. |
-| `Register` | User registration and Super Admin bootstrap. |
-| `Dashboard` | Role-specific landing page. |
-| `Navbar` | Persistent navigation, current username and logout. |
-| `Users` | User administration and deletion controls. |
-| `Groups` | Group browsing, requests, join requests and Group Admin management. |
-| `Channels` | Channel browsing, creation, requests and approval workflow. |
-| `Profile` | Private current-user profile. |
-| `Chat` | Chat interface. |
-| `AuditLog` | Super Admin audit log interface. |
+  Component     Purpose
+  ------------- ---------------------------------------------------------
+  `App`         Root component/router outlet
+  `Login`       Authentication
+  `Register`    Registration and Super Admin bootstrap
+  `Dashboard`   Role-aware landing page
+  `Navbar`      Navigation, current user and logout
+  `Users`       Super Admin user administration
+  `Groups`      Group browsing, requests, membership and administration
+  `Channels`    Channel browsing, requests, creation and editing
+  `Profile`     Private profile and DOB editing
+  `Chat`        Real-time room chat
+  `Reports`     Report submission/moderation
+  `AuditLog`    Super Admin audit interface
 
 ## 7.2 Services
 
 ### AuthService
 
-Handles:
-
-- login
-- retrieval of LocalStorage user state
-- logout
+Handles login, LocalStorage user retrieval and logout.
 
 ### DataService
 
-Handles REST communication for:
-
-- bootstrap status
-- users
-- single-user refresh
-- registration
-- deletion
-- groups
-- group requests
-- join requests
-- Group Admin promotion/demotion
-- channels
-- channel requests
-- audit logs
+Handles REST communication for bootstrap status, users, registration,
+profiles, groups, group requests, join requests, Group Admin changes,
+channels, channel requests, reports, bans and audit logs.
 
 ### SocketService
 
-Will handle:
+Handles Socket.IO connection, room joining, room messages, image
+messages, chat errors, message history and room presence.
 
-- Socket.IO connection
-- join room
-- leave room
-- text messages
-- image messages
-- presence
-- join/leave notifications
-- additional real-time events
+## 7.3 Guards
 
-## 7.3 Models
+`authGuard` restricts authenticated routes. `adminGuard` restricts
+appropriate administrative routes. Sensitive operations are also checked
+by the Express backend rather than relying only on Angular UI
+restrictions.
 
-The application will use TypeScript interfaces/models where appropriate for:
+## 7.4 Data Flow
 
-- User
-- Group
-- Channel
-- GroupRequest
-- GroupJoinRequest
-- ChannelRequest
-- Message
-- AuditLog
-- Report/Ban data where required
-
-## 7.4 Guards
-
-### authGuard
-
-Restricts protected pages to authenticated users.
-
-### adminGuard
-
-Restricts appropriate administrative pages.
-
-Backend permission checks are also used for sensitive actions.
-
-## 7.5 Routes
-
-| Route | Component | Access |
-|---|---|---|
-| `/login` | Login | Public |
-| `/register` | Register | Public |
-| `/dashboard` | Dashboard | Authenticated |
-| `/users` | Users | Administrative |
-| `/groups` | Groups | Authenticated |
-| `/channels` | Channels | Authenticated |
-| `/profile` | Profile | Authenticated |
-| `/chat` | Chat | Authenticated |
-| `/audit-log` | AuditLog | Administrative |
-
-## 7.6 Data Flow
-
-Standard application data:
-
-```text
+``` text
 Angular Component
-        ↓
+      ↓
 AuthService / DataService
-        ↓
+      ↓
 HttpClient
-        ↓
+      ↓
 Express REST API
-        ↓
+      ↓
 Native MongoDB Node.js Driver
-        ↓
+      ↓
 MongoDB
 ```
 
-Real-time data:
+Real-time flow:
 
-```text
+``` text
 Chat Component
-        ↓
+      ↓
 SocketService
-        ↓
-Socket.IO Client
-        ⇅
-Socket.IO Server
-        ↓
+      ↓
+socket.io-client
+      ⇅
+Socket.IO Node Server
+      ↓
 MongoDB message persistence
 ```
 
----
+------------------------------------------------------------------------
 
 # 8. REST API Documentation
 
-All REST routes are mounted under:
+All REST routes are mounted under `/api`.
 
-```text
-/api
-```
-
-Angular runs on port `4200`.
-
-Node/Express runs on port `3000`.
+Angular development server: `http://localhost:4200`\
+Express/Socket.IO server: `http://localhost:3000`
 
 ## 8.1 Authentication and Users
 
-| Method | Route | Data | Purpose |
-|---|---|---|---|
-| GET | `/api/bootstrap-status` | None | Check whether Super Admin bootstrap is required. |
-| POST | `/api/auth` | `username`, `password` | Authenticate a user. |
-| GET | `/api/users` | None | Retrieve sanitized users. |
-| GET | `/api/users/:userId` | `userId` | Retrieve one current user. |
-| POST | `/api/users` | registration fields | Register/bootstrap a user. |
-| DELETE | `/api/users/:userId` | `adminId` | Delete a permitted user. |
+  ------------------------------------------------------------------------------
+  Method                  Route                          Purpose
+  ----------------------- ------------------------------ -----------------------
+  GET                     `/api/bootstrap-status`        Check whether
+                                                         first-user bootstrap is
+                                                         required
 
-## 8.2 Groups and Requests
+  POST                    `/api/auth`                    Authenticate
+                                                         username/password
 
-| Method | Route | Purpose |
-|---|---|---|
-| GET | `/api/groups` | Retrieve groups. |
-| POST | `/api/group-requests` | Submit a group creation request. |
-| GET | `/api/group-requests` | Retrieve group requests. |
-| PUT | `/api/group-requests/:requestId` | Approve/reject group request. |
-| POST | `/api/groups/:groupId/join-requests` | Submit group join request. |
-| GET | `/api/group-join-requests` | Retrieve join requests. |
-| PUT | `/api/group-join-requests/:requestId` | Approve/reject join request. |
-| PUT | `/api/groups/:groupId/admins/:userId` | Promote/demote Group Admin. |
+  GET                     `/api/users`                   Retrieve sanitized
+                                                         users
 
-## 8.3 Channels and Requests
+  GET                     `/api/users/:userId`           Retrieve one current
+                                                         user
 
-| Method | Route | Purpose |
-|---|---|---|
-| GET | `/api/channels` | Retrieve channels. |
-| POST | `/api/channels` | Create channel for a managed group. |
-| POST | `/api/channel-requests` | Submit channel request. |
-| GET | `/api/channel-requests` | Retrieve channel requests. |
-| PUT | `/api/channel-requests/:requestId` | Approve/reject channel request. |
+  POST                    `/api/users`                   Register/bootstrap user
 
-## 8.4 Audit Logs
+  DELETE                  `/api/users/:userId`           Delete permitted user
 
-| Method | Route | Purpose |
-|---|---|---|
-| GET | `/api/audit-logs` | Retrieve audit log data. |
+  PUT                     `/api/users/:userId/profile`   Update the user's
+                                                         editable profile DOB
+  ------------------------------------------------------------------------------
 
-## 8.5 Messages
+## 8.2 Groups
 
-Planned/final message history endpoints will be documented after the messaging implementation is final.
+  ---------------------------------------------------------------------------------------
+  Method                  Route                                   Purpose
+  ----------------------- --------------------------------------- -----------------------
+  GET                     `/api/groups`                           Retrieve groups
 
-Possible REST responsibilities include:
+  PUT                     `/api/groups/:groupId`                  Edit a managed group
+                                                                  and enforce age/theme
+                                                                  rules
 
-| Method | Route | Purpose |
-|---|---|---|
-| GET | `/api/channels/:channelId/messages` | Retrieve channel history. |
-| POST | `/api/channels/:channelId/messages` | Persist a message where required. |
+  POST                    `/api/group-requests`                   Submit group creation
+                                                                  request
 
-The final documentation will contain the actual routes used by the completed application.
+  GET                     `/api/group-requests`                   Retrieve group requests
 
----
+  PUT                     `/api/group-requests/:requestId`        Approve/reject group
+                                                                  request
+
+  POST                    `/api/groups/:groupId/join-requests`    Submit group join
+                                                                  request
+
+  GET                     `/api/group-join-requests`              Retrieve join requests
+
+  PUT                     `/api/group-join-requests/:requestId`   Approve/reject join
+                                                                  request
+
+  PUT                     `/api/groups/:groupId/admins/:userId`   Promote/demote Group
+                                                                  Admin
+  ---------------------------------------------------------------------------------------
+
+## 8.3 Channels
+
+  ------------------------------------------------------------------------------------
+  Method                  Route                                Purpose
+  ----------------------- ------------------------------------ -----------------------
+  GET                     `/api/channels`                      Retrieve channels
+
+  POST                    `/api/channels`                      Create channel for
+                                                               managed group
+
+  PUT                     `/api/channels/:channelId`           Edit channel name
+
+  POST                    `/api/channel-requests`              Submit channel request
+
+  GET                     `/api/channel-requests`              Retrieve channel
+                                                               requests
+
+  PUT                     `/api/channel-requests/:requestId`   Approve/reject channel
+                                                               request
+  ------------------------------------------------------------------------------------
+
+## 8.4 Reports and Moderation
+
+  -------------------------------------------------------------------------------------
+  Method                  Route                                 Purpose
+  ----------------------- ------------------------------------- -----------------------
+  POST                    `/api/reports`                        Submit user report
+
+  GET                     `/api/reports`                        Retrieve enriched
+                                                                reports
+
+  PUT                     `/api/reports/:reportId`              Group Admin
+                                                                dismiss/group-ban
+                                                                action
+
+  PUT                     `/api/reports/:reportId/system-ban`   Super Admin permanent
+                                                                system ban
+  -------------------------------------------------------------------------------------
+
+## 8.5 Audit
+
+  Method   Route               Purpose
+  -------- ------------------- -------------------------------------
+  GET      `/api/audit-logs`   Retrieve audit records newest first
+
+Chat message history is handled as part of the Socket.IO/MongoDB chat
+workflow rather than requiring a separate client-facing REST message
+submission process.
+
+------------------------------------------------------------------------
 
 # 9. Socket.IO Documentation
 
-Socket.IO is used for real-time communication.
+  -----------------------------------------------------------------------
+  Event                   Direction               Purpose
+  ----------------------- ----------------------- -----------------------
+  `join channel`          Client → Server         Join/select a channel
+                                                  room
 
-Required behaviour includes:
+  `chat message`          Client → Server and     Send and broadcast
+                          Server → Clients        channel text/image data
 
-- text-message broadcast
-- image-message broadcast
-- joining rooms
-- leaving rooms
-- presence updates
-- user-joined notifications
-- user-left notifications
-- other real-time functionality required by the final implementation
+  `chat error`            Server → Client         Return server-side
+                                                  chat/image validation
+                                                  errors
 
-The final event table will be updated to match the actual implementation.
+  room/presence update    Server → Client         Update users currently
+                                                  present in the selected
+                                                  channel
 
-| Event | Direction | Purpose |
-|---|---|---|
-| `join channel` | Client → Server | Join a Socket.IO room. |
-| `leave channel` | Client → Server | Leave a room. |
-| `chat message` | Client ↔ Server | Send/broadcast text. |
-| `image message` | Client ↔ Server | Send/broadcast image. |
-| `room users` | Server → Client | Update room presence. |
-| `user joined` | Server → Client | Join notification. |
-| `user left` | Server → Client | Leave notification. |
+  join/leave notification Server → Client         Inform room members
+                                                  when users enter or
+                                                  leave
+  -----------------------------------------------------------------------
 
----
+Socket.IO rooms isolate conversations so users in one channel do not
+receive another channel's messages.
 
-# 10. Validation and Error Checking
+------------------------------------------------------------------------
 
-Validation is performed on both the frontend and backend where appropriate.
+# 10. Validation and Error Handling
 
-Current validation includes:
+Validation is performed on both the Angular client and Express server
+where appropriate.
 
-- required registration fields
-- invalid/future DOB detection
-- duplicate username checking
-- required group details
-- valid minimum age
-- group membership checks
-- age eligibility checks
-- duplicate pending request checks
-- mandatory rejection reasons
-- Group Admin permission checks
-- prevention of groups with zero admins
-- protected Super Admin account
-- safe user deletion rules
+Implemented validation includes:
 
-Further validation will cover:
+-   required registration values
+-   duplicate username checks
+-   invalid/future DOB checks
+-   profile DOB validation
+-   group field validation
+-   valid minimum age
+-   age eligibility
+-   duplicate pending requests
+-   mandatory rejection/action reasons
+-   Group Admin permission checks
+-   prevention of zero-admin groups
+-   protected Super Admin account
+-   safe deletion rules
+-   group-ban membership rules
+-   prevention of banned users rejoining
+-   permanent system-ban login/registration blocking
+-   report validation
+-   no self-reporting
+-   no Group Admin self-action on their own report
+-   image file-type validation
+-   3 MB image-size validation on client and server
+-   room/channel checks
+-   user-friendly client error messages
 
-- unique email
-- MongoDB operation errors
-- message validation
-- room access validation
-- Socket.IO events
-- image validation
-- moderation/report inputs
-- user-friendly client error messages
-
----
+------------------------------------------------------------------------
 
 # 11. Image Support
 
-The application must support the required image functionality.
+Chat supports real-time image messaging.
 
-Chat image functionality will include:
+The user selects an image through the Chat interface. The client
+verifies that the selected file is an image and is no larger than 3 MB.
+The server performs corresponding validation before accepting the
+Socket.IO message.
 
-- user image selection
-- input/file validation
-- transfer through the chosen socket/data workflow
-- real-time display in chat
-- persistence where required
-- graceful handling of failed or invalid image operations
+Valid images are converted to Base64 data, transmitted with the chat
+message, persisted with message history and rendered in the room.
+Invalid image operations display a useful error rather than silently
+failing.
 
-The final storage/transfer method will be documented once implemented.
-
----
+------------------------------------------------------------------------
 
 # 12. Testing
 
 ## 12.1 Testing Methodology
 
-Testing will include:
+Fabulari was tested using three automated levels:
 
-- Angular frontend automated tests
-- Node/Express backend automated tests
-- end-to-end automated tests
-- Socket.IO testing
-- manual multi-browser testing
-- MongoDB persistence verification
+1.  **Angular frontend unit/component tests** using the Angular test
+    runner/Vitest.
+2.  **Node/Express backend API tests** using Node's built-in test
+    runner.
+3.  **Playwright end-to-end tests** against the running Angular and
+    Express application.
 
-The Phase 2 rubric requires significant automated testing on both Angular and the Node.js backend as well as E2E testing.
+Manual testing was also used for multi-user Socket.IO behaviour, image
+chat, MongoDB persistence, age restrictions, moderation, group/channel
+workflows and role changes.
 
-## 12.2 Automated Test Table
+## 12.2 Completed Automated Results
 
-This table will be updated with actual completed test results.
+All currently configured automated tests pass.
 
-| Test Area | Test | Type | Result |
-|---|---|---|---|
-| Login | Valid user can log in | Angular/E2E | To be completed |
-| Login | Invalid login shows feedback | Angular/E2E | To be completed |
-| Guards | Protected page blocks unauthenticated user | Angular | To be completed |
-| Bootstrap | First user becomes Super Admin | Backend/E2E | To be completed |
-| Registration | Invalid DOB is rejected | Backend | To be completed |
-| Group request | User can submit request | Backend/E2E | To be completed |
-| Group approval | Super Admin can approve group | Backend/E2E | To be completed |
-| Join age | Under-age user cannot join | Backend/E2E | To be completed |
-| Join approval | Group Admin approves eligible user | Backend/E2E | To be completed |
-| Channel | Group Admin can add channel | Backend/E2E | To be completed |
-| Channel request | Member request can be approved/rejected | Backend/E2E | To be completed |
-| Admin role | Member can be promoted | Backend/E2E | To be completed |
-| Admin role | Last admin cannot be removed | Backend | To be completed |
-| Delete user | Super Admin can delete permitted user | Backend/E2E | To be completed |
-| MongoDB | Data persists after restart | Backend/manual | To be completed |
-| Socket chat | Text message reaches room clients | Socket/E2E | To be completed |
-| Socket presence | Join/leave presence updates | Socket/E2E | To be completed |
-| Images | Image can be sent/displayed | Socket/E2E | To be completed |
+  Test Suite                   Tests Passed Result
+  -------------------------- -------------- ----------------
+  Angular frontend                       19 PASS
+  Node/Express backend API                9 PASS
+  Playwright E2E                          3 PASS
+  **Total**                          **31** **31/31 PASS**
 
-Instructions for running tests will be included after the testing setup is final.
+Angular tests cover component/model behaviour and important
+Login/Register/Profile/Groups functionality, including successful and
+failed authentication responses and profile/group operations.
 
----
+Backend automated tests include:
 
-# 13. Design Documents and Storyboards
+-   bootstrap status returns `bootstrapRequired`
+-   users endpoint returns an array
+-   groups endpoint returns an array
+-   channels endpoint returns an array
+-   audit endpoint returns an array
+-   unknown user returns 404
+-   invalid login returns 401
+-   profile update rejects an unknown user
+-   profile update rejects a future DOB
 
-The final storyboards will be recreated after the application implementation is complete so that the design documentation accurately reflects the final UI and workflows.
+Playwright E2E tests verify:
 
-The design set will cover the final implemented screens and major workflows, including:
+-   a valid user can log in and reach the dashboard
+-   invalid credentials display an error
+-   a logged-in user can open the Profile page
 
-- Login
-- Register
-- Dashboard
-- Groups
-- Group Requests
-- Join Requests
-- Group Administration
-- Channels
-- Channel Requests
-- Users
-- Profile
-- Chat
-- Audit Log
-- responsive layouts
-- any additional moderation/admin interfaces added during implementation
+## 12.3 Running the Tests
 
-The editable storyboard source will remain in the project repository and the final exports will be referenced in this section.
+### Angular
 
----
+From `client`:
 
-# 14. UI/UX, Usability and Accessibility
-
-The application will aim for the highest rubric standard by providing:
-
-- professional original presentation
-- consistent Fabulari branding
-- responsive Bootstrap layout
-- clear persistent navigation
-- role-appropriate controls
-- accessible form labels
-- readable typography
-- appropriate colour contrast
-- keyboard-friendly interactions
-- clear loading states
-- disabled states where appropriate
-- understandable error messages
-- sensible empty states
-- reduced unnecessary duplication
-- responsive chat layout
-- clear group/channel navigation
-
-Current interface improvements include:
-
-- Fabulari logo
-- light navbar
-- persistent navigation
-- role-specific dashboards
-- consolidated Groups functionality
-- consolidated Channels functionality
-- Profile page
-- Chat page
-- Audit Log page
-- removal of unnecessary duplicate dashboard request controls
-
----
-
-# 15. Comments and Naming
-
-The codebase will follow consistent naming and formatting.
-
-Requirements include:
-
-- logical file names
-- descriptive function names
-- descriptive variable names
-- consistent indentation
-- clear syntax
-- comments for functions and important logic
-- consistent structure between frontend and backend code
-
-Comments should explain purpose and non-obvious behaviour without unnecessarily describing every trivial line.
-
----
-
-# 16. MongoDB Implementation Status
-
-The current MongoDB setup includes:
-
-```text
-MongoDB installed locally
-MongoDB Compass available
-mongodb npm package installed
-mongodb@7.6.0
-db.js created with MongoClient
-local connection: mongodb://127.0.0.1:27017
-database: fabulari
-server startup updated to connect before listening
+``` bash
+npm test -- --watch=false
 ```
 
-The remaining storage work is:
+Expected final result:
 
-- migrate users
-- migrate groups
-- migrate channels
-- migrate request records
-- migrate audit records
-- persist message data
-- remove JSON persistence dependency
-- verify all collections in MongoDB Compass
-- verify persistence after server restart
+``` text
+Test Files  5 passed (5)
+Tests       19 passed (19)
+```
 
----
+### Backend
 
-# 17. Remaining Implementation Work
+From `server`:
 
-Remaining application work includes:
+``` bash
+node --test api.test.js
+```
 
-- complete MongoDB migration
-- implement final unique-email account behaviour
-- implement profile editing where required
-- implement group editing and minimum-age change behaviour
-- implement channel editing/deletion requirements
-- implement report and ban workflows
-- complete audit log event creation/filtering
-- implement Socket.IO rooms
-- implement text chat
-- implement image messaging
-- implement current-room presence
-- implement join/leave notifications
-- implement Group Admin chat indicator
-- complete validation/error handling
-- create/update TypeScript models
-- complete automated frontend tests
-- complete automated backend tests
-- complete E2E tests
-- recreate final storyboards
-- update this document with final API/socket/test details
+Expected final result:
 
----
+``` text
+tests 9
+pass 9
+fail 0
+```
 
-# 18. Submission Requirements
+### End-to-End
+
+The Angular client and Node server must be running. From the project
+root on Windows CMD, provide a valid existing test account:
+
+``` bat
+set E2E_USERNAME=user1
+set E2E_PASSWORD=password123
+npx playwright test
+```
+
+Expected final result:
+
+``` text
+3 passed
+```
+
+The E2E credentials are environment variables so the automated tests do
+not require hard-coded account credentials.
+
+------------------------------------------------------------------------
+
+# 13. Manual Testing
+
+Important manual workflows verified during development include:
+
+-   Super Admin bootstrap
+-   registration and login
+-   persistence after server restart
+-   group request approval/rejection
+-   age-restricted group joining
+-   join approval/rejection
+-   channel creation and channel requests
+-   channel editing
+-   Group Admin promotion/demotion
+-   protection of the final Group Admin
+-   profile DOB editing
+-   automatic age recalculation
+-   raising group minimum age and removing under-age members
+-   inherited group/channel themes
+-   user deletion
+-   report dismissal
+-   group banning and blocked rejoining
+-   permanent system banning and blocked login/re-registration
+-   audit filtering
+-   real-time room-isolated text chat
+-   image chat
+-   presence
+-   join/leave notifications
+-   automatic chat scrolling
+
+------------------------------------------------------------------------
+
+# 14. Design Documents and Storyboards
+
+The storyboard set is recreated/finalised after implementation so that
+it reflects the actual submitted application rather than an earlier
+prototype.
+
+The final design set should show the implemented major screens and
+workflows:
+
+-   Login
+-   Register
+-   Dashboard
+-   Groups and Group Administration
+-   group/join request states
+-   Channels and channel request administration
+-   Users
+-   Profile
+-   Chat
+-   Reports/moderation
+-   Audit Log
+-   responsive layouts
+
+The editable Draw.io storyboard source is stored with the project.
+
+------------------------------------------------------------------------
+
+# 15. UI/UX, Usability and Accessibility
+
+The application uses consistent Fabulari branding, a persistent light
+navbar, Bootstrap-based responsive layouts, role-aware controls, clear
+headings and form labels, readable typography, understandable errors,
+empty states and reduced duplication.
+
+The interface hides actions that are not relevant to the current role.
+Group-specific administration checks are also applied so a Group Admin
+does not receive administrative controls for an unrelated group.
+
+The chat interface provides channel selection, group/theme context,
+message history, online users, image input and automatic scrolling.
+
+------------------------------------------------------------------------
+
+# 16. Comments and Naming
+
+The project uses descriptive component, service, variable and function
+names with consistent formatting. Comments are used for important or
+non-obvious behaviour without unnecessarily describing every trivial
+statement.
+
+The frontend and backend are separated into logical Angular and
+Node/Express structures.
+
+------------------------------------------------------------------------
+
+# 17. Submission Requirements
 
 The required documentation file is:
 
-```text
+``` text
 Phase2.md
 ```
 
-It must include:
+The final submission PDF must contain the student's name and number,
+GitHub repository link and a copy of the raw `Phase2.md`.
 
-1. clearly documented specifications/requirements for the application
-2. full API documentation for server-side functionality
-3. full description of Angular components, services and models used
-4. design documents
-5. description of testing tools/methodology
-6. a table listing automated tests performed
+The teaching staff member must be added as a collaborator to the GitHub
+repository before marking.
 
-The final submission includes a PDF containing:
+The application is demonstrated in the one-to-one interview, where
+implementation and design decisions must be explained.
 
-- name and student number
-- GitHub repository link
-- a copy of the raw `Phase2.md`
+------------------------------------------------------------------------
 
-The teaching staff member must be added as a collaborator to the GitHub repository before marking.
+# 18. Rubric Alignment
 
-Marking is completed through a one-to-one interview where the application is demonstrated and implementation/design decisions must be explained.
+  -----------------------------------------------------------------------
+  Rubric Area                         Evidence in Fabulari
+  ----------------------------------- -----------------------------------
+  Submission                          Student/repository information and
+                                      required documentation
 
----
+  GitHub                              Meaningful commits and pushed
+                                      development history
 
-# 19. Rubric Alignment
+  Website Design                      Responsive branded role-aware
+                                      Angular interface
 
-| Rubric Area | Implementation Target |
-|---|---|
-| Submission | Complete required submission information and repository access. |
-| GitHub | Clear and meaningful development history. |
-| Website Design | Professional, original, usable, accessible and responsive. |
-| User Login | Fault-tolerant login with guards and useful feedback. |
-| Storage and MongoDB | All relevant data persisted using native MongoDB Node.js driver and appropriate collections. |
-| Sockets | Real-time text/image broadcast, join/leave indication and other useful real-time functionality. |
-| Image Support | All required image functions supported. |
-| Validation and Error Checking | Client and server validation with user-friendly errors. |
-| Comments and Naming | Logical naming, formatting and useful comments. |
-| Testing | Significant Angular, backend and E2E automated testing with passing tests and run instructions. |
-| REST API / Sockets | Complete readable API and Socket.IO documentation. |
-| Supporting Documentation | Complete data structures, Angular architecture, specifications and final storyboards. |
-| Creativity and Complexity | Appropriate Angular features, strong usability, clear navigation and thoughtful database/security design. |
+  User Login                          Registration, login, bootstrap,
+                                      guards and useful errors
+
+  MongoDB                             Persistent storage using native
+                                      Node MongoDB driver
+
+  Sockets                             Room-based text/image chat,
+                                      presence and notifications
+
+  Image Support                       Validated real-time image messaging
+                                      and persistence
+
+  Validation                          Client/server validation and
+                                      user-facing errors
+
+  Comments/Naming                     Logical naming, formatting and
+                                      purposeful comments
+
+  Testing                             19 Angular + 9 backend + 3 E2E
+                                      tests, all passing
+
+  REST API/Sockets                    REST and Socket.IO documentation in
+                                      this file
+
+  Supporting Documentation            Requirements, data structures,
+                                      architecture, tests and storyboards
+
+  Creativity/Complexity               Roles, request workflows,
+                                      moderation, audit, age enforcement,
+                                      themes and real-time chat
+  -----------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+# 19. Final Implementation Status
+
+The major Fabulari implementation is complete and working: MongoDB
+persistence, authentication, roles, groups, age rules, channels, profile
+editing, reports, group/system bans, audit logging, Socket.IO text/image
+chat, presence, notifications, themes and automated testing have been
+implemented and tested.
+
+The remaining submission work is primarily **final
+presentation/documentation work**: recreate/finalise the storyboards so
+they match the submitted UI, perform the final requirement/demo
+walkthrough, and prepare the submission PDF.

@@ -26,6 +26,8 @@ export class Profile implements OnInit {
   editing = false;
 
   editDob = '';
+  editProfileImage: string | null = null;
+  imageError = '';
 
   message = signal('');
   errorMessage = signal('');
@@ -95,9 +97,14 @@ export class Profile implements OnInit {
 
     this.message.set('');
     this.errorMessage.set('');
+    this.imageError = '';
 
     this.editDob =
       this.user.dob;
+
+    this.editProfileImage =
+      this.user.profileImage ||
+      null;
 
     this.editing =
       true;
@@ -111,8 +118,90 @@ export class Profile implements OnInit {
       false;
 
     this.editDob = '';
+    this.editProfileImage = null;
+    this.imageError = '';
 
     this.errorMessage.set('');
+
+  }
+
+
+  selectProfileImage(
+    event: Event
+  ) {
+
+    this.imageError = '';
+
+    const input =
+      event.target as HTMLInputElement;
+
+    const file =
+      input.files?.[0];
+
+
+    if (!file) {
+      return;
+    }
+
+
+    if (
+      !file.type.startsWith(
+        'image/'
+      )
+    ) {
+
+      this.imageError =
+        'Please select an image file.';
+
+      input.value = '';
+      return;
+
+    }
+
+
+    const maxSize =
+      3 * 1024 * 1024;
+
+
+    if (
+      file.size >
+      maxSize
+    ) {
+
+      this.imageError =
+        'Profile image must be 3 MB or smaller.';
+
+      input.value = '';
+      return;
+
+    }
+
+
+    const reader =
+      new FileReader();
+
+
+    reader.onload = () => {
+
+      this.editProfileImage =
+        reader.result as string;
+
+    };
+
+
+    reader.readAsDataURL(
+      file
+    );
+
+  }
+
+
+  removeProfileImage() {
+
+    this.editProfileImage =
+      null;
+
+    this.imageError = '';
 
   }
 
@@ -155,6 +244,11 @@ export class Profile implements OnInit {
     }
 
 
+    if (this.imageError) {
+      return;
+    }
+
+
     this.saving.set(
       true
     );
@@ -163,7 +257,8 @@ export class Profile implements OnInit {
     this.dataService
       .updateProfile(
         this.user.id,
-        this.editDob
+        this.editDob,
+        this.editProfileImage
       )
       .subscribe({
 
