@@ -581,19 +581,34 @@
                             </button>
 
 
-                            <button
-                              type="button"
-                              class="btn btn-sm btn-danger"
-                              (click)="
-                                actionReport(
-                                  report.id,
-                                  'ban'
-                                )
-                              ">
+                            @if(
+                              canBanFromGroup(report)
+                            ){
 
-                              Ban From Group
+                              <button
+                                type="button"
+                                class="btn btn-sm btn-danger"
+                                (click)="
+                                  actionReport(
+                                    report.id,
+                                    'ban'
+                                  )
+                                ">
 
-                            </button>
+                                Ban From Group
+
+                              </button>
+
+                            } @else {
+
+                              <span
+                                class="text-muted align-self-center">
+
+                                Group Admin cannot be banned
+
+                              </span>
+
+                            }
 
                           </div>
 
@@ -622,8 +637,8 @@
                     <td>
 
                       @if(
-                        report.status !==
-                        'systemBanned'
+                        report.status ===
+                        'banned'
                       ){
 
                         <input
@@ -655,11 +670,33 @@
 
                         </button>
 
-                      } @else {
+                      } @else if(
+                        report.status ===
+                        'systemBanned'
+                      ){
 
                         <span class="text-muted">
 
                           System banned
+
+                        </span>
+
+                      } @else if(
+                        report.status ===
+                        'pending'
+                      ){
+
+                        <span class="text-muted">
+
+                          Awaiting Group Admin action
+
+                        </span>
+
+                      } @else {
+
+                        <span class="text-muted">
+
+                          Report dismissed
 
                         </span>
 

@@ -273,7 +273,7 @@ export class Reports implements OnInit {
             user.id
           ) &&
           user.id !==
-            this.user.id
+          this.user.id
       );
 
   }
@@ -385,6 +385,32 @@ export class Reports implements OnInit {
 
   }
 
+
+  canBanFromGroup(
+    report: any
+  ) {
+
+    const group =
+      this.groups()
+        .find(
+          group =>
+            group.id ===
+            report.groupId
+        );
+
+
+    if (!group) {
+
+      return false;
+
+    }
+
+
+    return !group.admins.includes(
+      report.reportedUserId
+    );
+
+  }
 
   submitReport() {
 
