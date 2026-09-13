@@ -889,6 +889,308 @@ saveData();
 );
 
 
+
+// UPDATE GROUP
+
+router.put(
+  '/groups/:groupId',
+  (req, res) => {
+
+    const groupId =
+      Number(
+        req.params.groupId
+      );
+
+
+    const {
+      adminId,
+      name,
+      description,
+      minimumAge,
+      colorTheme
+    } = req.body;
+
+
+    const group =
+      data.groups.find(
+        group =>
+          group.id === groupId
+      );
+
+
+    if (!group) {
+
+      return res.status(404).json({
+        message:
+          'Group not found'
+      });
+
+    }
+
+
+    if (
+      !group.admins.includes(
+        Number(adminId)
+      )
+    ) {
+
+      return res.status(403).json({
+        message:
+          'Only a Group Admin can edit this group'
+      });
+
+    }
+
+
+    if (
+      !name ||
+      !name.trim() ||
+      minimumAge === '' ||
+      minimumAge === null ||
+      minimumAge === undefined ||
+      !colorTheme
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Group name, minimum age and colour theme are required'
+      });
+
+    }
+
+
+    const ageLimit =
+      Number(minimumAge);
+
+
+    if (
+      isNaN(ageLimit) ||
+      ageLimit < 0
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Minimum age must be valid'
+      });
+
+    }
+
+
+    const underageUserIds =
+      group.members.filter(
+        userId => {
+
+          const member =
+            data.users.find(
+              user =>
+                user.id === userId
+            );
+
+          if (!member) {
+            return false;
+          }
+
+          const age =
+            calculateAge(
+              member.dob
+            );
+
+          return (
+            age !== null &&
+            age < ageLimit
+          );
+
+        }
+      );
+
+
+    const remainingAdmins =
+      group.admins.filter(
+        userId =>
+          !underageUserIds.includes(
+            userId
+          )
+      );
+
+
+    if (
+      remainingAdmins.length === 0
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Minimum age cannot remove every Group Admin'
+      });
+
+    }
+
+
+    group.name =
+      name.trim();
+
+    group.description =
+      description || '';
+
+    group.minimumAge =
+      ageLimit;
+
+    group.colorTheme =
+      colorTheme;
+
+
+    group.members =
+      group.members.filter(
+        userId =>
+          !underageUserIds.includes(
+            userId
+          )
+      );
+
+
+    group.admins =
+      group.admins.filter(
+        userId =>
+          !underageUserIds.includes(
+            userId
+          )
+      );
+
+
+    const groupChannels =
+      data.channels.filter(
+        channel =>
+          channel.groupId ===
+          group.id
+      );
+
+
+    for (
+      const channel
+      of groupChannels
+    ) {
+
+      channel.colorTheme =
+        group.colorTheme;
+
+      channel.members =
+        channel.members.filter(
+          userId =>
+            !underageUserIds.includes(
+              userId
+            )
+        );
+
+    }
+
+
+    for (
+      const userId
+      of underageUserIds
+    ) {
+
+      const member =
+        data.users.find(
+          user =>
+            user.id === userId
+        );
+
+      if (!member) {
+        continue;
+      }
+
+
+      member.groups =
+        member.groups.filter(
+          memberGroupId =>
+            memberGroupId !==
+            group.id
+        );
+
+
+      const groupChannelIds =
+        groupChannels.map(
+          channel =>
+            channel.id
+        );
+
+
+      member.channels =
+        member.channels.filter(
+          channelId =>
+            !groupChannelIds.includes(
+              channelId
+            )
+        );
+
+
+      const stillAdmin =
+        data.groups.some(
+          otherGroup =>
+            otherGroup.admins.includes(
+              member.id
+            )
+        );
+
+
+      if (
+        member.role !==
+        'superAdmin'
+      ) {
+
+        member.role =
+          stillAdmin
+            ? 'groupAdmin'
+            : 'user';
+
+      }
+
+    }
+
+
+    const admin =
+      data.users.find(
+        user =>
+          user.id ===
+          Number(adminId)
+      );
+
+
+    addAuditLog(
+      'Group Updated',
+      (admin
+        ? admin.username
+        : 'Group Admin') +
+      ' updated group "' +
+      group.name +
+      '"' +
+      (
+        underageUserIds.length > 0
+          ? ' and removed ' +
+            underageUserIds.length +
+            ' underage member(s)'
+          : ''
+      )
+    );
+
+
+    saveData();
+
+
+    res.json({
+      message:
+        underageUserIds.length > 0
+          ? 'Group updated and underage members removed'
+          : 'Group updated successfully',
+      group:
+        group,
+      removedUsers:
+        underageUserIds.length
+    });
+
+  }
+);
+
+
 // CREATE JOIN REQUEST
 
 router.post(
@@ -1481,6 +1783,9 @@ router.post(
       groupId:
         group.id,
 
+      colorTheme:
+        group.colorTheme,
+
       createdBy:
         Number(adminId),
 
@@ -1922,6 +2227,9 @@ saveData();
 
       groupId:
         group.id,
+
+      colorTheme:
+        group.colorTheme,
 
       createdBy:
         Number(adminId),

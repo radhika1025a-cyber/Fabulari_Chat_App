@@ -32,6 +32,13 @@ export class Groups implements OnInit {
   rejectionReasons: { [key: number]: string } = {};
   joinRejectionReasons: { [key: number]: string } = {};
 
+  editingGroupId: number | null = null;
+
+  editName = '';
+  editDescription = '';
+  editMinimumAge: number | null = null;
+  editColorTheme = '#0d6efd';
+
   message = signal('');
   errorMessage = signal('');
 
@@ -499,6 +506,126 @@ export class Groups implements OnInit {
         this.errorMessage.set(
           error.error?.message ||
           'Unable to reject join request.'
+        );
+
+        this.actioning.set(false);
+
+      }
+
+    });
+
+  }
+
+
+  startEditGroup(group: any) {
+
+    this.editingGroupId =
+      group.id;
+
+    this.editName =
+      group.name;
+
+    this.editDescription =
+      group.description || '';
+
+    this.editMinimumAge =
+      group.minimumAge;
+
+    this.editColorTheme =
+      group.colorTheme;
+
+  }
+
+
+  cancelEditGroup() {
+
+    this.editingGroupId =
+      null;
+
+    this.editName = '';
+    this.editDescription = '';
+    this.editMinimumAge = null;
+    this.editColorTheme = '#0d6efd';
+
+  }
+
+
+  saveGroup(groupId: number) {
+
+    this.message.set('');
+    this.errorMessage.set('');
+
+
+    if (!this.editName.trim()) {
+
+      this.errorMessage.set(
+        'Please enter a group name.'
+      );
+
+      return;
+
+    }
+
+
+    if (
+      this.editMinimumAge === null ||
+      this.editMinimumAge < 0
+    ) {
+
+      this.errorMessage.set(
+        'Please enter a valid minimum age.'
+      );
+
+      return;
+
+    }
+
+
+    this.actioning.set(true);
+
+
+    this.dataService.updateGroup(
+      groupId,
+      {
+        adminId:
+          this.user.id,
+
+        name:
+          this.editName.trim(),
+
+        description:
+          this.editDescription,
+
+        minimumAge:
+          this.editMinimumAge,
+
+        colorTheme:
+          this.editColorTheme
+      }
+    )
+    .subscribe({
+
+      next: (response) => {
+
+        this.message.set(
+          response.message
+        );
+
+        this.actioning.set(false);
+
+        this.cancelEditGroup();
+
+        this.getGroups();
+        this.getUsers();
+        this.refreshCurrentUser();
+
+      },
+
+      error: (error) => {
+
+        this.errorMessage.set(
+          error.error?.message ||
+          'Unable to update group.'
         );
 
         this.actioning.set(false);

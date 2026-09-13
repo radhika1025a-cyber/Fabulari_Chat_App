@@ -43,6 +43,9 @@ export class Chat implements OnInit {
   channels =
     signal<any[]>([]);
 
+  groups =
+    signal<any[]>([]);
+
   selectedChannelId:
     number | null = null;
 
@@ -98,7 +101,80 @@ export class Chat implements OnInit {
 
   ngOnInit(): void {
 
+    this.loadGroups();
+
     this.loadChannels();
+
+  }
+
+
+  loadGroups() {
+
+    this.dataService
+      .getGroups()
+      .subscribe({
+
+        next: (groups: any[]) => {
+
+          this.groups.set(groups);
+
+        }
+
+      });
+
+  }
+
+
+  getSelectedChannel() {
+
+    return this.channels()
+      .find(
+        channel =>
+          channel.id ===
+          this.selectedChannelId
+      );
+
+  }
+
+
+  getSelectedGroup() {
+
+    const channel =
+      this.getSelectedChannel();
+
+    if (!channel) {
+      return null;
+    }
+
+
+    return this.groups()
+      .find(
+        group =>
+          group.id ===
+          channel.groupId
+      );
+
+  }
+
+
+  getChannelTheme() {
+
+    return (
+      this.getSelectedGroup()
+        ?.colorTheme ||
+      '#0d6efd'
+    );
+
+  }
+
+
+  getSelectedGroupName() {
+
+    return (
+      this.getSelectedGroup()
+        ?.name ||
+      ''
+    );
 
   }
 

@@ -86,6 +86,21 @@ export class DataService {
   }
 
 
+  updateGroup(
+    groupId: number,
+    group: any
+  ) {
+
+    return this.http.put<any>(
+      this.url +
+      '/groups/' +
+      groupId,
+      group
+    );
+
+  }
+
+
   createGroupRequest(
     request: any
   ) {

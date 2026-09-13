@@ -43,6 +43,26 @@
 
       </select>
 
+
+      @if(getSelectedGroupName()){
+
+        <div class="mt-2">
+
+          <small class="text-muted">
+            Group:
+            {{ getSelectedGroupName() }}
+          </small>
+
+          <span
+            class="ms-2 d-inline-block rounded-circle"
+            [style.background-color]="getChannelTheme()"
+            style="width: 14px; height: 14px;">
+          </span>
+
+        </div>
+
+      }
+
     </div>
 
 
@@ -50,7 +70,12 @@
 
       <div class="col-md-9">
 
-        <div class="card shadow-sm">
+        <div
+          class="card shadow-sm"
+          [style.border-top]="
+            '5px solid ' +
+            getChannelTheme()
+          ">
 
           <div class="card-header">
 
@@ -257,7 +282,12 @@
 
       <div class="col-md-3">
 
-        <div class="card shadow-sm">
+        <div
+          class="card shadow-sm"
+          [style.border-top]="
+            '5px solid ' +
+            getChannelTheme()
+          ">
 
           <div class="card-header">
 
