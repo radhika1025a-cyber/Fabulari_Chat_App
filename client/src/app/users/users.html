@@ -9,8 +9,11 @@
 
   @if(message()){
 
-    <div class="alert alert-success mt-3">
+    <div
+      class="alert alert-success mt-3">
+
       {{ message() }}
+
     </div>
 
   }
@@ -18,8 +21,11 @@
 
   @if(errorMessage()){
 
-    <div class="alert alert-danger mt-3">
+    <div
+      class="alert alert-danger mt-3">
+
       {{ errorMessage() }}
+
     </div>
 
   }
@@ -62,7 +68,8 @@
               </th>
 
               @if(
-                user?.role === 'superAdmin'
+                user?.role ===
+                'groupAdmin'
               ){
 
                 <th>
@@ -107,43 +114,49 @@
 
 
                 <td>
+
                   {{
-                    account.groups.join(', ')
+                    account.groups?.join(', ')
                     || 'None'
                   }}
+
                 </td>
 
 
                 <td>
+
                   {{
-                    account.channels.join(', ')
+                    account.channels?.join(', ')
                     || 'None'
                   }}
+
                 </td>
 
 
                 @if(
-                  user?.role === 'superAdmin'
+                  user?.role ===
+                  'groupAdmin'
                 ){
 
                   <td>
 
                     @if(
-                      account.role !==
-                      'superAdmin'
+                      canRequestDeletion(
+                        account
+                      )
                     ){
 
                       <button
                         type="button"
                         class="btn btn-sm btn-danger"
+                        [disabled]="loading()"
                         (click)="
-                          deleteUser(
-                            account.id
+                          requestDeletion(
+                            account
                           )
-                        "
-                        [disabled]="deleting()">
+                        ">
 
-                        Delete
+                        Request Deletion
 
                       </button>
 
@@ -152,7 +165,7 @@
                       <span
                         class="text-muted">
 
-                        Protected
+                        —
 
                       </span>
 
@@ -189,5 +202,172 @@
     </div>
 
   </div>
+
+
+  @if(
+    user?.role ===
+    'superAdmin'
+  ){
+
+    <div class="card shadow-sm mt-4">
+
+      <div class="card-body">
+
+        <h4>
+          User Deletion Requests
+        </h4>
+
+
+        <p class="text-muted">
+
+          Group Admin requests to permanently
+          delete users from Fabulari.
+
+        </p>
+
+
+        <div class="table-responsive">
+
+          <table class="table">
+
+            <thead>
+
+              <tr>
+
+                <th>
+                  User
+                </th>
+
+                <th>
+                  Requested By
+                </th>
+
+                <th>
+                  Group
+                </th>
+
+                <th>
+                  Reason
+                </th>
+
+                <th>
+                  Action
+                </th>
+
+              </tr>
+
+            </thead>
+
+
+            <tbody>
+
+              @for(
+                request
+                of pendingDeletionRequests();
+                track request.id
+              ){
+
+                <tr>
+
+                  <td>
+
+                    {{
+                      request.targetUsername
+                    }}
+
+                  </td>
+
+
+                  <td>
+
+                    {{
+                      request.requesterUsername
+                    }}
+
+                  </td>
+
+
+                  <td>
+
+                    {{
+                      request.groupName
+                    }}
+
+                  </td>
+
+
+                  <td>
+
+                    {{
+                      request.reason
+                    }}
+
+                  </td>
+
+
+                  <td>
+
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-success me-2"
+                      [disabled]="loading()"
+                      (click)="
+                        actionDeletionRequest(
+                          request.id,
+                          'approve'
+                        )
+                      ">
+
+                      Approve
+
+                    </button>
+
+
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-danger"
+                      [disabled]="loading()"
+                      (click)="
+                        actionDeletionRequest(
+                          request.id,
+                          'reject'
+                        )
+                      ">
+
+                      Reject
+
+                    </button>
+
+                  </td>
+
+                </tr>
+
+              } @empty {
+
+                <tr>
+
+                  <td
+                    colspan="5"
+                    class="text-muted">
+
+                    No pending user deletion requests.
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
 
 </div>

@@ -5,18 +5,28 @@ export const adminGuard: CanActivateFn = () => {
 
   const router = inject(Router);
 
-  const storedUser = localStorage.getItem('user');
+  const storedUser =
+    localStorage.getItem('user');
 
   if (!storedUser) {
-    return router.createUrlTree(['/login']);
+
+    return router.createUrlTree(
+      ['/login']
+    );
+
   }
 
-  const user = JSON.parse(storedUser);
+  const user =
+    JSON.parse(storedUser);
 
   if (user.role === 'superAdmin') {
+
     return true;
+
   }
 
-  return router.createUrlTree(['/dashboard']);
+  return router.createUrlTree(
+    ['/dashboard']
+  );
 
 };

@@ -23,6 +23,7 @@
 
     </a>
 
+
     <a
       class="nav-link me-3"
       routerLink="/groups">
@@ -31,6 +32,7 @@
 
     </a>
 
+
     <a
       class="nav-link me-3"
       routerLink="/channels">
@@ -38,6 +40,7 @@
       Channels
 
     </a>
+
 
     <a
       class="nav-link me-3"
@@ -61,7 +64,10 @@
     }
 
 
-    @if(user?.role === 'superAdmin'){
+    @if(
+      user?.role === 'groupAdmin' ||
+      user?.role === 'superAdmin'
+    ){
 
       <a
         class="nav-link me-3"
@@ -83,6 +89,7 @@
       {{ user?.username }}
 
     </span>
+
 
     <button
       class="btn btn-outline-dark"

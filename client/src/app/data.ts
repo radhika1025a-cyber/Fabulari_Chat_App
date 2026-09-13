@@ -79,20 +79,64 @@ export class DataService {
   }
 
 
-  deleteUser(
-    userId: number,
-    adminId: number
+  requestUserDeletion(
+    requesterId: number,
+    targetUserId: number,
+    groupId: number,
+    reason: string
   ) {
 
-    return this.http.delete<any>(
+    return this.http.post<any>(
       this.url +
-      '/users/' +
-      userId,
+      '/user-deletion-requests',
       {
-        body: {
-          adminId:
-            adminId
-        }
+        requesterId:
+          requesterId,
+
+        userId:
+          targetUserId,
+
+        groupId:
+          groupId,
+
+        reason:
+          reason
+      }
+    );
+
+  }
+
+
+  getUserDeletionRequests() {
+
+    return this.http.get<any[]>(
+      this.url +
+      '/user-deletion-requests'
+    );
+
+  }
+
+
+  actionUserDeletionRequest(
+    requestId: number,
+    adminId: number,
+    action: string,
+    reason: string = ''
+  ) {
+
+    return this.http.put<any>(
+      this.url +
+      '/user-deletion-requests/' +
+      requestId,
+      {
+        adminId:
+          adminId,
+
+        action:
+          action,
+
+        reason:
+          reason
       }
     );
 

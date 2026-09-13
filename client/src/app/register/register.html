@@ -1,6 +1,7 @@
 <div class="container">
 
-  <div class="row justify-content-center align-items-center min-vh-100">
+  <div
+    class="row justify-content-center align-items-center min-vh-100">
 
     <div class="col-md-6 col-lg-4">
 
@@ -42,7 +43,8 @@
           }
 
 
-          <form (ngSubmit)="register()">
+          <form
+            (ngSubmit)="register()">
 
             <div class="mb-3">
 
@@ -54,12 +56,14 @@
 
               </label>
 
+
               <input
                 type="text"
                 [(ngModel)]="username"
                 name="username"
                 id="username"
                 class="form-control"
+                autocomplete="username"
                 required
               />
 
@@ -76,14 +80,24 @@
 
               </label>
 
+
               <input
                 type="password"
                 [(ngModel)]="password"
                 name="password"
                 id="password"
                 class="form-control"
+                minlength="3"
+                autocomplete="new-password"
                 required
               />
+
+
+              <small class="text-muted">
+
+                Minimum 3 characters.
+
+              </small>
 
             </div>
 
@@ -97,6 +111,7 @@
                 Date of Birth
 
               </label>
+
 
               <input
                 type="date"
@@ -112,7 +127,9 @@
 
             @if(message()){
 
-              <div class="alert alert-success">
+              <div
+                class="alert alert-success"
+                aria-live="polite">
 
                 {{ message() }}
 
@@ -123,7 +140,9 @@
 
             @if(errorMessage()){
 
-              <div class="alert alert-danger">
+              <div
+                class="alert alert-danger"
+                aria-live="assertive">
 
                 {{ errorMessage() }}
 
@@ -134,9 +153,16 @@
 
             <button
               type="submit"
-              class="btn btn-primary w-100">
+              class="btn btn-primary w-100"
+              [disabled]="registering()">
 
-              @if(bootstrapRequired()){
+              @if(registering()){
+
+                Creating Account...
+
+              } @else if(
+                bootstrapRequired()
+              ){
 
                 Create Super Admin
 

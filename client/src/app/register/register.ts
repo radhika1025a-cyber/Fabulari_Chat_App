@@ -25,10 +25,18 @@ export class Register implements OnInit {
   password = '';
   dob = '';
 
-  bootstrapRequired = signal(false);
+  bootstrapRequired =
+    signal(false);
 
-  message = signal('');
-  errorMessage = signal('');
+  message =
+    signal('');
+
+  errorMessage =
+    signal('');
+
+  registering =
+    signal(false);
+
 
   private dataService =
     inject(DataService);
@@ -74,11 +82,111 @@ export class Register implements OnInit {
     this.message.set('');
     this.errorMessage.set('');
 
+
+    const username =
+      this.username.trim();
+
+
+    if (!username) {
+
+      this.errorMessage.set(
+        'Please enter a username.'
+      );
+
+      return;
+
+    }
+
+
+    if (!this.password) {
+
+      this.errorMessage.set(
+        'Please enter a password.'
+      );
+
+      return;
+
+    }
+
+
+    if (
+      this.password.length < 3
+    ) {
+
+      this.errorMessage.set(
+        'Password must be at least 3 characters long.'
+      );
+
+      return;
+
+    }
+
+
+    if (!this.dob) {
+
+      this.errorMessage.set(
+        'Please enter your date of birth.'
+      );
+
+      return;
+
+    }
+
+
+    const selectedDate =
+      new Date(
+        this.dob +
+        'T00:00:00'
+      );
+
+
+    if (
+      Number.isNaN(
+        selectedDate.getTime()
+      )
+    ) {
+
+      this.errorMessage.set(
+        'Please enter a valid date of birth.'
+      );
+
+      return;
+
+    }
+
+
+    if (
+      selectedDate >
+      new Date()
+    ) {
+
+      this.errorMessage.set(
+        'Date of birth cannot be in the future.'
+      );
+
+      return;
+
+    }
+
+
     const user = {
-      username: this.username,
-      password: this.password,
-      dob: this.dob
+
+      username:
+        username,
+
+      password:
+        this.password,
+
+      dob:
+        this.dob
+
     };
+
+
+    this.registering.set(
+      true
+    );
+
 
     this.dataService
       .registerUser(user)
@@ -90,6 +198,7 @@ export class Register implements OnInit {
             'Registration response:',
             response
           );
+
 
           if (
             response.role ===
@@ -108,9 +217,15 @@ export class Register implements OnInit {
 
           }
 
+
           this.username = '';
           this.password = '';
           this.dob = '';
+
+          this.registering.set(
+            false
+          );
+
 
           this.checkBootstrapStatus();
 
@@ -123,9 +238,15 @@ export class Register implements OnInit {
             error
           );
 
+
           this.errorMessage.set(
             error.error?.message ||
-            'Unable to create account.'
+            'Unable to create account. Please check your details and try again.'
+          );
+
+
+          this.registering.set(
+            false
           );
 
         }

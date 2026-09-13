@@ -24,6 +24,8 @@ import { authGuard } from './auth.guard';
 
 import { adminGuard } from './admin.guard';
 
+import { groupAdminGuard } from './group-admin.guard';
+
 
 export const routes: Routes = [
 
@@ -69,7 +71,7 @@ export const routes: Routes = [
 
     component: Users,
 
-    canActivate: [adminGuard]
+    canActivate: [groupAdminGuard]
 
   },
 
