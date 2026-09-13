@@ -23,6 +23,7 @@ export class Groups implements OnInit {
 
   groupRequests: any[] = [];
   groupJoinRequests: any[] = [];
+  groupDeletionRequests: any[] = [];
 
   name = '';
   description = '';
@@ -31,6 +32,8 @@ export class Groups implements OnInit {
 
   rejectionReasons: { [key: number]: string } = {};
   joinRejectionReasons: { [key: number]: string } = {};
+  deletionReasons: { [key: number]: string } = {};
+  deletionRejectionReasons: { [key: number]: string } = {};
 
   editingGroupId: number | null = null;
 
@@ -45,6 +48,7 @@ export class Groups implements OnInit {
   loadingGroups = signal(true);
   loadingRequests = signal(true);
   loadingJoinRequests = signal(true);
+  loadingDeletionRequests = signal(true);
 
   submitting = signal(false);
   actioning = signal(false);
@@ -72,6 +76,7 @@ export class Groups implements OnInit {
     this.getGroups();
     this.getGroupRequests();
     this.getGroupJoinRequests();
+    this.getGroupDeletionRequests();
 
   }
 
@@ -196,6 +201,253 @@ export class Groups implements OnInit {
           );
 
           this.loadingJoinRequests.set(false);
+
+        }
+
+      });
+
+  }
+
+
+  getGroupDeletionRequests() {
+
+    this.loadingDeletionRequests.set(
+      true
+    );
+
+    this.dataService
+      .getGroupDeletionRequests()
+      .subscribe({
+
+        next: (requests: any[]) => {
+
+          this.groupDeletionRequests =
+            requests;
+
+          this.loadingDeletionRequests.set(
+            false
+          );
+
+        },
+
+        error: () => {
+
+          this.errorMessage.set(
+            'Unable to load group deletion requests.'
+          );
+
+          this.loadingDeletionRequests.set(
+            false
+          );
+
+        }
+
+      });
+
+  }
+
+
+  requestGroupDeletion(
+    groupId: number
+  ) {
+
+    this.message.set('');
+    this.errorMessage.set('');
+
+
+    const reason =
+      this.deletionReasons[
+        groupId
+      ];
+
+
+    if (
+      !reason ||
+      !reason.trim()
+    ) {
+
+      this.errorMessage.set(
+        'Please enter a deletion reason.'
+      );
+
+      return;
+
+    }
+
+
+    this.actioning.set(
+      true
+    );
+
+
+    this.dataService
+      .createGroupDeletionRequest(
+        this.user.id,
+        groupId,
+        reason.trim()
+      )
+      .subscribe({
+
+        next: () => {
+
+          this.message.set(
+            'Group deletion request submitted.'
+          );
+
+          this.deletionReasons[
+            groupId
+          ] = '';
+
+          this.actioning.set(
+            false
+          );
+
+          this.getGroupDeletionRequests();
+
+        },
+
+        error: (error) => {
+
+          this.errorMessage.set(
+            error.error?.message ||
+            'Unable to submit deletion request.'
+          );
+
+          this.actioning.set(
+            false
+          );
+
+        }
+
+      });
+
+  }
+
+
+  approveGroupDeletion(
+    requestId: number
+  ) {
+
+    this.message.set('');
+    this.errorMessage.set('');
+
+    this.actioning.set(
+      true
+    );
+
+
+    this.dataService
+      .actionGroupDeletionRequest(
+        requestId,
+        this.user.id,
+        'approve'
+      )
+      .subscribe({
+
+        next: () => {
+
+          this.message.set(
+            'Group deleted successfully.'
+          );
+
+          this.actioning.set(
+            false
+          );
+
+          this.getGroups();
+          this.getUsers();
+          this.getGroupDeletionRequests();
+
+        },
+
+        error: (error) => {
+
+          this.errorMessage.set(
+            error.error?.message ||
+            'Unable to delete group.'
+          );
+
+          this.actioning.set(
+            false
+          );
+
+        }
+
+      });
+
+  }
+
+
+  rejectGroupDeletion(
+    requestId: number
+  ) {
+
+    this.message.set('');
+    this.errorMessage.set('');
+
+
+    const reason =
+      this.deletionRejectionReasons[
+        requestId
+      ];
+
+
+    if (
+      !reason ||
+      !reason.trim()
+    ) {
+
+      this.errorMessage.set(
+        'Please enter a rejection reason.'
+      );
+
+      return;
+
+    }
+
+
+    this.actioning.set(
+      true
+    );
+
+
+    this.dataService
+      .actionGroupDeletionRequest(
+        requestId,
+        this.user.id,
+        'reject',
+        reason.trim()
+      )
+      .subscribe({
+
+        next: () => {
+
+          this.message.set(
+            'Group deletion request rejected.'
+          );
+
+          this.deletionRejectionReasons[
+            requestId
+          ] = '';
+
+          this.actioning.set(
+            false
+          );
+
+          this.getGroupDeletionRequests();
+
+        },
+
+        error: (error) => {
+
+          this.errorMessage.set(
+            error.error?.message ||
+            'Unable to reject deletion request.'
+          );
+
+          this.actioning.set(
+            false
+          );
 
         }
 
@@ -729,6 +981,46 @@ export class Groups implements OnInit {
       }
 
     });
+
+  }
+
+
+  getPendingDeletionRequests() {
+
+    return this.groupDeletionRequests
+      .filter(
+        request =>
+          request.status ===
+          'pending'
+      );
+
+  }
+
+
+  getMyDeletionRequests() {
+
+    return this.groupDeletionRequests
+      .filter(
+        request =>
+          request.requesterId ===
+          this.user?.id
+      );
+
+  }
+
+
+  hasPendingDeletionRequest(
+    groupId: number
+  ) {
+
+    return this.groupDeletionRequests
+      .some(
+        request =>
+          request.groupId ===
+            groupId &&
+          request.status ===
+            'pending'
+      );
 
   }
 

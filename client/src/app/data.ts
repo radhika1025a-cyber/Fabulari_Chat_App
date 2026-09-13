@@ -172,6 +172,66 @@ export class DataService {
   }
 
 
+  createGroupDeletionRequest(
+    requesterId: number,
+    groupId: number,
+    reason: string
+  ) {
+
+    return this.http.post<any>(
+      this.url +
+      '/group-deletion-requests',
+      {
+        requesterId:
+          requesterId,
+
+        groupId:
+          groupId,
+
+        reason:
+          reason
+      }
+    );
+
+  }
+
+
+  getGroupDeletionRequests() {
+
+    return this.http.get<any[]>(
+      this.url +
+      '/group-deletion-requests'
+    );
+
+  }
+
+
+  actionGroupDeletionRequest(
+    requestId: number,
+    adminId: number,
+    action: string,
+    reason: string = ''
+  ) {
+
+    return this.http.put<any>(
+      this.url +
+      '/group-deletion-requests/' +
+      requestId,
+      {
+        adminId:
+          adminId,
+
+        action:
+          action,
+
+        reason:
+          reason
+      }
+    );
+
+  }
+
+
   actionGroupJoinRequest(
     requestId: number,
     action: string,

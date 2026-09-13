@@ -258,6 +258,114 @@
   }
 
 
+  <!-- SUPER ADMIN GROUP DELETION REQUESTS -->
+
+  @if(
+    user?.role === 'superAdmin'
+  ){
+
+    <div class="card shadow-sm mb-4">
+
+      <div class="card-body">
+
+        <h4 class="mb-3">
+          Pending Group Deletion Requests
+        </h4>
+
+
+        @if(loadingDeletionRequests()){
+
+          <p class="text-muted">
+            Loading deletion requests...
+          </p>
+
+        } @else {
+
+          @for(
+            request
+            of getPendingDeletionRequests();
+            track request.id
+          ){
+
+            <div class="border rounded p-3 mb-3">
+
+              <h5>
+                {{ request.groupName }}
+              </h5>
+
+
+              <p class="mb-1">
+                Requested by:
+                {{ request.requesterUsername }}
+              </p>
+
+
+              <p class="mb-3">
+                Reason:
+                {{ request.reason }}
+              </p>
+
+
+              <button
+                type="button"
+                class="btn btn-danger me-2"
+                (click)="approveGroupDeletion(request.id)"
+                [disabled]="actioning()">
+
+                Approve Deletion
+
+              </button>
+
+
+              <div class="mt-3">
+
+                <label class="form-label">
+                  Rejection Reason
+                </label>
+
+
+                <input
+                  type="text"
+                  class="form-control mb-2"
+                  [(ngModel)]="
+                    deletionRejectionReasons[
+                      request.id
+                    ]
+                  "
+                />
+
+
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  (click)="rejectGroupDeletion(request.id)"
+                  [disabled]="actioning()">
+
+                  Reject
+
+                </button>
+
+              </div>
+
+            </div>
+
+          } @empty {
+
+            <p class="text-muted">
+              No pending group deletion requests.
+            </p>
+
+          }
+
+        }
+
+      </div>
+
+    </div>
+
+  }
+
+
   <!-- GROUP ADMIN JOIN REQUESTS -->
 
   @if(
@@ -488,6 +596,76 @@
   }
 
 
+  <!-- MY GROUP DELETION REQUESTS -->
+
+  @if(
+    user?.role === 'groupAdmin'
+  ){
+
+    <div class="card shadow-sm mb-4">
+
+      <div class="card-body">
+
+        <h4 class="mb-3">
+          My Group Deletion Requests
+        </h4>
+
+
+        @for(
+          request
+          of getMyDeletionRequests();
+          track request.id
+        ){
+
+          <div class="border rounded p-3 mb-2">
+
+            <strong>
+              {{ request.groupName }}
+            </strong>
+
+
+            <div>
+              Status:
+              {{ request.status }}
+            </div>
+
+
+            <div>
+              Reason:
+              {{ request.reason }}
+            </div>
+
+
+            @if(
+              request.status === 'rejected'
+            ){
+
+              <div class="text-danger">
+
+                Rejection Reason:
+                {{ request.rejectionReason }}
+
+              </div>
+
+            }
+
+          </div>
+
+        } @empty {
+
+          <p class="text-muted">
+            No group deletion requests submitted.
+          </p>
+
+        }
+
+      </div>
+
+    </div>
+
+  }
+
+
   <!-- AVAILABLE GROUPS -->
 
   <div class="card shadow-sm">
@@ -699,6 +877,52 @@
                   </button>
 
                 }
+
+
+                <div class="border rounded p-3 mb-3">
+
+                  <label class="form-label">
+                    Request Group Deletion
+                  </label>
+
+
+                  @if(
+                    hasPendingDeletionRequest(
+                      group.id
+                    )
+                  ){
+
+                    <div class="text-muted">
+                      A deletion request is already pending for this group.
+                    </div>
+
+                  } @else {
+
+                    <input
+                      type="text"
+                      class="form-control mb-2"
+                      placeholder="Reason for deleting this group"
+                      [(ngModel)]="
+                        deletionReasons[
+                          group.id
+                        ]
+                      "
+                    />
+
+
+                    <button
+                      type="button"
+                      class="btn btn-danger btn-sm"
+                      (click)="requestGroupDeletion(group.id)"
+                      [disabled]="actioning()">
+
+                      Request Deletion
+
+                    </button>
+
+                  }
+
+                </div>
 
 
                 <p class="text-muted">

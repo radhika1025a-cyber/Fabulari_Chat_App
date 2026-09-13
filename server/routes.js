@@ -19,6 +19,7 @@ function getDefaultData() {
     groupRequests: [],
     groupJoinRequests: [],
     channelRequests: [],
+    groupDeletionRequests: [],
     auditLogs: [],
     reports: [],
     systemBans: []
@@ -888,6 +889,538 @@ saveData();
   }
 );
 
+
+
+// CREATE GROUP DELETION REQUEST
+
+router.post(
+  '/group-deletion-requests',
+  (req, res) => {
+
+    const {
+      requesterId,
+      groupId,
+      reason
+    } = req.body;
+
+
+    const requester =
+      data.users.find(
+        user =>
+          user.id ===
+          Number(requesterId)
+      );
+
+
+    if (!requester) {
+
+      return res.status(404).json({
+        message:
+          'Requesting user not found'
+      });
+
+    }
+
+
+    const group =
+      data.groups.find(
+        group =>
+          group.id ===
+          Number(groupId)
+      );
+
+
+    if (!group) {
+
+      return res.status(404).json({
+        message:
+          'Group not found'
+      });
+
+    }
+
+
+    if (
+      !group.admins.includes(
+        requester.id
+      )
+    ) {
+
+      return res.status(403).json({
+        message:
+          'Only a Group Admin can request group deletion'
+      });
+
+    }
+
+
+    if (
+      !reason ||
+      !reason.trim()
+    ) {
+
+      return res.status(400).json({
+        message:
+          'A deletion reason is required'
+      });
+
+    }
+
+
+    const existingRequest =
+      data.groupDeletionRequests.find(
+        request =>
+          request.groupId ===
+            group.id &&
+          request.status ===
+            'pending'
+      );
+
+
+    if (existingRequest) {
+
+      return res.status(400).json({
+        message:
+          'A deletion request is already pending for this group'
+      });
+
+    }
+
+
+    const newRequest = {
+
+      id:
+        Date.now(),
+
+      requesterId:
+        requester.id,
+
+      groupId:
+        group.id,
+
+      reason:
+        reason.trim(),
+
+      status:
+        'pending',
+
+      rejectionReason:
+        '',
+
+      createdAt:
+        new Date().toISOString()
+
+    };
+
+
+    data.groupDeletionRequests.push(
+      newRequest
+    );
+
+
+    addAuditLog(
+      'Group Deletion Requested',
+      requester.username +
+      ' requested deletion of "' +
+      group.name +
+      '"'
+    );
+
+
+    saveData();
+
+
+    res.json({
+
+      message:
+        'Group deletion request submitted',
+
+      request:
+        newRequest
+
+    });
+
+  }
+);
+
+
+// GET GROUP DELETION REQUESTS
+
+router.get(
+  '/group-deletion-requests',
+  (req, res) => {
+
+    const requests =
+      data.groupDeletionRequests
+        .map(
+          request => {
+
+            const requester =
+              data.users.find(
+                user =>
+                  user.id ===
+                  request.requesterId
+              );
+
+
+            const group =
+              data.groups.find(
+                group =>
+                  group.id ===
+                  request.groupId
+              );
+
+
+            return {
+
+              ...request,
+
+              requesterUsername:
+                requester
+                  ? requester.username
+                  : 'Unknown',
+
+              groupName:
+                group
+                  ? group.name
+                  : (
+                      request.groupName ||
+                      'Deleted Group'
+                    )
+
+            };
+
+          }
+        )
+        .sort(
+          (a, b) =>
+            new Date(
+              b.createdAt
+            ).getTime() -
+            new Date(
+              a.createdAt
+            ).getTime()
+        );
+
+
+    res.json(
+      requests
+    );
+
+  }
+);
+
+
+// APPROVE OR REJECT GROUP DELETION REQUEST
+
+router.put(
+  '/group-deletion-requests/:requestId',
+  (req, res) => {
+
+    const requestId =
+      Number(
+        req.params.requestId
+      );
+
+    const {
+      adminId,
+      action,
+      reason
+    } = req.body;
+
+
+    const admin =
+      data.users.find(
+        user =>
+          user.id ===
+          Number(adminId)
+      );
+
+
+    if (
+      !admin ||
+      admin.role !==
+        'superAdmin'
+    ) {
+
+      return res.status(403).json({
+        message:
+          'Only the Super Admin can action group deletion requests'
+      });
+
+    }
+
+
+    const request =
+      data.groupDeletionRequests.find(
+        request =>
+          request.id ===
+          requestId
+      );
+
+
+    if (!request) {
+
+      return res.status(404).json({
+        message:
+          'Group deletion request not found'
+      });
+
+    }
+
+
+    if (
+      request.status !==
+      'pending'
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Request has already been actioned'
+      });
+
+    }
+
+
+    if (
+      action ===
+      'reject'
+    ) {
+
+      if (
+        !reason ||
+        !reason.trim()
+      ) {
+
+        return res.status(400).json({
+          message:
+            'A rejection reason is required'
+        });
+
+      }
+
+
+      request.status =
+        'rejected';
+
+      request.rejectionReason =
+        reason.trim();
+
+      request.actionedBy =
+        admin.id;
+
+      request.actionedAt =
+        new Date().toISOString();
+
+
+      addAuditLog(
+        'Group Deletion Rejected',
+        admin.username +
+        ' rejected deletion of "' +
+        (
+          request.groupName ||
+          (
+            data.groups.find(
+              group =>
+                group.id ===
+                request.groupId
+            )?.name
+          ) ||
+          'group'
+        ) +
+        '"'
+      );
+
+
+      saveData();
+
+
+      return res.json({
+        message:
+          'Group deletion request rejected'
+      });
+
+    }
+
+
+    if (
+      action !==
+      'approve'
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Invalid request action'
+      });
+
+    }
+
+
+    const group =
+      data.groups.find(
+        group =>
+          group.id ===
+          request.groupId
+      );
+
+
+    if (!group) {
+
+      return res.status(404).json({
+        message:
+          'Group not found'
+      });
+
+    }
+
+
+    const groupName =
+      group.name;
+
+
+    const channelIds =
+      data.channels
+        .filter(
+          channel =>
+            channel.groupId ===
+            group.id
+        )
+        .map(
+          channel =>
+            channel.id
+        );
+
+
+    data.groups =
+      data.groups.filter(
+        existingGroup =>
+          existingGroup.id !==
+          group.id
+      );
+
+
+    data.channels =
+      data.channels.filter(
+        channel =>
+          channel.groupId !==
+          group.id
+      );
+
+
+    data.groupJoinRequests =
+      data.groupJoinRequests.filter(
+        joinRequest =>
+          joinRequest.groupId !==
+          group.id
+      );
+
+
+    data.channelRequests =
+      data.channelRequests.filter(
+        channelRequest =>
+          channelRequest.groupId !==
+          group.id
+      );
+
+
+    for (
+      const user
+      of data.users
+    ) {
+
+      user.groups =
+        (user.groups || [])
+          .filter(
+            userGroupId =>
+              userGroupId !==
+              group.id
+          );
+
+
+      user.channels =
+        (user.channels || [])
+          .filter(
+            channelId =>
+              !channelIds.includes(
+                channelId
+              )
+          );
+
+
+      if (
+        user.role !==
+        'superAdmin'
+      ) {
+
+        const stillAdmin =
+          data.groups.some(
+            remainingGroup =>
+              remainingGroup.admins.includes(
+                user.id
+              )
+          );
+
+
+        user.role =
+          stillAdmin
+            ? 'groupAdmin'
+            : 'user';
+
+      }
+
+    }
+
+
+    request.status =
+      'approved';
+
+    request.groupName =
+      groupName;
+
+
+    const originalGroupRequest =
+      data.groupRequests.find(
+        groupRequest =>
+          groupRequest.name ===
+            groupName &&
+          groupRequest.status ===
+            'approved'
+      );
+
+
+    if (originalGroupRequest) {
+
+      originalGroupRequest.status =
+        'deleted';
+
+    }
+
+    request.actionedBy =
+      admin.id;
+
+    request.actionedAt =
+      new Date().toISOString();
+
+
+    addAuditLog(
+      'Group Deleted',
+      admin.username +
+      ' approved deletion of "' +
+      groupName +
+      '"'
+    );
+
+
+    saveData();
+
+
+    res.json({
+      message:
+        'Group deleted successfully'
+    });
+
+  }
+);
 
 
 // UPDATE GROUP

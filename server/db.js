@@ -71,6 +71,12 @@ async function loadData() {
       .project({ _id: 0 })
       .toArray(),
 
+    groupDeletionRequests: await db
+      .collection('groupDeletionRequests')
+      .find({})
+      .project({ _id: 0 })
+      .toArray(),
+
     auditLogs: await db
       .collection('auditLogs')
       .find({})
@@ -153,6 +159,11 @@ async function saveData(data) {
       saveCollection(
         'channelRequests',
         data.channelRequests || []
+      ),
+
+      saveCollection(
+        'groupDeletionRequests',
+        data.groupDeletionRequests || []
       ),
 
       saveCollection(
