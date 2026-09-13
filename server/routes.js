@@ -916,6 +916,20 @@ router.post(
 
 
     if (
+      group.bannedUsers?.includes(
+        requesterId
+      )
+    ) {
+
+      return res.status(403).json({
+        message:
+          'You are banned from this group'
+      });
+
+    }
+
+
+    if (
       group.members.includes(
         requesterId
       )
@@ -2575,6 +2589,317 @@ router.post(
       report:
         newReport
 
+    });
+
+  }
+);
+
+
+// ACTION REPORT
+
+router.put(
+  '/reports/:reportId',
+  (req, res) => {
+
+    const reportId =
+      Number(
+        req.params.reportId
+      );
+
+
+    const {
+      adminId,
+      action,
+      reason
+    } = req.body;
+
+
+    const report =
+      data.reports.find(
+        report =>
+          report.id === reportId
+      );
+
+
+    if (!report) {
+
+      return res.status(404).json({
+        message:
+          'Report not found'
+      });
+
+    }
+
+
+    if (
+      report.status !==
+      'pending'
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Report has already been actioned'
+      });
+
+    }
+
+
+    const group =
+      data.groups.find(
+        group =>
+          group.id ===
+          report.groupId
+      );
+
+
+    const admin =
+      data.users.find(
+        user =>
+          user.id ===
+          Number(adminId)
+      );
+
+
+    const reportedUser =
+      data.users.find(
+        user =>
+          user.id ===
+          report.reportedUserId
+      );
+
+
+    if (!group) {
+
+      return res.status(404).json({
+        message:
+          'Group not found'
+      });
+
+    }
+
+
+    if (!admin) {
+
+      return res.status(404).json({
+        message:
+          'Group Admin not found'
+      });
+
+    }
+
+
+    if (!reportedUser) {
+
+      return res.status(404).json({
+        message:
+          'Reported user not found'
+      });
+
+    }
+
+
+    if (
+      !group.admins.includes(
+        admin.id
+      )
+    ) {
+
+      return res.status(403).json({
+        message:
+          'Only a Group Admin can action this report'
+      });
+
+    }
+
+
+    if (
+      report.reporterId ===
+      admin.id
+    ) {
+
+      return res.status(400).json({
+        message:
+          'You cannot action your own report'
+      });
+
+    }
+
+
+    if (
+      !reason ||
+      !reason.trim()
+    ) {
+
+      return res.status(400).json({
+        message:
+          'An action reason is required'
+      });
+
+    }
+
+
+    if (
+      action !== 'dismiss' &&
+      action !== 'ban'
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Invalid report action'
+      });
+
+    }
+
+
+    if (
+      action === 'ban'
+    ) {
+
+      if (
+        group.admins.includes(
+          reportedUser.id
+        )
+      ) {
+
+        return res.status(400).json({
+          message:
+            'A Group Admin cannot be banned while they are an admin of the group'
+        });
+
+      }
+
+
+      if (!group.bannedUsers) {
+
+        group.bannedUsers = [];
+
+      }
+
+
+      if (
+        !group.bannedUsers.includes(
+          reportedUser.id
+        )
+      ) {
+
+        group.bannedUsers.push(
+          reportedUser.id
+        );
+
+      }
+
+
+      group.members =
+        group.members.filter(
+          userId =>
+            userId !==
+            reportedUser.id
+        );
+
+
+      reportedUser.groups =
+        reportedUser.groups.filter(
+          groupId =>
+            groupId !==
+            group.id
+        );
+
+
+      const groupChannelIds =
+        data.channels
+          .filter(
+            channel =>
+              channel.groupId ===
+              group.id
+          )
+          .map(
+            channel =>
+              channel.id
+          );
+
+
+      data.channels
+        .filter(
+          channel =>
+            channel.groupId ===
+            group.id
+        )
+        .forEach(
+          channel => {
+
+            channel.members =
+              channel.members.filter(
+                userId =>
+                  userId !==
+                  reportedUser.id
+              );
+
+          }
+        );
+
+
+      reportedUser.channels =
+        reportedUser.channels.filter(
+          channelId =>
+            !groupChannelIds.includes(
+              channelId
+            )
+        );
+
+
+      report.status =
+        'banned';
+
+
+      addAuditLog(
+        'User Banned From Group',
+        admin.username +
+        ' banned ' +
+        reportedUser.username +
+        ' from "' +
+        group.name +
+        '"'
+      );
+
+    } else {
+
+      report.status =
+        'dismissed';
+
+
+      addAuditLog(
+        'User Report Dismissed',
+        admin.username +
+        ' dismissed a report about ' +
+        reportedUser.username +
+        ' in "' +
+        group.name +
+        '"'
+      );
+
+    }
+
+
+    report.actionReason =
+      reason.trim();
+
+    report.actionedBy =
+      admin.id;
+
+    report.actionedAt =
+      new Date().toISOString();
+
+
+    saveData();
+
+
+    res.json({
+      message:
+        action === 'ban'
+          ? 'User banned from group'
+          : 'Report dismissed',
+      report:
+        report
     });
 
   }

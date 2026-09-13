@@ -303,6 +303,32 @@ export class DataService {
   }
 
 
+  actionReport(
+    reportId: number,
+    adminId: number,
+    action: string,
+    reason: string
+  ) {
+
+    return this.http.put<any>(
+      this.url +
+      '/reports/' +
+      reportId,
+      {
+        adminId:
+          adminId,
+
+        action:
+          action,
+
+        reason:
+          reason
+      }
+    );
+
+  }
+
+
   getAuditLogs() {
 
     return this.http.get<any[]>(

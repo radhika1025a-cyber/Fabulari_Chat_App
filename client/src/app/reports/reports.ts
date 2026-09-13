@@ -56,6 +56,10 @@ export class Reports implements OnInit {
   reason = '';
 
 
+  actionReasons:
+    Record<number, string> = {};
+
+
   constructor() {
 
     const storedUser =
@@ -313,6 +317,68 @@ export class Reports implements OnInit {
           this.errorMessage.set(
             error.error?.message ||
             'Unable to submit report.'
+          );
+
+        }
+
+      });
+
+  }
+
+
+  actionReport(
+    reportId: number,
+    action: string
+  ) {
+
+    this.message.set('');
+
+    this.errorMessage.set('');
+
+
+    const reason =
+      this.actionReasons[reportId]
+        ?.trim();
+
+
+    if (!reason) {
+
+      this.errorMessage.set(
+        'Please enter a reason before actioning the report.'
+      );
+
+      return;
+
+    }
+
+
+    this.dataService
+      .actionReport(
+        reportId,
+        this.user.id,
+        action,
+        reason
+      )
+      .subscribe({
+
+        next: (response) => {
+
+          this.message.set(
+            response.message
+          );
+
+          this.actionReasons[reportId] =
+            '';
+
+          this.loadData();
+
+        },
+
+        error: (error) => {
+
+          this.errorMessage.set(
+            error.error?.message ||
+            'Unable to action report.'
           );
 
         }

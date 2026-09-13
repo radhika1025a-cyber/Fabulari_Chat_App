@@ -219,6 +219,14 @@
                   Status
                 </th>
 
+                @if(user?.role === 'groupAdmin'){
+
+                  <th>
+                    Moderation
+                  </th>
+
+                }
+
               </tr>
 
             </thead>
@@ -252,13 +260,95 @@
 
                   <td>
 
-                    <span class="badge bg-warning text-dark">
+                    @if(report.status === 'pending'){
 
-                      {{ report.status }}
+                      <span
+                        class="badge bg-warning text-dark">
 
-                    </span>
+                        Pending
+
+                      </span>
+
+                    } @else if(report.status === 'banned'){
+
+                      <span
+                        class="badge bg-danger">
+
+                        Banned
+
+                      </span>
+
+                    } @else {
+
+                      <span
+                        class="badge bg-secondary">
+
+                        Dismissed
+
+                      </span>
+
+                    }
 
                   </td>
+
+
+                  @if(user?.role === 'groupAdmin'){
+
+                    <td>
+
+                      @if(report.status === 'pending'){
+
+                        <input
+                          type="text"
+                          class="form-control form-control-sm mb-2"
+                          placeholder="Action reason"
+                          [(ngModel)]="actionReasons[report.id]"
+                          [name]="'actionReason' + report.id"
+                        />
+
+
+                        <div class="d-flex gap-2">
+
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-secondary"
+                            (click)="actionReport(
+                              report.id,
+                              'dismiss'
+                            )">
+
+                            Dismiss
+
+                          </button>
+
+
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-danger"
+                            (click)="actionReport(
+                              report.id,
+                              'ban'
+                            )">
+
+                            Ban User
+
+                          </button>
+
+                        </div>
+
+                      } @else {
+
+                        <span class="text-muted">
+
+                          Actioned
+
+                        </span>
+
+                      }
+
+                    </td>
+
+                  }
 
                 </tr>
 
