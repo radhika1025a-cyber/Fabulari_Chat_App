@@ -5,6 +5,7 @@ import {
 } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
+
 import {
   Router,
   RouterLink
@@ -26,7 +27,8 @@ export class Login {
   username = '';
   password = '';
 
-  errorMessage = signal('');
+  errorMessage =
+    signal('');
 
   private authService =
     inject(AuthService);
@@ -48,11 +50,15 @@ export class Login {
 
         next: (response) => {
 
-          if (response.valid) {
+          if (
+            response.valid
+          ) {
 
             localStorage.setItem(
               'user',
-              JSON.stringify(response)
+              JSON.stringify(
+                response
+              )
             );
 
             this.router.navigate([
@@ -76,7 +82,9 @@ export class Login {
             error
           );
 
+
           this.errorMessage.set(
+            error.error?.message ||
             'Unable to connect to server.'
           );
 

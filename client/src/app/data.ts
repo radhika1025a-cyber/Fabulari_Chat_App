@@ -329,6 +329,29 @@ export class DataService {
   }
 
 
+  systemBanUser(
+    reportId: number,
+    adminId: number,
+    reason: string
+  ) {
+
+    return this.http.put<any>(
+      this.url +
+      '/reports/' +
+      reportId +
+      '/system-ban',
+      {
+        adminId:
+          adminId,
+
+        reason:
+          reason
+      }
+    );
+
+  }
+
+
   getAuditLogs() {
 
     return this.http.get<any[]>(

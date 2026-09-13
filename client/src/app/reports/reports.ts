@@ -155,6 +155,15 @@ export class Reports implements OnInit {
 
           if (
             this.user.role ===
+            'superAdmin'
+          ) {
+
+            this.reports.set(
+              reports
+            );
+
+          } else if (
+            this.user.role ===
             'groupAdmin'
           ) {
 
@@ -379,6 +388,79 @@ export class Reports implements OnInit {
           this.errorMessage.set(
             error.error?.message ||
             'Unable to action report.'
+          );
+
+        }
+
+      });
+
+  }
+
+
+  systemBan(
+    reportId: number
+  ) {
+
+    this.message.set('');
+
+    this.errorMessage.set('');
+
+
+    const reason =
+      this.actionReasons[reportId]
+        ?.trim();
+
+
+    if (!reason) {
+
+      this.errorMessage.set(
+        'Please enter a reason before system banning the user.'
+      );
+
+      return;
+
+    }
+
+
+    const confirmed =
+      confirm(
+        'Are you sure you want to ban this user from Fabulari?'
+      );
+
+
+    if (!confirmed) {
+
+      return;
+
+    }
+
+
+    this.dataService
+      .systemBanUser(
+        reportId,
+        this.user.id,
+        reason
+      )
+      .subscribe({
+
+        next: (response) => {
+
+          this.message.set(
+            response.message
+          );
+
+          this.actionReasons[reportId] =
+            '';
+
+          this.loadData();
+
+        },
+
+        error: (error) => {
+
+          this.errorMessage.set(
+            error.error?.message ||
+            'Unable to system ban user.'
           );
 
         }

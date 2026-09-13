@@ -7,163 +7,193 @@
   </h2>
 
 
-  <div class="card shadow-sm mb-4">
+  @if(user?.role !== 'superAdmin'){
 
-    <div class="card-header">
+    <div class="card shadow-sm mb-4">
 
-      <strong>
-        Submit Report
-      </strong>
+      <div class="card-header">
 
-    </div>
+        <strong>
+          Submit Report
+        </strong>
 
-
-    <div class="card-body">
-
-      @if(message()){
-
-        <div class="alert alert-success">
-
-          {{ message() }}
-
-        </div>
-
-      }
+      </div>
 
 
-      @if(errorMessage()){
+      <div class="card-body">
 
-        <div class="alert alert-danger">
+        @if(message()){
 
-          {{ errorMessage() }}
+          <div class="alert alert-success">
 
-        </div>
+            {{ message() }}
 
-      }
+          </div>
+
+        }
 
 
-      <div class="mb-3">
+        @if(errorMessage()){
 
-        <label
-          for="group"
-          class="form-label">
+          <div class="alert alert-danger">
 
-          Group
+            {{ errorMessage() }}
 
-        </label>
+          </div>
 
-        <select
-          id="group"
-          name="group"
-          class="form-select"
-          [(ngModel)]="selectedGroupId"
-          (change)="reportedUserId = null">
+        }
 
-          <option
-            [ngValue]="null">
 
-            Select a group
+        <div class="mb-3">
 
-          </option>
+          <label
+            for="group"
+            class="form-label">
 
-          @for(
-            group
-            of groups();
-            track group.id
-          ){
+            Group
+
+          </label>
+
+          <select
+            id="group"
+            name="group"
+            class="form-select"
+            [(ngModel)]="selectedGroupId"
+            (change)="reportedUserId = null">
 
             <option
-              [ngValue]="group.id">
+              [ngValue]="null">
 
-              {{ group.name }}
+              Select a group
 
             </option>
 
-          }
+            @for(
+              group
+              of groups();
+              track group.id
+            ){
 
-        </select>
+              <option
+                [ngValue]="group.id">
 
-      </div>
+                {{ group.name }}
+
+              </option>
+
+            }
+
+          </select>
+
+        </div>
 
 
-      <div class="mb-3">
+        <div class="mb-3">
 
-        <label
-          for="reportedUser"
-          class="form-label">
+          <label
+            for="reportedUser"
+            class="form-label">
 
-          User to Report
+            User to Report
 
-        </label>
+          </label>
 
-        <select
-          id="reportedUser"
-          name="reportedUser"
-          class="form-select"
-          [(ngModel)]="reportedUserId"
-          [disabled]="selectedGroupId === null">
-
-          <option
-            [ngValue]="null">
-
-            Select a user
-
-          </option>
-
-          @for(
-            member
-            of getMembers();
-            track member.id
-          ){
+          <select
+            id="reportedUser"
+            name="reportedUser"
+            class="form-select"
+            [(ngModel)]="reportedUserId"
+            [disabled]="selectedGroupId === null">
 
             <option
-              [ngValue]="member.id">
+              [ngValue]="null">
 
-              {{ member.username }}
+              Select a user
 
             </option>
 
-          }
+            @for(
+              member
+              of getMembers();
+              track member.id
+            ){
 
-        </select>
+              <option
+                [ngValue]="member.id">
+
+                {{ member.username }}
+
+              </option>
+
+            }
+
+          </select>
+
+        </div>
+
+
+        <div class="mb-3">
+
+          <label
+            for="reason"
+            class="form-label">
+
+            Reason
+
+          </label>
+
+          <textarea
+            id="reason"
+            name="reason"
+            class="form-control"
+            rows="4"
+            [(ngModel)]="reason"
+            placeholder="Explain why you are reporting this user">
+          </textarea>
+
+        </div>
+
+
+        <button
+          type="button"
+          class="btn btn-danger"
+          (click)="submitReport()">
+
+          Submit Report
+
+        </button>
 
       </div>
-
-
-      <div class="mb-3">
-
-        <label
-          for="reason"
-          class="form-label">
-
-          Reason
-
-        </label>
-
-        <textarea
-          id="reason"
-          name="reason"
-          class="form-control"
-          rows="4"
-          [(ngModel)]="reason"
-          placeholder="Explain why you are reporting this user">
-        </textarea>
-
-      </div>
-
-
-      <button
-        type="button"
-        class="btn btn-danger"
-        (click)="submitReport()">
-
-        Submit Report
-
-      </button>
 
     </div>
 
-  </div>
+  }
+
+
+  @if(user?.role === 'superAdmin'){
+
+    @if(message()){
+
+      <div class="alert alert-success">
+
+        {{ message() }}
+
+      </div>
+
+    }
+
+
+    @if(errorMessage()){
+
+      <div class="alert alert-danger">
+
+        {{ errorMessage() }}
+
+      </div>
+
+    }
+
+  }
 
 
   <div class="card shadow-sm">
@@ -172,7 +202,13 @@
 
       <strong>
 
-        @if(user?.role === 'groupAdmin'){
+        @if(user?.role === 'superAdmin'){
+
+          All User Reports
+
+        } @else if(
+          user?.role === 'groupAdmin'
+        ){
 
           Reports for Your Groups
 
@@ -219,7 +255,10 @@
                   Status
                 </th>
 
-                @if(user?.role === 'groupAdmin'){
+                @if(
+                  user?.role === 'groupAdmin' ||
+                  user?.role === 'superAdmin'
+                ){
 
                   <th>
                     Moderation
@@ -260,7 +299,10 @@
 
                   <td>
 
-                    @if(report.status === 'pending'){
+                    @if(
+                      report.status ===
+                      'pending'
+                    ){
 
                       <span
                         class="badge bg-warning text-dark">
@@ -269,12 +311,27 @@
 
                       </span>
 
-                    } @else if(report.status === 'banned'){
+                    } @else if(
+                      report.status ===
+                      'banned'
+                    ){
 
                       <span
                         class="badge bg-danger">
 
-                        Banned
+                        Group Banned
+
+                      </span>
+
+                    } @else if(
+                      report.status ===
+                      'systemBanned'
+                    ){
+
+                      <span
+                        class="badge bg-dark">
+
+                        System Banned
 
                       </span>
 
@@ -292,55 +349,144 @@
                   </td>
 
 
-                  @if(user?.role === 'groupAdmin'){
+                  @if(
+                    user?.role ===
+                    'groupAdmin'
+                  ){
 
                     <td>
 
-                      @if(report.status === 'pending'){
+                      @if(
+                        report.status ===
+                        'pending'
+                      ){
 
-                        <input
-                          type="text"
-                          class="form-control form-control-sm mb-2"
-                          placeholder="Action reason"
-                          [(ngModel)]="actionReasons[report.id]"
-                          [name]="'actionReason' + report.id"
-                        />
+                        @if(
+                          report.reporterId ===
+                          user.id
+                        ){
+
+                          <span
+                            class="text-muted">
+
+                            Another Group Admin must action this report.
+
+                          </span>
+
+                        } @else {
+
+                          <input
+                            type="text"
+                            class="form-control form-control-sm mb-2"
+                            placeholder="Action reason"
+                            [(ngModel)]="
+                              actionReasons[
+                                report.id
+                              ]
+                            "
+                            [name]="
+                              'actionReason' +
+                              report.id
+                            "
+                          />
 
 
-                        <div class="d-flex gap-2">
+                          <div class="d-flex gap-2">
 
-                          <button
-                            type="button"
-                            class="btn btn-sm btn-secondary"
-                            (click)="actionReport(
-                              report.id,
-                              'dismiss'
-                            )">
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-secondary"
+                              (click)="
+                                actionReport(
+                                  report.id,
+                                  'dismiss'
+                                )
+                              ">
 
-                            Dismiss
+                              Dismiss
 
-                          </button>
+                            </button>
 
 
-                          <button
-                            type="button"
-                            class="btn btn-sm btn-danger"
-                            (click)="actionReport(
-                              report.id,
-                              'ban'
-                            )">
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-danger"
+                              (click)="
+                                actionReport(
+                                  report.id,
+                                  'ban'
+                                )
+                              ">
 
-                            Ban User
+                              Ban From Group
 
-                          </button>
+                            </button>
 
-                        </div>
+                          </div>
+
+                        }
 
                       } @else {
 
                         <span class="text-muted">
 
                           Actioned
+
+                        </span>
+
+                      }
+
+                    </td>
+
+                  }
+
+
+                  @if(
+                    user?.role ===
+                    'superAdmin'
+                  ){
+
+                    <td>
+
+                      @if(
+                        report.status !==
+                        'systemBanned'
+                      ){
+
+                        <input
+                          type="text"
+                          class="form-control form-control-sm mb-2"
+                          placeholder="System ban reason"
+                          [(ngModel)]="
+                            actionReasons[
+                              report.id
+                            ]
+                          "
+                          [name]="
+                            'systemBanReason' +
+                            report.id
+                          "
+                        />
+
+
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-danger"
+                          (click)="
+                            systemBan(
+                              report.id
+                            )
+                          ">
+
+                          System Ban
+
+                        </button>
+
+                      } @else {
+
+                        <span class="text-muted">
+
+                          System banned
 
                         </span>
 

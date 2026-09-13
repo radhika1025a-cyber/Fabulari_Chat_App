@@ -20,7 +20,8 @@ function getDefaultData() {
     groupJoinRequests: [],
     channelRequests: [],
     auditLogs: [],
-    reports: []
+    reports: [],
+    systemBans: []
   };
 
 }
@@ -239,6 +240,25 @@ router.post(
       );
 
 
+    const isSystemBanned =
+      data.systemBans.some(
+        ban =>
+          ban.username.toLowerCase() ===
+          String(username).toLowerCase()
+      );
+
+
+    if (isSystemBanned) {
+
+      return res.status(403).json({
+        valid: false,
+        message:
+          'This account has been banned from Fabulari'
+      });
+
+    }
+
+
     if (!user) {
 
       return res.json({
@@ -346,6 +366,24 @@ router.post(
       return res.status(400).json({
         message:
           'Username, password and date of birth are required'
+      });
+
+    }
+
+
+    const bannedUsername =
+      data.systemBans.some(
+        ban =>
+          ban.username.toLowerCase() ===
+          username.toLowerCase()
+      );
+
+
+    if (bannedUsername) {
+
+      return res.status(403).json({
+        message:
+          'This username is banned from Fabulari'
       });
 
     }
@@ -2900,6 +2938,241 @@ router.put(
           : 'Report dismissed',
       report:
         report
+    });
+
+  }
+);
+
+
+// SYSTEM BAN USER FROM REPORT
+
+router.put(
+  '/reports/:reportId/system-ban',
+  (req, res) => {
+
+    const reportId =
+      Number(
+        req.params.reportId
+      );
+
+
+    const adminId =
+      Number(
+        req.body.adminId
+      );
+
+    const reason =
+      req.body.reason;
+
+
+    const report =
+      data.reports.find(
+        report =>
+          report.id === reportId
+      );
+
+
+    const admin =
+      data.users.find(
+        user =>
+          user.id === adminId
+      );
+
+
+    if (!report) {
+
+      return res.status(404).json({
+        message:
+          'Report not found'
+      });
+
+    }
+
+
+    if (
+      !admin ||
+      admin.role !== 'superAdmin'
+    ) {
+
+      return res.status(403).json({
+        message:
+          'Only the Super Admin can system ban a user'
+      });
+
+    }
+
+
+    if (
+      !reason ||
+      !reason.trim()
+    ) {
+
+      return res.status(400).json({
+        message:
+          'A system ban reason is required'
+      });
+
+    }
+
+
+    const reportedUser =
+      data.users.find(
+        user =>
+          user.id ===
+          report.reportedUserId
+      );
+
+
+    if (!reportedUser) {
+
+      return res.status(404).json({
+        message:
+          'Reported user not found'
+      });
+
+    }
+
+
+    if (
+      reportedUser.role ===
+      'superAdmin'
+    ) {
+
+      return res.status(400).json({
+        message:
+          'The Super Admin cannot be banned'
+      });
+
+    }
+
+
+    const soleGroupAdmin =
+      data.groups.some(
+        group =>
+          group.admins.length === 1 &&
+          group.admins.includes(
+            reportedUser.id
+          )
+      );
+
+
+    if (soleGroupAdmin) {
+
+      return res.status(400).json({
+        message:
+          'User cannot be system banned while they are the only Group Admin of a group'
+      });
+
+    }
+
+
+    const alreadyBanned =
+      data.systemBans.some(
+        ban =>
+          ban.username.toLowerCase() ===
+          reportedUser.username.toLowerCase()
+      );
+
+
+    if (!alreadyBanned) {
+
+      data.systemBans.push({
+
+        id:
+          Date.now(),
+
+        username:
+          reportedUser.username,
+
+        userId:
+          reportedUser.id,
+
+        reportId:
+          report.id,
+
+        reason:
+          reason.trim(),
+
+        bannedBy:
+          admin.id,
+
+        bannedAt:
+          new Date().toISOString()
+
+      });
+
+    }
+
+
+    for (
+      const group
+      of data.groups
+    ) {
+
+      group.members =
+        group.members.filter(
+          userId =>
+            userId !==
+            reportedUser.id
+        );
+
+      group.admins =
+        group.admins.filter(
+          userId =>
+            userId !==
+            reportedUser.id
+        );
+
+    }
+
+
+    for (
+      const channel
+      of data.channels
+    ) {
+
+      channel.members =
+        channel.members.filter(
+          userId =>
+            userId !==
+            reportedUser.id
+        );
+
+    }
+
+
+    reportedUser.groups = [];
+    reportedUser.channels = [];
+
+
+    report.status =
+      'systemBanned';
+
+    report.actionReason =
+      reason.trim();
+
+    report.actionedBy =
+      admin.id;
+
+    report.actionedAt =
+      new Date().toISOString();
+
+
+    addAuditLog(
+      'User System Banned',
+      admin.username +
+      ' system banned ' +
+      reportedUser.username +
+      ' from Fabulari'
+    );
+
+
+    saveData();
+
+
+    res.json({
+      message:
+        'User banned from Fabulari'
     });
 
   }
