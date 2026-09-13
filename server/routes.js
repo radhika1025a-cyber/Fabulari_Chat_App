@@ -20,9 +20,11 @@ function getDefaultData() {
     groupJoinRequests: [],
     channelRequests: [],
     groupDeletionRequests: [],
+    userDeletionRequests: [],
     auditLogs: [],
     reports: [],
-    systemBans: []
+    systemBans: [],
+    deletedIdentifiers: []
   };
 
 }
@@ -393,6 +395,24 @@ router.post(
       return res.status(403).json({
         message:
           'This username is banned from Fabulari'
+      });
+
+    }
+
+
+    const deletedUsername =
+      data.deletedIdentifiers.some(
+        deleted =>
+          deleted.username.toLowerCase() ===
+          username.toLowerCase()
+      );
+
+
+    if (deletedUsername) {
+
+      return res.status(403).json({
+        message:
+          'This username was permanently deleted and cannot be reused'
       });
 
     }
@@ -3573,58 +3593,459 @@ router.put(
 );
 
 
-// DELETE USER
+// CREATE USER DELETION REQUEST
 
-router.delete(
-  '/users/:userId',
+router.post(
+  '/user-deletion-requests',
   (req, res) => {
 
-    const userId =
-      Number(
-        req.params.userId
-      );
-
-    const adminId =
-      Number(
-        req.body.adminId
-      );
+    const {
+      requesterId,
+      userId,
+      groupId,
+      reason
+    } = req.body;
 
 
-    const admin =
+    const requester =
       data.users.find(
         user =>
-          user.id === adminId
+          user.id ===
+          Number(requesterId)
       );
 
 
     const user =
       data.users.find(
         user =>
-          user.id === userId
+          user.id ===
+          Number(userId)
       );
 
 
-    if (!admin) {
+    const group =
+      data.groups.find(
+        group =>
+          group.id ===
+          Number(groupId)
+      );
+
+
+    if (!requester) {
 
       return res.status(404).json({
         message:
-          'Admin user not found'
+          'Requesting user not found'
+      });
+
+    }
+
+
+    if (!user) {
+
+      return res.status(404).json({
+        message:
+          'User not found'
+      });
+
+    }
+
+
+    if (!group) {
+
+      return res.status(404).json({
+        message:
+          'Group not found'
       });
 
     }
 
 
     if (
-      admin.role !==
-      'superAdmin'
+      !group.admins.includes(
+        requester.id
+      )
     ) {
 
       return res.status(403).json({
         message:
-          'Only the Super Admin can delete users'
+          'Only a Group Admin can request user deletion'
       });
 
     }
+
+
+    if (
+      !group.members.includes(
+        user.id
+      )
+    ) {
+
+      return res.status(400).json({
+        message:
+          'The user must belong to a group you administer'
+      });
+
+    }
+
+
+    if (
+      user.role ===
+      'superAdmin'
+    ) {
+
+      return res.status(400).json({
+        message:
+          'The Super Admin cannot be deleted'
+      });
+
+    }
+
+
+    if (
+      requester.id ===
+      user.id
+    ) {
+
+      return res.status(400).json({
+        message:
+          'You cannot request deletion of your own account'
+      });
+
+    }
+
+
+    if (
+      !reason ||
+      !reason.trim()
+    ) {
+
+      return res.status(400).json({
+        message:
+          'A deletion reason is required'
+      });
+
+    }
+
+
+    const existingRequest =
+      data.userDeletionRequests.find(
+        request =>
+          request.userId ===
+            user.id &&
+          request.status ===
+            'pending'
+      );
+
+
+    if (existingRequest) {
+
+      return res.status(400).json({
+        message:
+          'A deletion request is already pending for this user'
+      });
+
+    }
+
+
+    const newRequest = {
+
+      id:
+        Date.now(),
+
+      requesterId:
+        requester.id,
+
+      userId:
+        user.id,
+
+      groupId:
+        group.id,
+
+      reason:
+        reason.trim(),
+
+      status:
+        'pending',
+
+      rejectionReason:
+        '',
+
+      requesterUsername:
+        requester.username,
+
+      targetUsername:
+        user.username,
+
+      groupName:
+        group.name,
+
+      createdAt:
+        new Date().toISOString()
+
+    };
+
+
+    data.userDeletionRequests.push(
+      newRequest
+    );
+
+
+    addAuditLog(
+      'User Deletion Requested',
+      requester.username +
+      ' requested deletion of ' +
+      user.username +
+      ' from group "' +
+      group.name +
+      '"'
+    );
+
+
+    saveData();
+
+
+    res.json({
+
+      message:
+        'User deletion request submitted',
+
+      request:
+        newRequest
+
+    });
+
+  }
+);
+
+
+// GET USER DELETION REQUESTS
+
+router.get(
+  '/user-deletion-requests',
+  (req, res) => {
+
+    const requests =
+      data.userDeletionRequests
+        .map(
+          request => {
+
+            const requester =
+              data.users.find(
+                user =>
+                  user.id ===
+                  request.requesterId
+              );
+
+
+            const user =
+              data.users.find(
+                user =>
+                  user.id ===
+                  request.userId
+              );
+
+
+            const group =
+              data.groups.find(
+                group =>
+                  group.id ===
+                  request.groupId
+              );
+
+
+            return {
+
+              ...request,
+
+              requesterUsername:
+                requester
+                  ? requester.username
+                  : request.requesterUsername ||
+                    'Unknown',
+
+              targetUsername:
+                user
+                  ? user.username
+                  : request.targetUsername ||
+                    'Deleted User',
+
+              groupName:
+                group
+                  ? group.name
+                  : request.groupName ||
+                    'Unknown Group'
+
+            };
+
+          }
+        )
+        .sort(
+          (a, b) =>
+            new Date(
+              b.createdAt
+            ).getTime() -
+            new Date(
+              a.createdAt
+            ).getTime()
+        );
+
+
+    res.json(
+      requests
+    );
+
+  }
+);
+
+
+// APPROVE OR REJECT USER DELETION REQUEST
+
+router.put(
+  '/user-deletion-requests/:requestId',
+  (req, res) => {
+
+    const requestId =
+      Number(
+        req.params.requestId
+      );
+
+
+    const {
+      adminId,
+      action,
+      reason
+    } = req.body;
+
+
+    const admin =
+      data.users.find(
+        user =>
+          user.id ===
+          Number(adminId)
+      );
+
+
+    if (
+      !admin ||
+      admin.role !==
+        'superAdmin'
+    ) {
+
+      return res.status(403).json({
+        message:
+          'Only the Super Admin can action user deletion requests'
+      });
+
+    }
+
+
+    const request =
+      data.userDeletionRequests.find(
+        request =>
+          request.id ===
+          requestId
+      );
+
+
+    if (!request) {
+
+      return res.status(404).json({
+        message:
+          'User deletion request not found'
+      });
+
+    }
+
+
+    if (
+      request.status !==
+      'pending'
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Request has already been actioned'
+      });
+
+    }
+
+
+    if (
+      action ===
+      'reject'
+    ) {
+
+      if (
+        !reason ||
+        !reason.trim()
+      ) {
+
+        return res.status(400).json({
+          message:
+            'A rejection reason is required'
+        });
+
+      }
+
+
+      request.status =
+        'rejected';
+
+      request.rejectionReason =
+        reason.trim();
+
+      request.actionedBy =
+        admin.id;
+
+      request.actionedAt =
+        new Date().toISOString();
+
+
+      addAuditLog(
+        'User Deletion Rejected',
+        admin.username +
+        ' rejected deletion of ' +
+        request.targetUsername
+      );
+
+
+      saveData();
+
+
+      return res.json({
+        message:
+          'User deletion request rejected'
+      });
+
+    }
+
+
+    if (
+      action !==
+      'approve'
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Invalid request action'
+      });
+
+    }
+
+
+    const userId =
+      Number(
+        request.userId
+      );
+
+
+    const user =
+      data.users.find(
+        user =>
+          user.id ===
+          userId
+      );
 
 
     if (!user) {
@@ -3650,9 +4071,6 @@ router.delete(
     }
 
 
-    // Prevent deletion if user is the
-    // only admin of a group
-
     const onlyAdmin =
       data.groups.some(
         group =>
@@ -3672,8 +4090,6 @@ router.delete(
 
     }
 
-
-    // Remove user from groups
 
     for (
       const group
@@ -3696,8 +4112,6 @@ router.delete(
     }
 
 
-    // Remove user from channels
-
     for (
       const channel
       of data.channels
@@ -3712,50 +4126,92 @@ router.delete(
     }
 
 
-    // Remove their group requests
-
     data.groupRequests =
       data.groupRequests.filter(
-        request =>
-          request.requesterId !==
+        groupRequest =>
+          groupRequest.requesterId !==
           userId
       );
 
-
-    // Remove their join requests
 
     data.groupJoinRequests =
       data.groupJoinRequests.filter(
-        request =>
-          request.requesterId !==
+        joinRequest =>
+          joinRequest.requesterId !==
           userId
       );
 
-
-    // Remove their channel requests
 
     data.channelRequests =
       data.channelRequests.filter(
-        request =>
-          request.requesterId !==
+        channelRequest =>
+          channelRequest.requesterId !==
           userId
       );
 
 
-    // Delete actual user
+    const identifierAlreadyStored =
+      data.deletedIdentifiers.some(
+        deleted =>
+          deleted.username.toLowerCase() ===
+          user.username.toLowerCase()
+      );
+
+
+    if (!identifierAlreadyStored) {
+
+      data.deletedIdentifiers.push({
+
+        id:
+          Date.now(),
+
+        username:
+          user.username,
+
+        originalUserId:
+          user.id,
+
+        deletionRequestId:
+          request.id,
+
+        deletedBy:
+          admin.id,
+
+        deletedAt:
+          new Date().toISOString()
+
+      });
+
+    }
+
 
     data.users =
       data.users.filter(
-        user =>
-          user.id !== userId
+        existingUser =>
+          existingUser.id !==
+          userId
       );
+
+
+    request.status =
+      'approved';
+
+    request.targetUsername =
+      user.username;
+
+    request.actionedBy =
+      admin.id;
+
+    request.actionedAt =
+      new Date().toISOString();
 
 
     addAuditLog(
       'User Deleted',
       user.username +
       ' was deleted by ' +
-      admin.username
+      admin.username +
+      ' after a Group Admin request'
     );
 
 
@@ -3764,7 +4220,7 @@ router.delete(
 
     res.json({
       message:
-        'User deleted successfully'
+        'User deletion request approved and user deleted successfully'
     });
 
   }

@@ -196,6 +196,179 @@
   }
 
 
+  @if(user?.role === 'groupAdmin'){
+
+    <div class="card shadow-sm mb-4">
+
+      <div class="card-header">
+
+        <strong>
+          Banned Users in Your Groups
+        </strong>
+
+      </div>
+
+
+      <div class="card-body">
+
+        @if(
+          getGroupBannedUsers().length > 0
+        ){
+
+          <div class="table-responsive">
+
+            <table class="table">
+
+              <thead>
+
+                <tr>
+
+                  <th>
+                    User
+                  </th>
+
+                  <th>
+                    Group
+                  </th>
+
+                </tr>
+
+              </thead>
+
+
+              <tbody>
+
+                @for(
+                  banned
+                  of getGroupBannedUsers();
+                  track banned.groupName +
+                    banned.userId
+                ){
+
+                  <tr>
+
+                    <td>
+                      {{ banned.username }}
+                    </td>
+
+                    <td>
+                      {{ banned.groupName }}
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        } @else {
+
+          <p class="text-muted mb-0">
+
+            No users are currently banned
+            from your groups.
+
+          </p>
+
+        }
+
+      </div>
+
+    </div>
+
+  }
+
+
+  @if(user?.role === 'superAdmin'){
+
+    <div class="card shadow-sm mb-4">
+
+      <div class="card-header">
+
+        <strong>
+          Permanently Banned Accounts
+        </strong>
+
+      </div>
+
+
+      <div class="card-body">
+
+        @if(
+          getSystemBannedAccounts().length > 0
+        ){
+
+          <div class="table-responsive">
+
+            <table class="table">
+
+              <thead>
+
+                <tr>
+
+                  <th>
+                    User
+                  </th>
+
+                  <th>
+                    Ban Reason
+                  </th>
+
+                </tr>
+
+              </thead>
+
+
+              <tbody>
+
+                @for(
+                  banned
+                  of getSystemBannedAccounts();
+                  track banned.userId
+                ){
+
+                  <tr>
+
+                    <td>
+                      {{ banned.username }}
+                    </td>
+
+                    <td>
+                      {{ banned.reason }}
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        } @else {
+
+          <p class="text-muted mb-0">
+
+            No permanently banned
+            accounts.
+
+          </p>
+
+        }
+
+      </div>
+
+    </div>
+
+  }
+
+
   <div class="card shadow-sm">
 
     <div class="card-header">

@@ -91,18 +91,31 @@ export class Reports implements OnInit {
 
         next: (groups) => {
 
-          const userGroups =
-            groups.filter(
-              group =>
-                group.members.includes(
-                  this.user.id
-                )
+          if (
+            this.user.role ===
+            'superAdmin'
+          ) {
+
+            this.groups.set(
+              groups
             );
 
+          } else {
 
-          this.groups.set(
-            userGroups
-          );
+            const userGroups =
+              groups.filter(
+                group =>
+                  group.members.includes(
+                    this.user.id
+                  )
+              );
+
+
+            this.groups.set(
+              userGroups
+            );
+
+          }
 
 
           this.loadReports();
@@ -262,6 +275,113 @@ export class Reports implements OnInit {
           user.id !==
             this.user.id
       );
+
+  }
+
+
+  getGroupBannedUsers() {
+
+    const bannedUsers: any[] = [];
+
+
+    const adminGroups =
+      this.groups()
+        .filter(
+          group =>
+            group.admins?.includes(
+              this.user.id
+            )
+        );
+
+
+    for (
+      const group
+      of adminGroups
+    ) {
+
+      for (
+        const userId
+        of group.bannedUsers || []
+      ) {
+
+        const account =
+          this.users()
+            .find(
+              user =>
+                user.id === userId
+            );
+
+
+        bannedUsers.push({
+
+          userId:
+            userId,
+
+          username:
+            account?.username ||
+            'Unknown User',
+
+          groupName:
+            group.name
+
+        });
+
+      }
+
+    }
+
+
+    return bannedUsers;
+
+  }
+
+
+  getSystemBannedAccounts() {
+
+    const bannedAccounts: any[] = [];
+
+    const seenUsers =
+      new Set<number>();
+
+
+    for (
+      const report
+      of this.reports()
+    ) {
+
+      if (
+        report.status ===
+        'systemBanned' &&
+        !seenUsers.has(
+          report.reportedUserId
+        )
+      ) {
+
+        seenUsers.add(
+          report.reportedUserId
+        );
+
+
+        bannedAccounts.push({
+
+          userId:
+            report.reportedUserId,
+
+          username:
+            report.reportedUsername,
+
+          reason:
+            report.actionReason ||
+            report.reason
+
+        });
+
+      }
+
+    }
+
+
+    return bannedAccounts;
 
   }
 

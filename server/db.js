@@ -77,6 +77,12 @@ async function loadData() {
       .project({ _id: 0 })
       .toArray(),
 
+    userDeletionRequests: await db
+      .collection('userDeletionRequests')
+      .find({})
+      .project({ _id: 0 })
+      .toArray(),
+
     auditLogs: await db
       .collection('auditLogs')
       .find({})
@@ -91,6 +97,12 @@ async function loadData() {
 
     systemBans: await db
       .collection('systemBans')
+      .find({})
+      .project({ _id: 0 })
+      .toArray(),
+
+    deletedIdentifiers: await db
+      .collection('deletedIdentifiers')
       .find({})
       .project({ _id: 0 })
       .toArray()
@@ -167,6 +179,11 @@ async function saveData(data) {
       ),
 
       saveCollection(
+        'userDeletionRequests',
+        data.userDeletionRequests || []
+      ),
+
+      saveCollection(
         'auditLogs',
         data.auditLogs || []
       ),
@@ -179,6 +196,11 @@ async function saveData(data) {
       saveCollection(
         'systemBans',
         data.systemBans || []
+      ),
+
+      saveCollection(
+        'deletedIdentifiers',
+        data.deletedIdentifiers || []
       )
 
     ]);
