@@ -45,6 +45,25 @@ export class DataService {
   }
 
 
+  updateProfile(
+    userId: number,
+    dob: string
+  ) {
+
+    return this.http.put<any>(
+      this.url +
+      '/users/' +
+      userId +
+      '/profile',
+      {
+        dob:
+          dob
+      }
+    );
+
+  }
+
+
   registerUser(user: any) {
 
     return this.http.post<any>(

@@ -3006,6 +3006,278 @@ router.get(
   }
 );
 
+
+// UPDATE USER PROFILE
+
+router.put(
+  '/users/:userId/profile',
+  (req, res) => {
+
+    const userId =
+      Number(
+        req.params.userId
+      );
+
+
+    const {
+      dob
+    } = req.body;
+
+
+    const user =
+      data.users.find(
+        user =>
+          user.id ===
+          userId
+      );
+
+
+    if (!user) {
+
+      return res.status(404).json({
+        message:
+          'User not found'
+      });
+
+    }
+
+
+    if (!dob) {
+
+      return res.status(400).json({
+        message:
+          'Date of birth is required'
+      });
+
+    }
+
+
+    const dobDate =
+      new Date(dob);
+
+
+    if (
+      Number.isNaN(
+        dobDate.getTime()
+      ) ||
+      dobDate >
+        new Date()
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Please enter a valid date of birth'
+      });
+
+    }
+
+
+    const newAge =
+      calculateAge(dob);
+
+
+    const underageGroups =
+      data.groups.filter(
+        group =>
+          group.members.includes(
+            user.id
+          ) &&
+          newAge <
+            group.minimumAge
+      );
+
+
+    const soleAdminGroup =
+      underageGroups.find(
+        group =>
+          group.admins.includes(
+            user.id
+          ) &&
+          group.admins.length ===
+            1
+      );
+
+
+    if (soleAdminGroup) {
+
+      return res.status(400).json({
+        message:
+          'Date of birth cannot be changed because you are the only Group Admin of "' +
+          soleAdminGroup.name +
+          '" and would become underage for that group'
+      });
+
+    }
+
+
+    const removedGroupIds =
+      underageGroups.map(
+        group =>
+          group.id
+      );
+
+
+    const removedChannelIds =
+      data.channels
+        .filter(
+          channel =>
+            removedGroupIds.includes(
+              channel.groupId
+            )
+        )
+        .map(
+          channel =>
+            channel.id
+        );
+
+
+    for (
+      const group
+      of underageGroups
+    ) {
+
+      group.members =
+        group.members.filter(
+          memberId =>
+            memberId !==
+            user.id
+        );
+
+
+      group.admins =
+        group.admins.filter(
+          adminId =>
+            adminId !==
+            user.id
+        );
+
+
+      for (
+        const channel
+        of data.channels
+      ) {
+
+        if (
+          channel.groupId ===
+          group.id
+        ) {
+
+          channel.members =
+            (
+              channel.members ||
+              []
+            ).filter(
+              memberId =>
+                memberId !==
+                user.id
+            );
+
+        }
+
+      }
+
+    }
+
+
+    user.groups =
+      (user.groups || [])
+        .filter(
+          groupId =>
+            !removedGroupIds.includes(
+              groupId
+            )
+        );
+
+
+    user.channels =
+      (user.channels || [])
+        .filter(
+          channelId =>
+            !removedChannelIds.includes(
+              channelId
+            )
+        );
+
+
+    if (
+      user.role !==
+      'superAdmin'
+    ) {
+
+      const stillAdmin =
+        data.groups.some(
+          group =>
+            group.admins.includes(
+              user.id
+            )
+        );
+
+
+      user.role =
+        stillAdmin
+          ? 'groupAdmin'
+          : 'user';
+
+    }
+
+
+    user.dob =
+      dob;
+
+
+    addAuditLog(
+      'Profile Updated',
+      user.username +
+      ' updated their profile'
+    );
+
+
+    saveData();
+
+
+    res.json({
+
+      message:
+        underageGroups.length >
+          0
+          ? 'Profile updated. You were removed from groups whose minimum age you no longer meet.'
+          : 'Profile updated successfully.',
+
+      user: {
+
+        valid:
+          true,
+
+        id:
+          user.id,
+
+        username:
+          user.username,
+
+        dob:
+          user.dob,
+
+        age:
+          calculateAge(
+            user.dob
+          ),
+
+        role:
+          user.role,
+
+        groups:
+          user.groups,
+
+        channels:
+          user.channels
+
+      }
+
+    });
+
+  }
+);
+
 // PROMOTE OR DEMOTE GROUP ADMIN
 
 router.put(
