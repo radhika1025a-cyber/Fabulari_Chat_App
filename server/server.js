@@ -224,6 +224,71 @@ io.on('connection', (socket) => {
     'chat message',
     async (data) => {
 
+
+      // VALIDATE IMAGE
+
+      if (data.image) {
+
+        if (
+          typeof data.image !== 'string' ||
+          !data.image.startsWith(
+            'data:image/'
+          )
+        ) {
+
+          socket.emit(
+            'chat error',
+            'Only image files are allowed.'
+          );
+
+          return;
+
+        }
+
+
+        const base64Data =
+          data.image.split(',')[1];
+
+
+        if (!base64Data) {
+
+          socket.emit(
+            'chat error',
+            'Invalid image.'
+          );
+
+          return;
+
+        }
+
+
+        const imageSize =
+          Buffer.byteLength(
+            base64Data,
+            'base64'
+          );
+
+
+        const maxImageSize =
+          3 * 1024 * 1024;
+
+
+        if (
+          imageSize > maxImageSize
+        ) {
+
+          socket.emit(
+            'chat error',
+            'Image must be 3 MB or smaller.'
+          );
+
+          return;
+
+        }
+
+      }
+
+
       const channel =
         await getDB()
           .collection('channels')

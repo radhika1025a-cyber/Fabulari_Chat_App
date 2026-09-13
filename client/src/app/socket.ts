@@ -24,6 +24,9 @@ export class SocketService {
   channelUsers =
     signal<string[]>([]);
 
+  chatError =
+    signal('');
+
 
   constructor() {
 
@@ -95,6 +98,20 @@ export class SocketService {
       }
     );
 
+
+    // RECEIVE CHAT ERROR
+
+    this.socket.on(
+      'chat error',
+      (message: string) => {
+
+        this.chatError.set(
+          message
+        );
+
+      }
+    );
+
   }
 
 
@@ -119,7 +136,10 @@ export class SocketService {
       channelId;
 
     this.messages.set([]);
+
     this.channelUsers.set([]);
+
+    this.chatError.set('');
 
 
     this.socket.emit(
@@ -140,6 +160,9 @@ export class SocketService {
     userId: number,
     image: string | null = null
   ) {
+
+    this.chatError.set('');
+
 
     this.socket.emit(
       'chat message',

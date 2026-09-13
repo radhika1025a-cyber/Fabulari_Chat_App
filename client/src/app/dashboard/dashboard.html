@@ -35,21 +35,21 @@
 
       </a>
 
-      <button
-        class="btn btn-secondary me-2 mb-2"
-        disabled>
+      <a
+        routerLink="/profile"
+        class="btn btn-primary me-2 mb-2">
 
         Profile
 
-      </button>
+      </a>
 
-      <button
-        class="btn btn-secondary me-2 mb-2"
-        disabled>
+      <a
+        routerLink="/chat"
+        class="btn btn-primary me-2 mb-2">
 
         Open Chat
 
-      </button>
+      </a>
 
     </div>
 
@@ -80,13 +80,13 @@
 
       </a>
 
-      <button
-        class="btn btn-secondary me-2 mb-2"
-        disabled>
+      <a
+        routerLink="/profile"
+        class="btn btn-primary me-2 mb-2">
 
         Profile
 
-      </button>
+      </a>
 
       <button
         class="btn btn-secondary me-2 mb-2"
@@ -96,13 +96,13 @@
 
       </button>
 
-      <button
-        class="btn btn-secondary me-2 mb-2"
-        disabled>
+      <a
+        routerLink="/chat"
+        class="btn btn-primary me-2 mb-2">
 
         Open Chat
 
-      </button>
+      </a>
 
     </div>
 
@@ -111,37 +111,54 @@
 
   @if(user?.role === 'superAdmin'){
 
-  <h3>
-    Super Admin Dashboard
-  </h3>
+    <h3>
+      Super Admin Dashboard
+    </h3>
 
-  <div class="mt-4">
+    <div class="mt-4">
 
-    <a
-      routerLink="/groups"
-      class="btn btn-primary me-2 mb-2">
+      <a
+        routerLink="/groups"
+        class="btn btn-primary me-2 mb-2">
 
-      Groups
+        Groups
 
-    </a>
+      </a>
 
-    <a
-      routerLink="/channels"
-      class="btn btn-primary me-2 mb-2">
+      <a
+        routerLink="/channels"
+        class="btn btn-primary me-2 mb-2">
 
-      Channels
+        Channels
 
-    </a>
+      </a>
 
-    <a
-      routerLink="/audit-log"
-      class="btn btn-primary me-2 mb-2">
+      <a
+        routerLink="/profile"
+        class="btn btn-primary me-2 mb-2">
 
-      Audit Log
+        Profile
 
-    </a>
+      </a>
 
-  </div>
+      <a
+        routerLink="/users"
+        class="btn btn-primary me-2 mb-2">
+
+        Users
+
+      </a>
+
+      <a
+        routerLink="/audit-log"
+        class="btn btn-primary me-2 mb-2">
+
+        Audit Log
+
+      </a>
+
+    </div>
 
   }
+
 </div>

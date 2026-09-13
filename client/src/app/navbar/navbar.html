@@ -46,14 +46,20 @@
       Profile
 
     </a>
-    
-    <a
-      class="nav-link me-3"
-      routerLink="/chat">
 
-      Chat
 
-    </a>
+    @if(user?.role !== 'superAdmin'){
+
+      <a
+        class="nav-link me-3"
+        routerLink="/chat">
+
+        Chat
+
+      </a>
+
+    }
+
 
     @if(user?.role === 'superAdmin'){
 

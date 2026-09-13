@@ -38,6 +38,8 @@ export class Chat implements OnInit {
   image:
     string | null = null;
 
+  imageError = '';
+
   channels =
     signal<any[]>([]);
 
@@ -59,6 +61,9 @@ export class Chat implements OnInit {
 
   channelUsers =
     this.socketService.channelUsers;
+
+  chatError =
+    this.socketService.chatError;
 
 
   constructor() {
@@ -194,6 +199,8 @@ export class Chat implements OnInit {
 
   selectImage(event: Event) {
 
+    this.imageError = '';
+
     const input =
       event.target as HTMLInputElement;
 
@@ -203,6 +210,42 @@ export class Chat implements OnInit {
 
     if (!file) {
       return;
+    }
+
+
+    if (
+      !file.type.startsWith('image/')
+    ) {
+
+      this.image = null;
+
+      this.imageError =
+        'Please select an image file.';
+
+      input.value = '';
+
+      return;
+
+    }
+
+
+    const maxSize =
+      3 * 1024 * 1024;
+
+
+    if (
+      file.size > maxSize
+    ) {
+
+      this.image = null;
+
+      this.imageError =
+        'Image must be 3 MB or smaller.';
+
+      input.value = '';
+
+      return;
+
     }
 
 
@@ -249,6 +292,8 @@ export class Chat implements OnInit {
     this.message = '';
 
     this.image = null;
+
+    this.imageError = '';
 
   }
 

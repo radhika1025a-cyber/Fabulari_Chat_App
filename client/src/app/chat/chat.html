@@ -198,6 +198,30 @@
                   (change)="selectImage($event)"
                 />
 
+
+                @if(imageError){
+
+                  <div
+                    class="text-danger mt-1">
+
+                    {{ imageError }}
+
+                  </div>
+
+                }
+
+
+                @if(chatError()){
+
+                  <div
+                    class="text-danger mt-1">
+
+                    {{ chatError() }}
+
+                  </div>
+
+                }
+
               </div>
 
 
