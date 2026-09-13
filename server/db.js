@@ -75,6 +75,12 @@ async function loadData() {
       .collection('auditLogs')
       .find({})
       .project({ _id: 0 })
+      .toArray(),
+
+    reports: await db
+      .collection('reports')
+      .find({})
+      .project({ _id: 0 })
       .toArray()
 
   };
@@ -146,6 +152,11 @@ async function saveData(data) {
       saveCollection(
         'auditLogs',
         data.auditLogs || []
+      ),
+
+      saveCollection(
+        'reports',
+        data.reports || []
       )
 
     ]);

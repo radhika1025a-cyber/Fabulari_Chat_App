@@ -1,0 +1,287 @@
+<app-navbar />
+
+<div class="container py-4">
+
+  <h2 class="mb-4">
+    Reports
+  </h2>
+
+
+  <div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+
+      <strong>
+        Submit Report
+      </strong>
+
+    </div>
+
+
+    <div class="card-body">
+
+      @if(message()){
+
+        <div class="alert alert-success">
+
+          {{ message() }}
+
+        </div>
+
+      }
+
+
+      @if(errorMessage()){
+
+        <div class="alert alert-danger">
+
+          {{ errorMessage() }}
+
+        </div>
+
+      }
+
+
+      <div class="mb-3">
+
+        <label
+          for="group"
+          class="form-label">
+
+          Group
+
+        </label>
+
+        <select
+          id="group"
+          name="group"
+          class="form-select"
+          [(ngModel)]="selectedGroupId"
+          (change)="reportedUserId = null">
+
+          <option
+            [ngValue]="null">
+
+            Select a group
+
+          </option>
+
+          @for(
+            group
+            of groups();
+            track group.id
+          ){
+
+            <option
+              [ngValue]="group.id">
+
+              {{ group.name }}
+
+            </option>
+
+          }
+
+        </select>
+
+      </div>
+
+
+      <div class="mb-3">
+
+        <label
+          for="reportedUser"
+          class="form-label">
+
+          User to Report
+
+        </label>
+
+        <select
+          id="reportedUser"
+          name="reportedUser"
+          class="form-select"
+          [(ngModel)]="reportedUserId"
+          [disabled]="selectedGroupId === null">
+
+          <option
+            [ngValue]="null">
+
+            Select a user
+
+          </option>
+
+          @for(
+            member
+            of getMembers();
+            track member.id
+          ){
+
+            <option
+              [ngValue]="member.id">
+
+              {{ member.username }}
+
+            </option>
+
+          }
+
+        </select>
+
+      </div>
+
+
+      <div class="mb-3">
+
+        <label
+          for="reason"
+          class="form-label">
+
+          Reason
+
+        </label>
+
+        <textarea
+          id="reason"
+          name="reason"
+          class="form-control"
+          rows="4"
+          [(ngModel)]="reason"
+          placeholder="Explain why you are reporting this user">
+        </textarea>
+
+      </div>
+
+
+      <button
+        type="button"
+        class="btn btn-danger"
+        (click)="submitReport()">
+
+        Submit Report
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <div class="card shadow-sm">
+
+    <div class="card-header">
+
+      <strong>
+
+        @if(user?.role === 'groupAdmin'){
+
+          Reports for Your Groups
+
+        } @else {
+
+          Your Submitted Reports
+
+        }
+
+      </strong>
+
+    </div>
+
+
+    <div class="card-body">
+
+      @if(reports().length > 0){
+
+        <div class="table-responsive">
+
+          <table class="table table-striped align-middle">
+
+            <thead>
+
+              <tr>
+
+                <th>
+                  Group
+                </th>
+
+                <th>
+                  Reported User
+                </th>
+
+                <th>
+                  Reported By
+                </th>
+
+                <th>
+                  Reason
+                </th>
+
+                <th>
+                  Status
+                </th>
+
+              </tr>
+
+            </thead>
+
+
+            <tbody>
+
+              @for(
+                report
+                of reports();
+                track report.id
+              ){
+
+                <tr>
+
+                  <td>
+                    {{ report.groupName }}
+                  </td>
+
+                  <td>
+                    {{ report.reportedUsername }}
+                  </td>
+
+                  <td>
+                    {{ report.reporterUsername }}
+                  </td>
+
+                  <td>
+                    {{ report.reason }}
+                  </td>
+
+                  <td>
+
+                    <span class="badge bg-warning text-dark">
+
+                      {{ report.status }}
+
+                    </span>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      } @else {
+
+        <p class="text-muted mb-0">
+
+          No reports found.
+
+        </p>
+
+      }
+
+    </div>
+
+  </div>
+
+</div>

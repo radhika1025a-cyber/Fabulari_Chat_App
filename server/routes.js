@@ -19,7 +19,8 @@ function getDefaultData() {
     groupRequests: [],
     groupJoinRequests: [],
     channelRequests: [],
-    auditLogs: []
+    auditLogs: [],
+    reports: []
   };
 
 }
@@ -2381,6 +2382,272 @@ router.delete(
       message:
         'User deleted successfully'
     });
+
+  }
+);
+
+
+// CREATE REPORT
+
+router.post(
+  '/reports',
+  (req, res) => {
+
+    const {
+      reporterId,
+      reportedUserId,
+      groupId,
+      reason
+    } = req.body;
+
+
+    const reporter =
+      data.users.find(
+        user =>
+          user.id === Number(reporterId)
+      );
+
+
+    const reportedUser =
+      data.users.find(
+        user =>
+          user.id === Number(reportedUserId)
+      );
+
+
+    const group =
+      data.groups.find(
+        group =>
+          group.id === Number(groupId)
+      );
+
+
+    if (!reporter) {
+
+      return res.status(404).json({
+        message:
+          'Reporting user not found'
+      });
+
+    }
+
+
+    if (!reportedUser) {
+
+      return res.status(404).json({
+        message:
+          'Reported user not found'
+      });
+
+    }
+
+
+    if (!group) {
+
+      return res.status(404).json({
+        message:
+          'Group not found'
+      });
+
+    }
+
+
+    if (
+      reporter.id ===
+      reportedUser.id
+    ) {
+
+      return res.status(400).json({
+        message:
+          'You cannot report yourself'
+      });
+
+    }
+
+
+    if (
+      !group.members.includes(
+        reporter.id
+      ) ||
+      !group.members.includes(
+        reportedUser.id
+      )
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Both users must belong to the group'
+      });
+
+    }
+
+
+    if (
+      !reason ||
+      !reason.trim()
+    ) {
+
+      return res.status(400).json({
+        message:
+          'A report reason is required'
+      });
+
+    }
+
+
+    const existingReport =
+      data.reports.find(
+        report =>
+          report.reporterId ===
+            reporter.id &&
+          report.reportedUserId ===
+            reportedUser.id &&
+          report.groupId ===
+            group.id &&
+          report.status ===
+            'pending'
+      );
+
+
+    if (existingReport) {
+
+      return res.status(400).json({
+        message:
+          'You already have a pending report for this user in this group'
+      });
+
+    }
+
+
+    const newReport = {
+
+      id:
+        Date.now(),
+
+      reporterId:
+        reporter.id,
+
+      reportedUserId:
+        reportedUser.id,
+
+      groupId:
+        group.id,
+
+      reason:
+        reason.trim(),
+
+      status:
+        'pending',
+
+      actionReason:
+        '',
+
+      createdAt:
+        new Date().toISOString()
+
+    };
+
+
+    data.reports.push(
+      newReport
+    );
+
+
+    addAuditLog(
+      'User Report Submitted',
+      reporter.username +
+      ' reported ' +
+      reportedUser.username +
+      ' in "' +
+      group.name +
+      '"'
+    );
+
+
+    saveData();
+
+
+    res.json({
+
+      message:
+        'Report submitted',
+
+      report:
+        newReport
+
+    });
+
+  }
+);
+
+
+// GET REPORTS
+
+router.get(
+  '/reports',
+  (req, res) => {
+
+    const reports =
+      data.reports.map(
+        report => {
+
+          const reporter =
+            data.users.find(
+              user =>
+                user.id ===
+                report.reporterId
+            );
+
+
+          const reportedUser =
+            data.users.find(
+              user =>
+                user.id ===
+                report.reportedUserId
+            );
+
+
+          const group =
+            data.groups.find(
+              group =>
+                group.id ===
+                report.groupId
+            );
+
+
+          return {
+
+            ...report,
+
+            reporterUsername:
+              reporter
+                ? reporter.username
+                : 'Unknown',
+
+            reportedUsername:
+              reportedUser
+                ? reportedUser.username
+                : 'Unknown',
+
+            groupName:
+              group
+                ? group.name
+                : 'Unknown'
+
+          };
+
+        }
+      )
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() -
+          new Date(a.createdAt).getTime()
+      );
+
+
+    res.json(
+      reports
+    );
 
   }
 );

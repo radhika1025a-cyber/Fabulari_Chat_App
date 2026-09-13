@@ -279,12 +279,37 @@ export class DataService {
 
   }
 
+
+  createReport(
+    report: any
+  ) {
+
+    return this.http.post<any>(
+      this.url +
+      '/reports',
+      report
+    );
+
+  }
+
+
+  getReports() {
+
+    return this.http.get<any[]>(
+      this.url +
+      '/reports'
+    );
+
+  }
+
+
   getAuditLogs() {
 
-  return this.http.get<any[]>(
-    this.url +
-    '/audit-logs'
-  );
+    return this.http.get<any[]>(
+      this.url +
+      '/audit-logs'
+    );
 
-  }  
+  }
+
 }
