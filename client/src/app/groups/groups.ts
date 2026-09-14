@@ -1079,7 +1079,14 @@ export class Groups implements OnInit {
 
     return this.users.filter(
       user =>
-        group.members.includes(user.id)
+        group.members
+          .map(
+            (memberId: any) =>
+              Number(memberId)
+          )
+          .includes(
+            Number(user.id)
+          )
     );
 
   }
@@ -1087,9 +1094,14 @@ export class Groups implements OnInit {
 
   isGroupAdmin(group: any) {
 
-    return group.admins.includes(
-      this.user?.id
-    );
+    return group.admins
+      .map(
+        (adminId: any) =>
+          Number(adminId)
+      )
+      .includes(
+        Number(this.user?.id)
+      );
 
   }
 
@@ -1099,18 +1111,28 @@ export class Groups implements OnInit {
     userId: number
   ) {
 
-    return group.admins.includes(
-      userId
-    );
+    return group.admins
+      .map(
+        (adminId: any) =>
+          Number(adminId)
+      )
+      .includes(
+        Number(userId)
+      );
 
   }
 
 
   isMember(group: any) {
 
-    return group.members.includes(
-      this.user?.id
-    );
+    return group.members
+      .map(
+        (memberId: any) =>
+          Number(memberId)
+      )
+      .includes(
+        Number(this.user?.id)
+      );
 
   }
 

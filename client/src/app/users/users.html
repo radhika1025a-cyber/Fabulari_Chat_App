@@ -60,6 +60,10 @@
               </th>
 
               <th>
+                Status
+              </th>
+
+              <th>
                 Groups
               </th>
 
@@ -115,6 +119,33 @@
 
                 <td>
 
+                  @if(
+                    account.systemBanned
+                  ){
+
+                    <span
+                      class="badge bg-danger">
+
+                      System Banned
+
+                    </span>
+
+                  } @else {
+
+                    <span
+                      class="badge bg-success">
+
+                      Active
+
+                    </span>
+
+                  }
+
+                </td>
+
+
+                <td>
+
                   {{
                     account.groups?.join(', ')
                     || 'None'
@@ -141,6 +172,17 @@
                   <td>
 
                     @if(
+                      account.systemBanned
+                    ){
+
+                      <span
+                        class="text-muted">
+
+                        System banned
+
+                      </span>
+
+                    } @else if(
                       canRequestDeletion(
                         account
                       )
@@ -182,7 +224,7 @@
               <tr>
 
                 <td
-                  colspan="7"
+                  colspan="8"
                   class="text-muted">
 
                   No users found.

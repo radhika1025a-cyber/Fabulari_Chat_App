@@ -343,7 +343,15 @@ router.get(
 
           profileImage:
             user.profileImage ||
-            null
+            null,
+
+          systemBanned:
+            data.systemBans.some(
+              ban =>
+                ban.userId === user.id ||
+                ban.username.toLowerCase() ===
+                user.username.toLowerCase()
+            )
 
         })
       );
@@ -4785,6 +4793,18 @@ router.put(
       return res.status(403).json({
         message:
           'Only the Super Admin can system ban a user'
+      });
+
+    }
+
+
+    if (
+      report.status !== 'banned'
+    ) {
+
+      return res.status(400).json({
+        message:
+          'Only a group-banned report can be escalated to a system ban'
       });
 
     }
