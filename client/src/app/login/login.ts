@@ -37,6 +37,7 @@ export class Login {
     inject(Router);
 
 
+  // LOG IN THE USER AND STORE THEIR SESSION
   login() {
 
     this.errorMessage.set('');

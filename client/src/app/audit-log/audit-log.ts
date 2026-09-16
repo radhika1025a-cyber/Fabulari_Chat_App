@@ -35,6 +35,7 @@ export class AuditLog implements OnInit {
     inject(DataService);
 
 
+  // LOAD AUDIT LOGS WHEN THE COMPONENT STARTS
   ngOnInit(): void {
 
     this.getAuditLogs();
@@ -42,6 +43,7 @@ export class AuditLog implements OnInit {
   }
 
 
+  // LOAD ALL AUDIT LOGS FROM THE SERVER
   getAuditLogs() {
 
     this.dataService
@@ -63,6 +65,7 @@ export class AuditLog implements OnInit {
   }
 
 
+  // FILTER AUDIT LOGS BY ACTION AND DATE
   applyFilters() {
 
     let result =
@@ -101,6 +104,7 @@ export class AuditLog implements OnInit {
   }
 
 
+  // CLEAR ALL AUDIT LOG FILTERS
   clearFilters() {
 
     this.actionFilter = '';
@@ -114,6 +118,7 @@ export class AuditLog implements OnInit {
   }
 
 
+  // GET UNIQUE AUDIT ACTIONS FOR THE FILTER
   getActions() {
 
     return [

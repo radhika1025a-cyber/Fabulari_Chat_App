@@ -115,6 +115,7 @@ export class SocketService {
   }
 
 
+  // JOIN A CHANNEL AND LEAVE THE PREVIOUS CHANNEL
   joinChannel(
     channelId: number,
     username: string
@@ -153,6 +154,7 @@ export class SocketService {
   }
 
 
+  // SEND A CHAT MESSAGE TO THE CURRENT CHANNEL
   sendMessage(
     channelId: number,
     message: string,

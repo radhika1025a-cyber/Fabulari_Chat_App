@@ -76,6 +76,7 @@ export class Reports implements OnInit {
   }
 
 
+  // LOAD REPORT DATA WHEN THE COMPONENT STARTS
   ngOnInit(): void {
 
     this.loadData();
@@ -83,6 +84,7 @@ export class Reports implements OnInit {
   }
 
 
+  // LOAD GROUPS AND USERS AVAILABLE TO THE CURRENT USER
   loadData() {
 
     this.dataService
@@ -158,6 +160,7 @@ export class Reports implements OnInit {
   }
 
 
+  // LOAD REPORTS VISIBLE TO THE CURRENT USER'S ROLE
   loadReports() {
 
     this.dataService
@@ -239,6 +242,7 @@ export class Reports implements OnInit {
   }
 
 
+  // GET REPORTABLE MEMBERS OF THE SELECTED GROUP
   getMembers() {
 
     if (
@@ -279,6 +283,7 @@ export class Reports implements OnInit {
   }
 
 
+  // GET USERS BANNED FROM GROUPS MANAGED BY THE CURRENT ADMIN
   getGroupBannedUsers() {
 
     const bannedUsers: any[] = [];
@@ -336,6 +341,7 @@ export class Reports implements OnInit {
   }
 
 
+  // GET ACCOUNTS THAT HAVE BEEN PERMANENTLY SYSTEM BANNED
   getSystemBannedAccounts() {
 
     const bannedAccounts: any[] = [];
@@ -386,6 +392,7 @@ export class Reports implements OnInit {
   }
 
 
+  // CHECK WHETHER THE REPORTED USER CAN BE BANNED FROM THE GROUP
   canBanFromGroup(
     report: any
   ) {
@@ -412,6 +419,8 @@ export class Reports implements OnInit {
 
   }
 
+
+  // VALIDATE AND SUBMIT A USER REPORT
   submitReport() {
 
     this.message.set('');
@@ -481,6 +490,7 @@ export class Reports implements OnInit {
   }
 
 
+  // ACTION A REPORT AS A GROUP ADMIN
   actionReport(
     reportId: number,
     action: string
@@ -543,6 +553,7 @@ export class Reports implements OnInit {
   }
 
 
+  // PERMANENTLY BAN A USER FROM FABULARI AS THE SUPER ADMIN
   systemBan(
     reportId: number
   ) {

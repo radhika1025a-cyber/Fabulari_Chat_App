@@ -42,6 +42,7 @@ export class Dashboard {
   }
 
 
+  // REFRESH THE CURRENT USER WITH THE LATEST SERVER DATA
   refreshUser() {
 
     if (!this.user?.id) {

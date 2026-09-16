@@ -99,6 +99,7 @@ export class Chat implements OnInit {
   }
 
 
+  // LOAD GROUPS AND AVAILABLE CHANNELS WHEN THE COMPONENT STARTS
   ngOnInit(): void {
 
     this.loadGroups();
@@ -108,6 +109,7 @@ export class Chat implements OnInit {
   }
 
 
+  // LOAD GROUPS USED FOR CHANNEL INFORMATION AND THEMES
   loadGroups() {
 
     this.dataService
@@ -125,6 +127,7 @@ export class Chat implements OnInit {
   }
 
 
+  // GET THE CURRENTLY SELECTED CHANNEL
   getSelectedChannel() {
 
     return this.channels()
@@ -137,6 +140,7 @@ export class Chat implements OnInit {
   }
 
 
+  // GET THE GROUP THAT OWNS THE SELECTED CHANNEL
   getSelectedGroup() {
 
     const channel =
@@ -157,6 +161,7 @@ export class Chat implements OnInit {
   }
 
 
+  // GET THE COLOUR THEME OF THE SELECTED CHANNEL'S GROUP
   getChannelTheme() {
 
     return (
@@ -168,6 +173,7 @@ export class Chat implements OnInit {
   }
 
 
+  // GET THE NAME OF THE SELECTED CHANNEL'S GROUP
   getSelectedGroupName() {
 
     return (
@@ -179,6 +185,7 @@ export class Chat implements OnInit {
   }
 
 
+  // SCROLL THE CHAT WINDOW TO THE NEWEST MESSAGE
   scrollToBottom() {
 
     if (!this.chatBox) {
@@ -194,6 +201,7 @@ export class Chat implements OnInit {
   }
 
 
+  // LOAD CHANNELS AVAILABLE TO THE CURRENT USER
   loadChannels() {
 
     if (!this.user?.id) {
@@ -256,6 +264,7 @@ export class Chat implements OnInit {
   }
 
 
+  // JOIN THE SELECTED SOCKET.IO CHANNEL
   joinSelectedChannel() {
 
     if (
@@ -273,6 +282,7 @@ export class Chat implements OnInit {
   }
 
 
+  // VALIDATE AND CONVERT A SELECTED IMAGE TO BASE64
   selectImage(event: Event) {
 
     this.imageError = '';
@@ -342,6 +352,7 @@ export class Chat implements OnInit {
   }
 
 
+  // SEND A TEXT OR IMAGE MESSAGE TO THE SELECTED CHANNEL
   sendMessage() {
 
     const message =

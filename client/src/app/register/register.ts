@@ -42,6 +42,7 @@ export class Register implements OnInit {
     inject(DataService);
 
 
+  // CHECK BOOTSTRAP STATUS WHEN THE COMPONENT LOADS
   ngOnInit() {
 
     this.checkBootstrapStatus();
@@ -49,6 +50,7 @@ export class Register implements OnInit {
   }
 
 
+  // CHECK WHETHER THE FIRST SUPER ADMIN ACCOUNT NEEDS TO BE CREATED
   checkBootstrapStatus() {
 
     this.dataService
@@ -77,6 +79,7 @@ export class Register implements OnInit {
   }
 
 
+  // VALIDATE DETAILS AND REGISTER A NEW USER
   register() {
 
     this.message.set('');

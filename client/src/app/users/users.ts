@@ -45,6 +45,7 @@ export class Users implements OnInit {
   }
 
 
+  // LOAD USERS, GROUPS AND DELETION REQUESTS WHEN THE COMPONENT STARTS
   ngOnInit(): void {
 
     this.getUsers();
@@ -54,6 +55,7 @@ export class Users implements OnInit {
   }
 
 
+  // LOAD ALL USERS FROM THE SERVER
   getUsers() {
 
     this.dataService
@@ -79,6 +81,7 @@ export class Users implements OnInit {
   }
 
 
+  // LOAD ALL GROUPS FROM THE SERVER
   getGroups() {
 
     this.dataService
@@ -104,6 +107,7 @@ export class Users implements OnInit {
   }
 
 
+  // LOAD USER DELETION REQUESTS FROM THE SERVER
   getDeletionRequests() {
 
     this.dataService
@@ -131,6 +135,7 @@ export class Users implements OnInit {
   }
 
 
+  // FIND A GROUP ADMINISTERED BY THE CURRENT USER THAT CONTAINS THE ACCOUNT
   getManagedGroup(account: any) {
 
     if (!this.user) {
@@ -150,6 +155,7 @@ export class Users implements OnInit {
   }
 
 
+  // CHECK WHETHER THE CURRENT USER CAN REQUEST DELETION OF AN ACCOUNT
   canRequestDeletion(account: any) {
 
     if (
@@ -180,6 +186,7 @@ export class Users implements OnInit {
   }
 
 
+  // SUBMIT A USER DELETION REQUEST TO THE SUPER ADMIN
   requestDeletion(account: any) {
 
     this.message.set('');
@@ -255,6 +262,7 @@ export class Users implements OnInit {
   }
 
 
+  // APPROVE OR REJECT A USER DELETION REQUEST
   actionDeletionRequest(
     requestId: number,
     action: string
@@ -346,6 +354,7 @@ export class Users implements OnInit {
   }
 
 
+  // GET ALL PENDING USER DELETION REQUESTS
   pendingDeletionRequests() {
 
     return this.deletionRequests()

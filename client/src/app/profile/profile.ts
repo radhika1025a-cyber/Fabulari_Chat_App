@@ -37,6 +37,7 @@ export class Profile implements OnInit {
     inject(DataService);
 
 
+  // LOAD THE CURRENT USER PROFILE WHEN THE COMPONENT STARTS
   ngOnInit(): void {
 
     const storedUser =
@@ -57,6 +58,7 @@ export class Profile implements OnInit {
   }
 
 
+  // REFRESH PROFILE DATA FROM THE SERVER
   refreshProfile() {
 
     if (!this.user?.id) {
@@ -93,6 +95,7 @@ export class Profile implements OnInit {
   }
 
 
+  // OPEN PROFILE EDITING WITH THE CURRENT PROFILE VALUES
   startEdit() {
 
     this.message.set('');
@@ -112,6 +115,7 @@ export class Profile implements OnInit {
   }
 
 
+  // CANCEL PROFILE EDITING AND CLEAR TEMPORARY VALUES
   cancelEdit() {
 
     this.editing =
@@ -126,6 +130,7 @@ export class Profile implements OnInit {
   }
 
 
+  // VALIDATE AND LOAD A SELECTED PROFILE IMAGE
   selectProfileImage(
     event: Event
   ) {
@@ -196,6 +201,7 @@ export class Profile implements OnInit {
   }
 
 
+  // REMOVE THE PROFILE IMAGE FROM THE EDITED PROFILE
   removeProfileImage() {
 
     this.editProfileImage =
@@ -206,6 +212,7 @@ export class Profile implements OnInit {
   }
 
 
+  // VALIDATE AND SAVE PROFILE CHANGES TO THE SERVER
   saveProfile() {
 
     this.message.set('');
