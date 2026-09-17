@@ -1,0 +1,380 @@
+<app-navbar />
+
+<div class="container py-4">
+
+  <h2>
+    Chat
+  </h2>
+
+
+  @if(channels().length > 0){
+
+    <div class="mb-3 mt-4">
+
+      <label
+        for="channel"
+        class="form-label">
+
+        Channel
+
+      </label>
+
+      <select
+        id="channel"
+        name="channel"
+        class="form-select"
+        [(ngModel)]="selectedChannelId"
+        (change)="joinSelectedChannel()">
+
+        @for(
+          channel
+          of channels();
+          track channel.id
+        ){
+
+          <option
+            [ngValue]="channel.id">
+
+            {{ channel.name }}
+
+          </option>
+
+        }
+
+      </select>
+
+
+      @if(getSelectedGroupName()){
+
+        <div class="mt-2">
+
+          <small class="text-muted">
+            Group:
+            {{ getSelectedGroupName() }}
+          </small>
+
+          <span
+            class="ms-2 d-inline-block rounded-circle"
+            [style.background-color]="getChannelTheme()"
+            style="width: 14px; height: 14px;">
+          </span>
+
+        </div>
+
+      }
+
+    </div>
+
+
+    <div class="row">
+
+      <div class="col-md-9">
+
+        <div
+          class="card shadow-sm"
+          [style.border-top]="
+            '5px solid ' +
+            getChannelTheme()
+          ">
+
+          <div class="card-header">
+
+            <strong>
+              Channel Chat
+            </strong>
+
+          </div>
+
+
+          <div class="card-body">
+
+            <div
+              #chatBox
+              class="border rounded p-3 mb-3 chat-box">
+
+              @for(
+                chatMessage
+                of messages();
+                track $index
+              ){
+
+                @if(chatMessage.system){
+
+                  <div
+                    class="text-muted text-center small mb-3">
+
+                    {{ chatMessage.message }}
+
+                  </div>
+
+                } @else {
+
+                  <div
+                    class="message-row mb-3">
+
+                    <div class="message-avatar">
+
+                      @if(chatMessage.profileImage){
+
+                        <img
+                          [src]="chatMessage.profileImage"
+                          [alt]="chatMessage.username + ' profile image'"
+                          class="chat-profile-image"
+                        />
+
+                      } @else {
+
+                        <div
+                          class="chat-profile-placeholder">
+
+                          {{
+                            chatMessage.username
+                              ? chatMessage.username
+                                  .charAt(0)
+                                  .toUpperCase()
+                              : '?'
+                          }}
+
+                        </div>
+
+                      }
+
+                    </div>
+
+
+                    <div class="message-content">
+
+                      <div
+                        class="d-flex flex-wrap align-items-center">
+
+                        @if(chatMessage.username){
+
+                          <strong>
+                            {{ chatMessage.username }}
+                          </strong>
+
+                        }
+
+
+                        @if(chatMessage.isGroupAdmin){
+
+                          <span
+                            class="badge bg-warning text-dark ms-2">
+
+                            Group Admin
+
+                          </span>
+
+                        }
+
+
+                        @if(chatMessage.createdAt){
+
+                          <small class="text-muted ms-2">
+
+                            {{
+                              chatMessage.createdAt
+                              | date:'short'
+                            }}
+
+                          </small>
+
+                        }
+
+                      </div>
+
+
+                      @if(chatMessage.message){
+
+                        <div class="mt-1">
+
+                          {{ chatMessage.message }}
+
+                        </div>
+
+                      }
+
+
+                      @if(chatMessage.image){
+
+                        <div class="mt-2">
+
+                          <img
+                            [src]="chatMessage.image"
+                            alt="Chat image"
+                            class="chat-message-image rounded"
+                            (load)="scrollToBottom()"
+                          />
+
+                        </div>
+
+                      }
+
+                    </div>
+
+                  </div>
+
+                }
+
+              } @empty {
+
+                <p class="text-muted mb-0">
+
+                  No messages yet.
+
+                </p>
+
+              }
+
+            </div>
+
+
+            @if(image){
+
+              <div class="mb-3">
+
+                <p class="mb-1">
+                  Selected image:
+                </p>
+
+                <img
+                  [src]="image"
+                  alt="Selected image"
+                  class="selected-chat-image rounded"
+                />
+
+              </div>
+
+            }
+
+
+            <form
+              (ngSubmit)="sendMessage()">
+
+              <div class="mb-2">
+
+                <input
+                  type="file"
+                  class="form-control"
+                  accept="image/*"
+                  (change)="selectImage($event)"
+                />
+
+
+                @if(imageError){
+
+                  <div
+                    class="text-danger mt-1">
+
+                    {{ imageError }}
+
+                  </div>
+
+                }
+
+
+                @if(chatError()){
+
+                  <div
+                    class="text-danger mt-1">
+
+                    {{ chatError() }}
+
+                  </div>
+
+                }
+
+              </div>
+
+
+              <div class="input-group">
+
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="Type a message..."
+                  [(ngModel)]="message"
+                  name="message"
+                />
+
+
+                <button
+                  type="submit"
+                  class="btn btn-primary">
+
+                  Send
+
+                </button>
+
+              </div>
+
+            </form>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="col-md-3">
+
+        <div
+          class="card shadow-sm"
+          [style.border-top]="
+            '5px solid ' +
+            getChannelTheme()
+          ">
+
+          <div class="card-header">
+
+            <strong>
+              Online
+            </strong>
+
+          </div>
+
+
+          <div class="card-body">
+
+            @for(
+              channelUser
+              of channelUsers();
+              track $index
+            ){
+
+              <div class="mb-2">
+
+                {{ channelUser }}
+
+              </div>
+
+            } @empty {
+
+              <p class="text-muted mb-0">
+
+                No users online.
+
+              </p>
+
+            }
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  } @else {
+
+    <div class="alert alert-info mt-4">
+
+      You are not a member of any channels yet.
+
+    </div>
+
+  }
+
+</div>

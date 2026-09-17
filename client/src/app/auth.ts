@@ -11,6 +11,7 @@ export class AuthService {
   constructor(private http: HttpClient) {}
 
 
+  // LOG USER IN
   login(username: string, password: string) {
 
     return this.http.post<any>(
@@ -24,11 +25,15 @@ export class AuthService {
   }
 
 
+  // LOG CURRENT USER OUT
   logout() {
+
     localStorage.removeItem('user');
+
   }
 
 
+  // GET CURRENT USER FROM LOCAL STORAGE
   getUser() {
 
     const user = localStorage.getItem('user');

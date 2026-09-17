@@ -1,13 +1,14 @@
-<nav class="navbar navbar-dark bg-dark px-4">
+<nav class="navbar navbar-light bg-light px-4 shadow-sm">
 
   <a
-    class="navbar-brand"
+    class="navbar-brand d-flex align-items-center"
     routerLink="/dashboard">
 
     <img
       src="/fabulari-logo.png"
       alt="Fabulari"
-      height="45">
+      class="navbar-logo"
+    />
 
   </a>
 
@@ -22,6 +23,7 @@
 
     </a>
 
+
     <a
       class="nav-link me-3"
       routerLink="/groups">
@@ -29,6 +31,7 @@
       Groups
 
     </a>
+
 
     <a
       class="nav-link me-3"
@@ -39,7 +42,32 @@
     </a>
 
 
-    @if(user?.role === 'superAdmin'){
+    <a
+      class="nav-link me-3"
+      routerLink="/profile">
+
+      Profile
+
+    </a>
+
+
+    @if(user?.role !== 'superAdmin'){
+
+      <a
+        class="nav-link me-3"
+        routerLink="/chat">
+
+        Chat
+
+      </a>
+
+    }
+
+
+    @if(
+      user?.role === 'groupAdmin' ||
+      user?.role === 'superAdmin'
+    ){
 
       <a
         class="nav-link me-3"
@@ -54,7 +82,7 @@
   </div>
 
 
-  <div>
+  <div class="d-flex align-items-center">
 
     <span class="navbar-text me-3">
 
@@ -62,8 +90,9 @@
 
     </span>
 
+
     <button
-      class="btn btn-outline-light"
+      class="btn btn-outline-dark"
       (click)="logout()">
 
       Logout

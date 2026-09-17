@@ -1,6 +1,7 @@
 <div class="container">
 
-  <div class="row justify-content-center align-items-center min-vh-100">
+  <div
+    class="row justify-content-center align-items-center min-vh-100">
 
     <div class="col-md-6 col-lg-4">
 
@@ -8,11 +9,42 @@
 
         <div class="card-body">
 
-          <h2 class="text-center mb-4">
-            Register
-          </h2>
+          <div class="text-center mb-4">
 
-          <form (ngSubmit)="register()">
+            <img
+              src="/fabulari-logo.png"
+              alt="Fabulari Logo"
+              class="auth-logo"
+            />
+
+          </div>
+
+
+          @if(bootstrapRequired()){
+
+            <h2 class="text-center mb-3">
+              Create Super Admin
+            </h2>
+
+            <div class="alert alert-info">
+
+              No users currently exist.
+              The first account will become
+              the Super Admin.
+
+            </div>
+
+          } @else {
+
+            <h2 class="text-center mb-4">
+              Register
+            </h2>
+
+          }
+
+
+          <form
+            (ngSubmit)="register()">
 
             <div class="mb-3">
 
@@ -24,12 +56,14 @@
 
               </label>
 
+
               <input
                 type="text"
                 [(ngModel)]="username"
                 name="username"
                 id="username"
                 class="form-control"
+                autocomplete="username"
                 required
               />
 
@@ -46,11 +80,44 @@
 
               </label>
 
+
               <input
                 type="password"
                 [(ngModel)]="password"
                 name="password"
                 id="password"
+                class="form-control"
+                minlength="3"
+                autocomplete="new-password"
+                required
+              />
+
+
+              <small class="text-muted">
+
+                Minimum 3 characters.
+
+              </small>
+
+            </div>
+
+
+            <div class="mb-3">
+
+              <label
+                for="dob"
+                class="form-label">
+
+                Date of Birth
+
+              </label>
+
+
+              <input
+                type="date"
+                [(ngModel)]="dob"
+                name="dob"
+                id="dob"
                 class="form-control"
                 required
               />
@@ -60,8 +127,12 @@
 
             @if(message()){
 
-              <div class="alert alert-success">
+              <div
+                class="alert alert-success"
+                aria-live="polite">
+
                 {{ message() }}
+
               </div>
 
             }
@@ -69,8 +140,12 @@
 
             @if(errorMessage()){
 
-              <div class="alert alert-danger">
+              <div
+                class="alert alert-danger"
+                aria-live="assertive">
+
                 {{ errorMessage() }}
+
               </div>
 
             }
@@ -78,9 +153,24 @@
 
             <button
               type="submit"
-              class="btn btn-primary w-100">
+              class="btn btn-primary w-100"
+              [disabled]="registering()">
 
-              Register
+              @if(registering()){
+
+                Creating Account...
+
+              } @else if(
+                bootstrapRequired()
+              ){
+
+                Create Super Admin
+
+              } @else {
+
+                Register
+
+              }
 
             </button>
 
@@ -90,7 +180,9 @@
           <div class="text-center mt-3">
 
             <a routerLink="/login">
+
               Back to Login
+
             </a>
 
           </div>

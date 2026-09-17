@@ -1,0 +1,733 @@
+<app-navbar />
+
+<div class="container py-4">
+
+  <h2 class="mb-4">
+    Reports
+  </h2>
+
+
+  @if(user?.role !== 'superAdmin'){
+
+    <div class="card shadow-sm mb-4">
+
+      <div class="card-header">
+
+        <strong>
+          Submit Report
+        </strong>
+
+      </div>
+
+
+      <div class="card-body">
+
+        @if(message()){
+
+          <div class="alert alert-success">
+
+            {{ message() }}
+
+          </div>
+
+        }
+
+
+        @if(errorMessage()){
+
+          <div class="alert alert-danger">
+
+            {{ errorMessage() }}
+
+          </div>
+
+        }
+
+
+        <div class="mb-3">
+
+          <label
+            for="group"
+            class="form-label">
+
+            Group
+
+          </label>
+
+          <select
+            id="group"
+            name="group"
+            class="form-select"
+            [(ngModel)]="selectedGroupId"
+            (change)="reportedUserId = null">
+
+            <option
+              [ngValue]="null">
+
+              Select a group
+
+            </option>
+
+            @for(
+              group
+              of groups();
+              track group.id
+            ){
+
+              <option
+                [ngValue]="group.id">
+
+                {{ group.name }}
+
+              </option>
+
+            }
+
+          </select>
+
+        </div>
+
+
+        <div class="mb-3">
+
+          <label
+            for="reportedUser"
+            class="form-label">
+
+            User to Report
+
+          </label>
+
+          <select
+            id="reportedUser"
+            name="reportedUser"
+            class="form-select"
+            [(ngModel)]="reportedUserId"
+            [disabled]="selectedGroupId === null">
+
+            <option
+              [ngValue]="null">
+
+              Select a user
+
+            </option>
+
+            @for(
+              member
+              of getMembers();
+              track member.id
+            ){
+
+              <option
+                [ngValue]="member.id">
+
+                {{ member.username }}
+
+              </option>
+
+            }
+
+          </select>
+
+        </div>
+
+
+        <div class="mb-3">
+
+          <label
+            for="reason"
+            class="form-label">
+
+            Reason
+
+          </label>
+
+          <textarea
+            id="reason"
+            name="reason"
+            class="form-control"
+            rows="4"
+            [(ngModel)]="reason"
+            placeholder="Explain why you are reporting this user">
+          </textarea>
+
+        </div>
+
+
+        <button
+          type="button"
+          class="btn btn-danger"
+          (click)="submitReport()">
+
+          Submit Report
+
+        </button>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  @if(user?.role === 'superAdmin'){
+
+    @if(message()){
+
+      <div class="alert alert-success">
+
+        {{ message() }}
+
+      </div>
+
+    }
+
+
+    @if(errorMessage()){
+
+      <div class="alert alert-danger">
+
+        {{ errorMessage() }}
+
+      </div>
+
+    }
+
+  }
+
+
+  @if(user?.role === 'groupAdmin'){
+
+    <div class="card shadow-sm mb-4">
+
+      <div class="card-header">
+
+        <strong>
+          Banned Users in Your Groups
+        </strong>
+
+      </div>
+
+
+      <div class="card-body">
+
+        @if(
+          getGroupBannedUsers().length > 0
+        ){
+
+          <div class="table-responsive">
+
+            <table class="table">
+
+              <thead>
+
+                <tr>
+
+                  <th>
+                    User
+                  </th>
+
+                  <th>
+                    Group
+                  </th>
+
+                </tr>
+
+              </thead>
+
+
+              <tbody>
+
+                @for(
+                  banned
+                  of getGroupBannedUsers();
+                  track banned.groupName +
+                    banned.userId
+                ){
+
+                  <tr>
+
+                    <td>
+                      {{ banned.username }}
+                    </td>
+
+                    <td>
+                      {{ banned.groupName }}
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        } @else {
+
+          <p class="text-muted mb-0">
+
+            No users are currently banned
+            from your groups.
+
+          </p>
+
+        }
+
+      </div>
+
+    </div>
+
+  }
+
+
+  @if(user?.role === 'superAdmin'){
+
+    <div class="card shadow-sm mb-4">
+
+      <div class="card-header">
+
+        <strong>
+          Permanently Banned Accounts
+        </strong>
+
+      </div>
+
+
+      <div class="card-body">
+
+        @if(
+          getSystemBannedAccounts().length > 0
+        ){
+
+          <div class="table-responsive">
+
+            <table class="table">
+
+              <thead>
+
+                <tr>
+
+                  <th>
+                    User
+                  </th>
+
+                  <th>
+                    Ban Reason
+                  </th>
+
+                </tr>
+
+              </thead>
+
+
+              <tbody>
+
+                @for(
+                  banned
+                  of getSystemBannedAccounts();
+                  track banned.userId
+                ){
+
+                  <tr>
+
+                    <td>
+                      {{ banned.username }}
+                    </td>
+
+                    <td>
+                      {{ banned.reason }}
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        } @else {
+
+          <p class="text-muted mb-0">
+
+            No permanently banned
+            accounts.
+
+          </p>
+
+        }
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <div class="card shadow-sm">
+
+    <div class="card-header">
+
+      <strong>
+
+        @if(user?.role === 'superAdmin'){
+
+          All User Reports
+
+        } @else if(
+          user?.role === 'groupAdmin'
+        ){
+
+          Reports for Your Groups
+
+        } @else {
+
+          Your Submitted Reports
+
+        }
+
+      </strong>
+
+    </div>
+
+
+    <div class="card-body">
+
+      @if(reports().length > 0){
+
+        <div class="table-responsive">
+
+          <table class="table table-striped align-middle">
+
+            <thead>
+
+              <tr>
+
+                <th>
+                  Group
+                </th>
+
+                <th>
+                  Reported User
+                </th>
+
+                <th>
+                  Reported By
+                </th>
+
+                <th>
+                  Reason
+                </th>
+
+                <th>
+                  Status
+                </th>
+
+                @if(
+                  user?.role === 'groupAdmin' ||
+                  user?.role === 'superAdmin'
+                ){
+
+                  <th>
+                    Moderation
+                  </th>
+
+                }
+
+              </tr>
+
+            </thead>
+
+
+            <tbody>
+
+              @for(
+                report
+                of reports();
+                track report.id
+              ){
+
+                <tr>
+
+                  <td>
+                    {{ report.groupName }}
+                  </td>
+
+                  <td>
+                    {{ report.reportedUsername }}
+                  </td>
+
+                  <td>
+                    {{ report.reporterUsername }}
+                  </td>
+
+                  <td>
+                    {{ report.reason }}
+                  </td>
+
+                  <td>
+
+                    @if(
+                      report.status ===
+                      'pending'
+                    ){
+
+                      <span
+                        class="badge bg-warning text-dark">
+
+                        Pending
+
+                      </span>
+
+                    } @else if(
+                      report.status ===
+                      'banned'
+                    ){
+
+                      <span
+                        class="badge bg-danger">
+
+                        Group Banned
+
+                      </span>
+
+                    } @else if(
+                      report.status ===
+                      'systemBanned'
+                    ){
+
+                      <span
+                        class="badge bg-dark">
+
+                        System Banned
+
+                      </span>
+
+                    } @else {
+
+                      <span
+                        class="badge bg-secondary">
+
+                        Dismissed
+
+                      </span>
+
+                    }
+
+                  </td>
+
+
+                  @if(
+                    user?.role ===
+                    'groupAdmin'
+                  ){
+
+                    <td>
+
+                      @if(
+                        report.status ===
+                        'pending'
+                      ){
+
+                        @if(
+                          report.reporterId ===
+                          user.id
+                        ){
+
+                          <span
+                            class="text-muted">
+
+                            Another Group Admin must action this report.
+
+                          </span>
+
+                        } @else {
+
+                          <input
+                            type="text"
+                            class="form-control form-control-sm mb-2"
+                            placeholder="Action reason"
+                            [(ngModel)]="
+                              actionReasons[
+                                report.id
+                              ]
+                            "
+                            [name]="
+                              'actionReason' +
+                              report.id
+                            "
+                          />
+
+
+                          <div class="d-flex gap-2">
+
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-secondary"
+                              (click)="
+                                actionReport(
+                                  report.id,
+                                  'dismiss'
+                                )
+                              ">
+
+                              Dismiss
+
+                            </button>
+
+
+                            @if(
+                              canBanFromGroup(report)
+                            ){
+
+                              <button
+                                type="button"
+                                class="btn btn-sm btn-danger"
+                                (click)="
+                                  actionReport(
+                                    report.id,
+                                    'ban'
+                                  )
+                                ">
+
+                                Ban From Group
+
+                              </button>
+
+                            } @else {
+
+                              <span
+                                class="text-muted align-self-center">
+
+                                Group Admin cannot be banned
+
+                              </span>
+
+                            }
+
+                          </div>
+
+                        }
+
+                      } @else {
+
+                        <span class="text-muted">
+
+                          Actioned
+
+                        </span>
+
+                      }
+
+                    </td>
+
+                  }
+
+
+                  @if(
+                    user?.role ===
+                    'superAdmin'
+                  ){
+
+                    <td>
+
+                      @if(
+                        report.status ===
+                        'banned'
+                      ){
+
+                        <input
+                          type="text"
+                          class="form-control form-control-sm mb-2"
+                          placeholder="System ban reason"
+                          [(ngModel)]="
+                            actionReasons[
+                              report.id
+                            ]
+                          "
+                          [name]="
+                            'systemBanReason' +
+                            report.id
+                          "
+                        />
+
+
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-danger"
+                          (click)="
+                            systemBan(
+                              report.id
+                            )
+                          ">
+
+                          System Ban
+
+                        </button>
+
+                      } @else if(
+                        report.status ===
+                        'systemBanned'
+                      ){
+
+                        <span class="text-muted">
+
+                          System banned
+
+                        </span>
+
+                      } @else if(
+                        report.status ===
+                        'pending'
+                      ){
+
+                        <span class="text-muted">
+
+                          Awaiting Group Admin action
+
+                        </span>
+
+                      } @else {
+
+                        <span class="text-muted">
+
+                          Report dismissed
+
+                        </span>
+
+                      }
+
+                    </td>
+
+                  }
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      } @else {
+
+        <p class="text-muted mb-0">
+
+          No reports found.
+
+        </p>
+
+      }
+
+    </div>
+
+  </div>
+
+</div>

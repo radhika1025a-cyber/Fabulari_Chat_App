@@ -1,169 +1,123 @@
 <app-navbar />
 
-<div class="container py-5">
+<div class="container py-4">
 
-  <h1>
-    Welcome {{ user?.username }}
-  </h1>
-
-  <p class="text-muted">
-    Role: {{ user?.role }}
-  </p>
-
-
-  @if(user?.role === 'user'){
-
-    <h3>
-      User Dashboard
-    </h3>
-
-    <div class="mt-4">
-
-      <a
-        routerLink="/groups"
-        class="btn btn-primary me-2 mb-2">
-
-        View Groups
-
-      </a>
-
-      <a
-        routerLink="/channels"
-        class="btn btn-primary me-2 mb-2">
-
-        View Channels
-
-      </a>
-
-      <button
-        class="btn btn-secondary me-2 mb-2"
-        disabled>
-
-        Request New Group
-
-      </button>
-
-      <button
-        class="btn btn-secondary me-2 mb-2"
-        disabled>
-
-        Request New Channel
-
-      </button>
-
-      <button
-        class="btn btn-secondary me-2 mb-2"
-        disabled>
-
-        Open Chat
-
-      </button>
-
-    </div>
-
-  }
-
-
-  @if(user?.role === 'groupAdmin'){
-
-    <h3>
-      Group Admin Dashboard
-    </h3>
-
-    <div class="mt-4">
-
-      <a
-        routerLink="/groups"
-        class="btn btn-primary me-2 mb-2">
-
-        Manage Groups
-
-      </a>
-
-      <a
-        routerLink="/channels"
-        class="btn btn-primary me-2 mb-2">
-
-        Manage Channels
-
-      </a>
-
-      <button
-        class="btn btn-secondary me-2 mb-2"
-        disabled>
-
-        Channel Requests
-
-      </button>
-
-      <button
-        class="btn btn-secondary me-2 mb-2"
-        disabled>
-
-        Reports
-
-      </button>
-
-      <button
-        class="btn btn-secondary me-2 mb-2"
-        disabled>
-
-        Open Chat
-
-      </button>
-
-    </div>
-
-  }
+  <h2 class="mb-4">
+    Welcome, {{ user?.username }}
+  </h2>
 
 
   @if(user?.role === 'superAdmin'){
 
-    <h3>
-      Super Admin Dashboard
-    </h3>
+    <div class="row g-3">
 
-    <div class="mt-4">
+      <div class="col-md-4">
+        <a routerLink="/groups" class="btn btn-primary w-100">
+          Groups
+        </a>
+      </div>
 
-      <a
-        routerLink="/users"
-        class="btn btn-primary me-2 mb-2">
+      <div class="col-md-4">
+        <a routerLink="/channels" class="btn btn-primary w-100">
+          Channels
+        </a>
+      </div>
 
-        View Users
+      <div class="col-md-4">
+        <a routerLink="/profile" class="btn btn-primary w-100">
+          Profile
+        </a>
+      </div>
 
-      </a>
+      <div class="col-md-4">
+        <a routerLink="/users" class="btn btn-primary w-100">
+          Users
+        </a>
+      </div>
 
-      <a
-        routerLink="/groups"
-        class="btn btn-primary me-2 mb-2">
+      <div class="col-md-4">
+        <a routerLink="/reports" class="btn btn-primary w-100">
+          Reports
+        </a>
+      </div>
 
-        Manage Groups
+      <div class="col-md-4">
+        <a routerLink="/audit-log" class="btn btn-primary w-100">
+          Audit Log
+        </a>
+      </div>
 
-      </a>
+    </div>
 
-      <a
-        routerLink="/channels"
-        class="btn btn-primary me-2 mb-2">
+  } @else if(user?.role === 'groupAdmin'){
 
-        View Channels
+    <div class="row g-3">
 
-      </a>
+      <div class="col-md-4">
+        <a routerLink="/groups" class="btn btn-primary w-100">
+          Groups
+        </a>
+      </div>
 
-      <button
-        class="btn btn-secondary me-2 mb-2"
-        disabled>
+      <div class="col-md-4">
+        <a routerLink="/channels" class="btn btn-primary w-100">
+          Channels
+        </a>
+      </div>
 
-        Group Requests
+      <div class="col-md-4">
+        <a routerLink="/profile" class="btn btn-primary w-100">
+          Profile
+        </a>
+      </div>
 
-      </button>
+      <div class="col-md-4">
+        <a routerLink="/chat" class="btn btn-primary w-100">
+          Open Chat
+        </a>
+      </div>
 
-      <button
-        class="btn btn-secondary me-2 mb-2"
-        disabled>
+      <div class="col-md-4">
+        <a routerLink="/reports" class="btn btn-primary w-100">
+          Reports
+        </a>
+      </div>
 
-        Audit Log
+    </div>
 
-      </button>
+  } @else {
+
+    <div class="row g-3">
+
+      <div class="col-md-4">
+        <a routerLink="/groups" class="btn btn-primary w-100">
+          Groups
+        </a>
+      </div>
+
+      <div class="col-md-4">
+        <a routerLink="/channels" class="btn btn-primary w-100">
+          Channels
+        </a>
+      </div>
+
+      <div class="col-md-4">
+        <a routerLink="/profile" class="btn btn-primary w-100">
+          Profile
+        </a>
+      </div>
+
+      <div class="col-md-4">
+        <a routerLink="/chat" class="btn btn-primary w-100">
+          Open Chat
+        </a>
+      </div>
+
+      <div class="col-md-4">
+        <a routerLink="/reports" class="btn btn-primary w-100">
+          Reports
+        </a>
+      </div>
 
     </div>
 
