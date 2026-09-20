@@ -28,6 +28,16 @@ describe('Profile', () => {
     getUser: () =>
       of(mockUser),
 
+    // Return mock groups because the Profile page
+    // now loads group names for the current user.
+    getGroups: () =>
+      of([]),
+
+    // Return mock channels because the Profile page
+    // now loads channel names for the current user.
+    getChannels: () =>
+      of([]),
+
     updateProfile: (
       userId: number,
       dob: string

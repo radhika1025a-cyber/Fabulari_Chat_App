@@ -23,6 +23,9 @@ export class Profile implements OnInit {
 
   user: any;
 
+  groups = signal<any[]>([]);
+  channels = signal<any[]>([]);
+
   editing = false;
 
   editDob = '';
@@ -37,7 +40,7 @@ export class Profile implements OnInit {
     inject(DataService);
 
 
-  // LOAD THE CURRENT USER PROFILE WHEN THE COMPONENT STARTS
+  // LOAD THE CURRENT USER PROFILE, GROUPS AND CHANNELS
   ngOnInit(): void {
 
     const storedUser =
@@ -54,6 +57,8 @@ export class Profile implements OnInit {
 
 
     this.refreshProfile();
+    this.loadGroups();
+    this.loadChannels();
 
   }
 
@@ -91,6 +96,126 @@ export class Profile implements OnInit {
         }
 
       });
+
+  }
+
+
+  // LOAD GROUPS SO GROUP NAMES CAN BE DISPLAYED
+  loadGroups() {
+
+    this.dataService
+      .getGroups()
+      .subscribe({
+
+        next: (groups) => {
+
+          this.groups.set(
+            groups
+          );
+
+        },
+
+        error: () => {
+
+          console.log(
+            'Unable to load groups.'
+          );
+
+        }
+
+      });
+
+  }
+
+
+  // LOAD CHANNELS SO CHANNEL NAMES CAN BE DISPLAYED
+  loadChannels() {
+
+    this.dataService
+      .getChannels()
+      .subscribe({
+
+        next: (channels) => {
+
+          this.channels.set(
+            channels
+          );
+
+        },
+
+        error: () => {
+
+          console.log(
+            'Unable to load channels.'
+          );
+
+        }
+
+      });
+
+  }
+
+
+  // GET THE NAMES OF GROUPS THE USER BELONGS TO
+  getUserGroupNames() {
+
+    const userGroupIds =
+      (this.user?.groups || [])
+        .map(
+          (id: any) =>
+            Number(id)
+        );
+
+
+    const names =
+      this.groups()
+        .filter(group =>
+          userGroupIds.includes(
+            Number(group.id)
+          )
+        )
+        .map(
+          group =>
+            group.name
+        );
+
+
+    return (
+      names.join(', ') ||
+      'None'
+    );
+
+  }
+
+
+  // GET THE NAMES OF CHANNELS THE USER CAN ACCESS
+  getUserChannelNames() {
+
+    const userChannelIds =
+      (this.user?.channels || [])
+        .map(
+          (id: any) =>
+            Number(id)
+        );
+
+
+    const names =
+      this.channels()
+        .filter(channel =>
+          userChannelIds.includes(
+            Number(channel.id)
+          )
+        )
+        .map(
+          channel =>
+            channel.name
+        );
+
+
+    return (
+      names.join(', ') ||
+      'None'
+    );
 
   }
 

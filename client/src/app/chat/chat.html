@@ -2,21 +2,14 @@
 
 <div class="container py-4">
 
-  <h2>
-    Chat
-  </h2>
-
+  <h2>Chat</h2>
 
   @if(channels().length > 0){
 
     <div class="mb-3 mt-4">
 
-      <label
-        for="channel"
-        class="form-label">
-
+      <label for="channel" class="form-label">
         Channel
-
       </label>
 
       <select
@@ -27,16 +20,12 @@
         (change)="joinSelectedChannel()">
 
         @for(
-          channel
-          of channels();
+          channel of channels();
           track channel.id
         ){
 
-          <option
-            [ngValue]="channel.id">
-
+          <option [ngValue]="channel.id">
             {{ channel.name }}
-
           </option>
 
         }
@@ -49,8 +38,7 @@
         <div class="mt-2">
 
           <small class="text-muted">
-            Group:
-            {{ getSelectedGroupName() }}
+            Group: {{ getSelectedGroupName() }}
           </small>
 
           <span
@@ -66,23 +54,16 @@
     </div>
 
 
-    <div class="row">
+    <div class="row g-4">
 
       <div class="col-md-9">
 
         <div
           class="card shadow-sm"
-          [style.border-top]="
-            '5px solid ' +
-            getChannelTheme()
-          ">
+          [style.border-top]="'5px solid ' + getChannelTheme()">
 
           <div class="card-header">
-
-            <strong>
-              Channel Chat
-            </strong>
-
+            <strong>Channel Chat</strong>
           </div>
 
 
@@ -93,24 +74,19 @@
               class="border rounded p-3 mb-3 chat-box">
 
               @for(
-                chatMessage
-                of messages();
+                chatMessage of messages();
                 track $index
               ){
 
                 @if(chatMessage.system){
 
-                  <div
-                    class="text-muted text-center small mb-3">
-
+                  <div class="text-muted text-center small system-message">
                     {{ chatMessage.message }}
-
                   </div>
 
                 } @else {
 
-                  <div
-                    class="message-row mb-3">
+                  <div class="message-row">
 
                     <div class="message-avatar">
 
@@ -124,14 +100,11 @@
 
                       } @else {
 
-                        <div
-                          class="chat-profile-placeholder">
+                        <div class="chat-profile-placeholder">
 
                           {{
                             chatMessage.username
-                              ? chatMessage.username
-                                  .charAt(0)
-                                  .toUpperCase()
+                              ? chatMessage.username.charAt(0).toUpperCase()
                               : '?'
                           }}
 
@@ -144,8 +117,7 @@
 
                     <div class="message-content">
 
-                      <div
-                        class="d-flex flex-wrap align-items-center">
+                      <div class="d-flex flex-wrap align-items-center">
 
                         @if(chatMessage.username){
 
@@ -158,11 +130,8 @@
 
                         @if(chatMessage.isGroupAdmin){
 
-                          <span
-                            class="badge bg-warning text-dark ms-2">
-
+                          <span class="badge bg-warning text-dark ms-2">
                             Group Admin
-
                           </span>
 
                         }
@@ -171,12 +140,7 @@
                         @if(chatMessage.createdAt){
 
                           <small class="text-muted ms-2">
-
-                            {{
-                              chatMessage.createdAt
-                              | date:'short'
-                            }}
-
+                            {{ chatMessage.createdAt | date:'short' }}
                           </small>
 
                         }
@@ -187,9 +151,7 @@
                       @if(chatMessage.message){
 
                         <div class="mt-1">
-
                           {{ chatMessage.message }}
-
                         </div>
 
                       }
@@ -219,9 +181,7 @@
               } @empty {
 
                 <p class="text-muted mb-0">
-
                   No messages yet.
-
                 </p>
 
               }
@@ -229,44 +189,67 @@
             </div>
 
 
-            @if(image){
+            <form (ngSubmit)="sendMessage()">
 
               <div class="mb-3">
 
-                <p class="mb-1">
-                  Selected image:
-                </p>
-
-                <img
-                  [src]="image"
-                  alt="Selected image"
-                  class="selected-chat-image rounded"
-                />
-
-              </div>
-
-            }
-
-
-            <form
-              (ngSubmit)="sendMessage()">
-
-              <div class="mb-2">
-
                 <input
                   type="file"
-                  class="form-control"
+                  id="chatImage"
                   accept="image/*"
+                  class="d-none"
                   (change)="selectImage($event)"
                 />
 
 
-                @if(imageError){
+                <label
+                  for="chatImage"
+                  class="btn btn-outline-secondary">
+
+                  Attach Image
+
+                </label>
+
+
+                @if(image(); as selectedImage){
+
+                  <div class="image-attached mt-3">
+
+                    <div class="image-attached-header">
+
+                      <span class="image-status-icon">
+                        ✓
+                      </span>
+
+                      <strong>
+                        Image attached
+                      </strong>
+
+                    </div>
+
+
+                    <img
+                      [src]="selectedImage"
+                      alt="Selected image preview"
+                      class="selected-chat-image rounded mt-2"
+                    />
+
+
+                    <div class="small text-muted mt-2">
+                      This image will be sent with your message.
+                    </div>
+
+                  </div>
+
+                }
+
+
+                @if(imageError()){
 
                   <div
-                    class="text-danger mt-1">
+                    class="alert alert-danger py-2 mt-2 mb-0">
 
-                    {{ imageError }}
+                    {{ imageError() }}
 
                   </div>
 
@@ -276,7 +259,7 @@
                 @if(chatError()){
 
                   <div
-                    class="text-danger mt-1">
+                    class="alert alert-danger py-2 mt-2 mb-0">
 
                     {{ chatError() }}
 
@@ -320,30 +303,24 @@
       <div class="col-md-3">
 
         <div
-          class="card shadow-sm"
-          [style.border-top]="
-            '5px solid ' +
-            getChannelTheme()
-          ">
+          class="card shadow-sm online-card"
+          [style.border-top]="'5px solid ' + getChannelTheme()">
 
           <div class="card-header">
-
-            <strong>
-              Online
-            </strong>
-
+            <strong>Online</strong>
           </div>
 
 
           <div class="card-body">
 
             @for(
-              channelUser
-              of channelUsers();
+              channelUser of channelUsers();
               track $index
             ){
 
-              <div class="mb-2">
+              <div class="online-user">
+
+                <span class="online-dot"></span>
 
                 {{ channelUser }}
 
@@ -352,9 +329,7 @@
             } @empty {
 
               <p class="text-muted mb-0">
-
                 No users online.
-
               </p>
 
             }
@@ -370,9 +345,7 @@
   } @else {
 
     <div class="alert alert-info mt-4">
-
       You are not a member of any channels yet.
-
     </div>
 
   }

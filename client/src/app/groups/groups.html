@@ -770,6 +770,96 @@
                   Group Administration
                 </h6>
 
+                <p class="text-muted">
+                  Members
+                </p>
+
+
+                @for(
+                  member
+                  of getGroupMembers(group);
+                  track member.id
+                ){
+
+                  <div
+                    class="d-flex justify-content-between align-items-center border rounded p-2 mb-2">
+
+                    <div>
+
+                      {{ member.username }}
+
+                      @if(
+                        isMemberAdmin(
+                          group,
+                          member.id
+                        )
+                      ){
+
+                        <span
+                          class="badge bg-primary ms-2">
+
+                          Group Admin
+
+                        </span>
+
+                      }
+
+                    </div>
+
+
+                    <div>
+
+                      @if(
+                        !isMemberAdmin(
+                          group,
+                          member.id
+                        )
+                      ){
+
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-success"
+                          (click)="
+                            promoteMember(
+                              group.id,
+                              member.id
+                            )
+                          "
+                          [disabled]="actioning()">
+
+                          Promote
+
+                        </button>
+
+                      } @else {
+
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-warning"
+                          (click)="
+                            demoteAdmin(
+                              group.id,
+                              member.id
+                            )
+                          "
+                          [disabled]="
+                            actioning() ||
+                            group.admins.length === 1
+                          ">
+
+                          Demote
+
+                        </button>
+
+                      }
+
+                    </div>
+
+                  </div>
+
+                }
+
+
 
                 @if(
                   editingGroupId === group.id
@@ -925,94 +1015,7 @@
                 </div>
 
 
-                <p class="text-muted">
-                  Members
-                </p>
 
-
-                @for(
-                  member
-                  of getGroupMembers(group);
-                  track member.id
-                ){
-
-                  <div
-                    class="d-flex justify-content-between align-items-center border rounded p-2 mb-2">
-
-                    <div>
-
-                      {{ member.username }}
-
-                      @if(
-                        isMemberAdmin(
-                          group,
-                          member.id
-                        )
-                      ){
-
-                        <span
-                          class="badge bg-primary ms-2">
-
-                          Group Admin
-
-                        </span>
-
-                      }
-
-                    </div>
-
-
-                    <div>
-
-                      @if(
-                        !isMemberAdmin(
-                          group,
-                          member.id
-                        )
-                      ){
-
-                        <button
-                          type="button"
-                          class="btn btn-sm btn-success"
-                          (click)="
-                            promoteMember(
-                              group.id,
-                              member.id
-                            )
-                          "
-                          [disabled]="actioning()">
-
-                          Promote
-
-                        </button>
-
-                      } @else {
-
-                        <button
-                          type="button"
-                          class="btn btn-sm btn-warning"
-                          (click)="
-                            demoteAdmin(
-                              group.id,
-                              member.id
-                            )
-                          "
-                          [disabled]="
-                            actioning() ||
-                            group.admins.length === 1
-                          ">
-
-                          Demote
-
-                        </button>
-
-                      }
-
-                    </div>
-
-                  </div>
-
-                }
 
               </div>
 

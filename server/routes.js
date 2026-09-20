@@ -4117,6 +4117,14 @@ router.put(
             id !== userId
         );
 
+
+      group.bannedUsers =
+        (group.bannedUsers || [])
+          .filter(
+            id =>
+              id !== userId
+          );
+
     }
 
 
