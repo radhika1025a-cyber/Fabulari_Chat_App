@@ -1,22 +1,22 @@
 # Fabulari - Phase 2 Documentation**
 
-**Snumber:** s5423984  
+****Snumber:** s5423984  
 
-**Name:** Radhika Agarwal  
+****Name:** Radhika Agarwal  
 
-**Workshop Time:** 9am Thursday  
+****Workshop Time:** 9am Thursday  
 
-**GitHub Repository:** https://github.com/radhika1025a-cyber/Fabulari_Chat_App
+****GitHub Repository:** https://github.com/radhika1025a-cyber/Fabulari_Chat_App
 
 ---
 
 # 1. Project Overview**
 
-Fabulari is a full-stack community chat application developed using Angular, Node.js, Express, MongoDB and Socket.IO. It provides role-based functionality for **User**, **Group Admin**, and **Super Admin** accounts.
+Fabulari is a full-stack community chat application developed using Angular, Node.js, Express, MongoDB and Socket.IO. It provides role-based functionality for ****User**, ****Group Admin**, and ****Super Admin** accounts.
 
-The application includes registration and login, first-run Super Admin bootstrap, role-based navigation, group and channel workflows, age-controlled membership, Group Admin management, private editable profiles, profile images, reports and moderation, controlled user and group deletion, permanent system bans, audit logging, persistent MongoDB storage, and real-time channel chat with text, images, presence and join/leave notifications.
+The application includes registration and login, first-run Super Admin bootstrap, role-based navigation, group and channel workflows, age-controlled membership, Group Admin management, private editable profiles, profile images, reports and moderation, controlled user and group deletion, permanent system bans, audit logging, persistent MongoDB storage, and real-time channel chat with text, images, presence, join/leave notifications and live typing indicators.
 
-MongoDB is accessed using the **standard native MongoDB Node.js driver**. Mongoose is not used.
+MongoDB is accessed using the ****standard native MongoDB Node.js driver**. Mongoose is not used.
 
 ---
 
@@ -24,7 +24,7 @@ MongoDB is accessed using the **standard native MongoDB Node.js driver**. Mongoo
 
 Development is stored in the Fabulari GitHub repository. The main branch is kept in a working state and changes are committed in meaningful functional units after important functionality has been tested.
 
-Major development milestones included real-time image chat and presence, audit logging, report moderation and banning, system bans, group editing and inherited themes, channel editing, profile image support and chat avatars, controlled user-deletion requests, permanent deleted-identifier protection, and automated testing.
+Major development milestones included real-time image chat and presence, audit logging, report moderation and banning, system bans, group editing and inherited themes, channel editing, profile image support and chat avatars, controlled user-deletion requests, permanent deleted-identifier protection, automated testing, live typing indicators, accessibility improvements, UI animations, audit-log pagination and MongoDB indexing.
 
 Generated files such as `node_modules`, Angular cache files and editor-specific files are excluded using `.gitignore`.
 
@@ -36,7 +36,7 @@ Generated files such as `node_modules`, Angular cache files and editor-specific 
 
 Fabulari supports registration, username/password login, logout, first-run Super Admin bootstrap, authenticated route protection and administrative route protection.
 
-When the database contains no users, the first successfully registered account becomes the single **Super Admin**. Once this account exists, later registrations create ordinary users.
+When the database contains no users, the first successfully registered account becomes the single ****Super Admin**. Once this account exists, later registrations create ordinary users.
 
 Registration records a username/login identifier, password and date of birth. Age is calculated dynamically from DOB. Invalid or future dates are rejected. The logged-in user is stored in LocalStorage for client session state, while passwords are not returned in normal user-data responses.
 
@@ -45,16 +45,11 @@ The current implementation uses the username as the login identifier, so email-f
 Permanent account restrictions are also enforced. A system-banned identifier cannot log in or be registered again. When a user is permanently deleted, their identifier is recorded separately in `deletedIdentifiers` and cannot later be reused.
 
 ## 3.2 Roles and Permissions**
-
-\| Role | Main functionality |
-
-\|---|---|
-
-\| **User** | Register/login, edit own private profile, browse groups, request a group, request group membership, propose channels, view request outcomes, use group channels, participate in chat and submit reports. |
-
-\| **Group Admin** | All User functions plus administration of groups they manage: edit group details, manage join requests, create/edit channels, action channel proposals, view members/banned users, promote/demote Group Admins, moderate eligible reports and submit group/user deletion requests. |
-
-\| **Super Admin** | Approve/reject group creation, group deletion and user deletion requests; view system-level moderation information; apply eligible permanent system bans; and view/filter audit records. |
+| Role | Main functionality |
+|---|---|
+| ****User** | Register/login, edit own private profile, browse groups, request a group, request group membership, propose channels, view request outcomes, use group channels, participate in chat and submit reports. |
+| ****Group Admin** | All User functions plus administration of groups they manage: edit group details, manage join requests, create/edit channels, action channel proposals, view members/banned users, promote/demote Group Admins, moderate eligible reports and submit group/user deletion requests. |
+| ****Super Admin** | Approve/reject group creation, group deletion and user deletion requests; view system-level moderation information; apply eligible permanent system bans; and view/filter audit records. |
 
 A Group Admin's authority is group-specific. Administrative controls for one group do not grant control over unrelated groups.
 
@@ -102,7 +97,7 @@ The login identifier is read-only. DOB can be edited and is validated by the ser
 
 Users can upload or remove a profile image. Profile images are also displayed as chat avatars. When no image exists, the chat interface uses a fallback initial.
 
-Image data is validated and the implemented maximum image size is **3 MB**.
+Image data is validated and the implemented maximum image size is ****3 MB**.
 
 ## 3.8 User Deletion**
 
@@ -134,7 +129,7 @@ A system-banned account cannot log in or re-register its identifier. System-bann
 
 Significant application actions create persistent audit records. These include registration, request submission and decisions, group/channel changes, Group Admin promotion/demotion, deletion workflows and moderation actions.
 
-The Super Admin Audit Log displays entries and supports filtering by **action/type** and **date**.
+The Super Admin Audit Log displays entries and supports filtering by ****action/type** and ****date**.
 
 ---
 
@@ -143,52 +138,36 @@ The Super Admin Audit Log displays entries and supports filtering by **action/ty
 Fabulari uses Socket.IO for channel-specific, two-way real-time communication. Socket.IO rooms isolate conversations so users in one channel do not receive messages belonging to another channel.
 
 The chat implementation supports:
+| Feature | Behaviour |
+|---|---|
+| Channel rooms | Users join/select channel-specific Socket.IO rooms. |
+| Text chat | Messages are sent and broadcast in real time. |
+| Image chat | Validated Base64 image messages are sent in real time. |
+| Persistence | Message history is stored in MongoDB. |
+| Avatars | Current profile images are displayed with live/historical messages where available. |
+| Presence | Users can see who else is currently in the room. |
+| Join/leave notifications | Room members are notified when users enter or leave. |
+| GA indicator | Group Admin status is visibly identified in chat. |
+| Auto-scroll | The chat moves smoothly to new messages automatically. |
+| Typing indicator | Other users in the same channel can see temporary live typing status. |
+| Accessible live updates | Message, error, presence and typing updates use semantic/ARIA live regions where appropriate. |
+| Isolation | Messages are broadcast only to the appropriate room. |
 
-\| Feature | Behaviour |
+The client uses `socket.io-client` and the Node server uses `socket.io`. Typing status is transient Socket.IO state and is not persisted to MongoDB; it is cleared when typing stops, a message is sent, the user changes channel or the socket disconnects.
 
-\|---|---|
-
-\| Channel rooms | Users join/select channel-specific Socket.IO rooms. |
-
-\| Text chat | Messages are sent and broadcast in real time. |
-
-\| Image chat | Validated Base64 image messages are sent in real time. |
-
-\| Persistence | Message history is stored in MongoDB. |
-
-\| Avatars | Current profile images are displayed with live/historical messages where available. |
-
-\| Presence | Users can see who else is currently in the room. |
-
-\| Join/leave notifications | Room members are notified when users enter or leave. |
-
-\| GA indicator | Group Admin status is visibly identified in chat. |
-
-\| Auto-scroll | The chat moves to new messages automatically. |
-
-\| Isolation | Messages are broadcast only to the appropriate room. |
-
-The client uses `socket.io-client` and the Node server uses `socket.io`.
-
-Images are transferred as Base64 data. Client and server validation ensure that accepted data is an image and does not exceed the **3 MB** application limit. The Socket.IO server buffer is configured to support the permitted image payload.
+Images are transferred as Base64 data. Client and server validation ensure that accepted data is an image and does not exceed the ****3 MB** application limit. The Socket.IO server buffer is configured to support the permitted image payload.
 
 ---
 
 # 5. MongoDB Storage**
 
 Fabulari uses MongoDB for persistent application storage.
-
-\| Setting | Value |
-
-\|---|---|
-
-\| Driver | `mongodb@7.6.0` |
-
-\| Connection | `mongodb://127.0.0.1:27017` |
-
-\| Database | `fabulari` |
-
-\| ODM | None — Mongoose is not used |
+| Setting | Value |
+|---|---|
+| Driver | `mongodb@7.6.0` |
+| Connection | `mongodb://127.0.0.1:27017` |
+| Database | `fabulari` |
+| ODM | None — Mongoose is not used |
 
 The connection uses the native driver:
 
@@ -199,110 +178,72 @@ const { MongoClient } = require('mongodb');
 ```
 
 Persistent collections are:
-
-\| Collection | Stored data |
-
-\|---|---|
-
-\| `users` | User accounts, roles, DOB, memberships and profile information |
-
-\| `groups` | Groups, members, Group Admins, age rules, themes and bans |
-
-\| `channels` | Group channels/rooms |
-
-\| `groupRequests` | Group creation requests |
-
-\| `groupJoinRequests` | Group membership requests |
-
-\| `channelRequests` | User channel proposals |
-
-\| `groupDeletionRequests` | Group Admin requests to delete groups |
-
-\| `userDeletionRequests` | Group Admin requests to delete users |
-
-\| `auditLogs` | Persistent audit records |
-
-\| `messages` | Text/image chat history |
-
-\| `reports` | User reports and moderation status |
-
-\| `systemBans` | Permanent system-ban records |
-
-\| `deletedIdentifiers` | Identifiers belonging to permanently deleted accounts |
+| Collection | Stored data |
+|---|---|
+| `users` | User accounts, roles, DOB, memberships and profile information |
+| `groups` | Groups, members, Group Admins, age rules, themes and bans |
+| `channels` | Group channels/rooms |
+| `groupRequests` | Group creation requests |
+| `groupJoinRequests` | Group membership requests |
+| `channelRequests` | User channel proposals |
+| `groupDeletionRequests` | Group Admin requests to delete groups |
+| `userDeletionRequests` | Group Admin requests to delete users |
+| `auditLogs` | Persistent audit records |
+| `messages` | Text/image chat history |
+| `reports` | User reports and moderation status |
+| `systemBans` | Permanent system-ban records |
+| `deletedIdentifiers` | Identifiers belonging to permanently deleted accounts |
 
 The native MongoDB persistence layer in `server/db.js` loads and saves 12 application-state collections: `users`, `groups`, `channels`, `groupRequests`, `groupJoinRequests`, `channelRequests`, `groupDeletionRequests`, `userDeletionRequests`, `auditLogs`, `reports`, `systemBans` and `deletedIdentifiers`. These collections are loaded into the server data object and saved back using the native driver. The `messages` collection is handled separately and directly by the Socket.IO server through the MongoDB connection when chat history is loaded and new messages are stored. Persistence was manually verified by restarting the server and confirming that users, groups, requests, channels, moderation state and messages remained available.
 
 MongoDB Compass was used during development to inspect the database and collections.
+
+### 5.1 Database Efficiency and Indexing
+
+On startup, `server/db.js` creates non-unique indexes for common lookup paths: user `id`, username, group `id`, channel `id`, channel `groupId`, and a compound `messages` index on `{ channelId: 1, createdAt: 1 }`. The compound message index supports the chat history query that retrieves one channel's messages in chronological order.
+
+The existing assignment persistence design for the 12 application-state collections remains intentionally unchanged: `saveData()` rewrites those collections using `deleteMany()` followed by `insertMany()`. This is simple and predictable for the assignment-sized dataset, but it would not be the preferred approach for a large production system. A production extension would use targeted document updates and server-side/cursor pagination rather than loading and rewriting complete collections.
 
 ---
 
 # 6. Main Data Structures**
 
 ## 6.1 User**
-
-\| Field | Purpose |
-
-\|---|---|
-
-\| `id` | Application user identifier |
-
-\| `username` | Login/display identifier |
-
-\| `password` | Authentication credential used by the current implementation |
-
-\| `dob` | Date of birth |
-
-\| `role` | `user`, `groupAdmin`, or `superAdmin` |
-
-\| `groups` | Group IDs |
-
-\| `channels` | Channel IDs |
-
-\| `profileImage` | Optional profile image data |
+| Field | Purpose |
+|---|---|
+| `id` | Application user identifier |
+| `username` | Login/display identifier |
+| `password` | Authentication credential used by the current implementation |
+| `dob` | Date of birth |
+| `role` | `user`, `groupAdmin`, or `superAdmin` |
+| `groups` | Group IDs |
+| `channels` | Channel IDs |
+| `profileImage` | Optional profile image data |
 
 `age` is calculated dynamically from `dob`. Administrative user data can also include derived system-ban status for display.
 
 ## 6.2 Group**
-
-\| Field | Purpose |
-
-\|---|---|
-
-\| `id` | Group identifier |
-
-\| `name` | Group name |
-
-\| `description` | Group description |
-
-\| `minimumAge` | Minimum membership age |
-
-\| `colorTheme` | Group/channel visual theme |
-
-\| `members` | Member user IDs |
-
-\| `admins` | Group Admin user IDs |
-
-\| `bannedUsers` | Users banned from the group |
+| Field | Purpose |
+|---|---|
+| `id` | Group identifier |
+| `name` | Group name |
+| `description` | Group description |
+| `minimumAge` | Minimum membership age |
+| `colorTheme` | Group/channel visual theme |
+| `members` | Member user IDs |
+| `admins` | Group Admin user IDs |
+| `bannedUsers` | Users banned from the group |
 
 ## 6.3 Channel**
-
-\| Field | Purpose |
-
-\|---|---|
-
-\| `id` | Channel identifier |
-
-\| `name` | Channel name |
-
-\| `groupId` | Parent group |
-
-\| `createdBy` | Creator/admin ID |
-
-\| `requestedBy` | Original requester where applicable |
-
-\| `members` | Member IDs where stored |
-
-\| `colorTheme` | Theme inherited from parent group |
+| Field | Purpose |
+|---|---|
+| `id` | Channel identifier |
+| `name` | Channel name |
+| `groupId` | Parent group |
+| `createdBy` | Creator/admin ID |
+| `requestedBy` | Original requester where applicable |
+| `members` | Member IDs where stored |
+| `colorTheme` | Theme inherited from parent group |
 
 ## 6.4 Requests**
 
@@ -311,24 +252,15 @@ Group, join, channel, group-deletion and user-deletion request records contain t
 Common request states include `pending`, `approved` and `rejected`.
 
 ## 6.5 Message**
-
-\| Field | Purpose |
-
-\|---|---|
-
-\| `channelId` | Channel/room |
-
-\| `userId` | Sender ID |
-
-\| `username` | Sender identifier |
-
-\| `message` | Text content where present |
-
-\| `image` | Base64 image data where present |
-
-\| `profileImage` | Sender avatar where available |
-
-\| `createdAt` | Date/time sent |
+| Field | Purpose |
+|---|---|
+| `channelId` | Channel/room |
+| `userId` | Sender ID |
+| `username` | Sender identifier |
+| `message` | Text content where present |
+| `image` | Base64 image data where present |
+| `profileImage` | Sender avatar where available |
+| `createdAt` | Date/time sent |
 
 ## 6.6 Report / Ban**
 
@@ -345,46 +277,27 @@ Audit entries store an identifier, date/time, action/type and human-readable det
 # 7. Angular Architecture**
 
 ## 7.1 Components**
-
-\| Component | Purpose |
-
-\|---|---|
-
-\| `App` | Root application component/router outlet |
-
-\| `Login` | Authentication |
-
-\| `Register` | Registration and first-user bootstrap |
-
-\| `Dashboard` | Role-aware landing page |
-
-\| `Navbar` | Navigation, current-user context and logout |
-
-\| `Users` | Administrative user visibility and user-deletion workflow |
-
-\| `Groups` | Group browsing, requests, membership and Group Admin management |
-
-\| `Channels` | Channel browsing, proposals, creation, approval/rejection and editing |
-
-\| `Profile` | Private profile, DOB and profile-image editing |
-
-\| `Chat` | Real-time channel chat, images, avatars and presence |
-
-\| `Reports` | Report submission and moderation |
-
-\| `AuditLog` | Super Admin audit interface and filtering |
+| Component | Purpose |
+|---|---|
+| `App` | Root application component/router outlet |
+| `Login` | Authentication |
+| `Register` | Registration and first-user bootstrap |
+| `Dashboard` | Role-aware landing page |
+| `Navbar` | Navigation, current-user context and logout |
+| `Users` | Administrative user visibility and user-deletion workflow |
+| `Groups` | Group browsing, requests, membership and Group Admin management |
+| `Channels` | Channel browsing, proposals, creation, approval/rejection and editing |
+| `Profile` | Private profile, DOB and profile-image editing |
+| `Chat` | Real-time channel chat, images, avatars, presence, typing indicators and accessible live updates |
+| `Reports` | Report submission and moderation |
+| `AuditLog` | Super Admin audit interface, filtering and signal/computed-based pagination |
 
 ## 7.2 Services**
-
-\| Service | Purpose |
-
-\|---|---|
-
-\| `AuthService` | Login/session handling, LocalStorage user retrieval and logout |
-
-\| `DataService` | REST communication for users, profiles, groups, requests, channels, moderation, deletion workflows and audit data |
-
-\| `SocketService` | Socket.IO connection, room joining, messages, image messages, history, errors and presence |
+| Service | Purpose |
+|---|---|
+| `AuthService` | Login/session handling, LocalStorage user retrieval and logout |
+| `DataService` | REST communication for users, profiles, groups, requests, channels, moderation, deletion workflows and audit data |
+| `SocketService` | Socket.IO connection, room joining, messages, image messages, history, errors, presence and typing state |
 
 ## 7.3 Guards**
 
@@ -393,32 +306,19 @@ Audit entries store an identifier, date/time, action/type and human-readable det
 Angular guards improve navigation and usability, but sensitive operations are independently checked by the Express backend.
 
 ### Application Routes**
-
-\| Route | Component | Guard |
-
-\|---|---|---|
-
-\| `/login` | `Login` | Public |
-
-\| `/register` | `Register` | Public |
-
-\| `/dashboard` | `Dashboard` | `authGuard` |
-
-\| `/users` | `Users` | `groupAdminGuard` |
-
-\| `/groups` | `Groups` | `authGuard` |
-
-\| `/channels` | `Channels` | `authGuard` |
-
-\| `/profile` | `Profile` | `authGuard` |
-
-\| `/chat` | `Chat` | `authGuard` |
-
-\| `/reports` | `Reports` | `authGuard` |
-
-\| `/audit-log` | `AuditLog` | `adminGuard` |
-
-\| unknown route | Redirect to `/login` | Fallback |
+| Route | Component | Guard |
+|---|---|---|
+| `/login` | `Login` | Public |
+| `/register` | `Register` | Public |
+| `/dashboard` | `Dashboard` | `authGuard` |
+| `/users` | `Users` | `groupAdminGuard` |
+| `/groups` | `Groups` | `authGuard` |
+| `/channels` | `Channels` | `authGuard` |
+| `/profile` | `Profile` | `authGuard` |
+| `/chat` | `Chat` | `authGuard` |
+| `/reports` | `Reports` | `authGuard` |
+| `/audit-log` | `AuditLog` | `adminGuard` |
+| unknown route | Redirect to `/login` | Fallback |
 
 ## 7.4 Data Flow**
 
@@ -485,122 +385,72 @@ Derived information such as age, system-ban display state, Group Admin status an
 # 8. REST API Documentation**
 
 The Angular client communicates with the Node/Express backend over HTTP. All REST endpoints are mounted by Express under the `/api` base path, so the client uses `http://localhost:3000/api`. The development servers are:
-
-\| Application | Address |
-
-\|---|---|
-
-\| Angular client | `http://localhost:4200` |
-
-\| Express / Socket.IO server | `http://localhost:3000` |
+| Application | Address |
+|---|---|
+| Angular client | `http://localhost:4200` |
+| Express / Socket.IO server | `http://localhost:3000` |
 
 ## 8.1 Authentication and Users**
-
-\| Method | Route | Parameters / Body | Return / Purpose |
-
-\|---|---|---|---|
-
-\| `GET` | `/api/bootstrap-status` | None | Returns whether first-user bootstrap is required. |
-
-\| `POST` | `/api/auth` | Username and password | Authenticates the account and returns current-user information on success. |
-
-\| `GET` | `/api/users` | None | Returns sanitized user records used by authorised views. |
-
-\| `GET` | `/api/users/\:userId` | `userId` | Returns one current user record or an error such as `404` when unknown. |
-
-\| `POST` | `/api/users` | Registration data | Registers a user; performs first-user Super Admin bootstrap when required. |
-
-\| `PUT` | `/api/users/\:userId/profile` | `userId`, DOB/profile image | Validates and updates editable profile information. |
+| Method | Route | Parameters / Body | Return / Purpose |
+|---|---|---|---|
+| `GET` | `/api/bootstrap-status` | None | Returns whether first-user bootstrap is required. |
+| `POST` | `/api/auth` | Username and password | Authenticates the account and returns current-user information on success. |
+| `GET` | `/api/users` | None | Returns sanitized user records used by authorised views. |
+| `GET` | `/api/users/\\:userId` | `userId` | Returns one current user record or an error such as `404` when unknown. |
+| `POST` | `/api/users` | Registration data | Registers a user; performs first-user Super Admin bootstrap when required. |
+| `PUT` | `/api/users/\\:userId/profile` | `userId`, DOB/profile image | Validates and updates editable profile information. |
 
 Registration can be rejected for invalid input, duplicate identifiers, system-banned identifiers or identifiers recorded as permanently deleted.
 
 ## 8.2 Groups and Membership**
-
-\| Method | Route | Parameters / Body | Return / Purpose |
-
-\|---|---|---|---|
-
-\| `GET` | `/api/groups` | None | Returns groups. |
-
-\| `PUT` | `/api/groups/\:groupId` | `groupId`, acting GA and editable group fields | Updates a managed group and applies age/theme/admin rules. |
-
-\| `POST` | `/api/group-requests` | Group details and requester | Creates a group-creation request. |
-
-\| `GET` | `/api/group-requests` | Request context | Returns relevant group requests. |
-
-\| `PUT` | `/api/group-requests/\:requestId` | Super Admin decision/reason | Approves/rejects a group request. |
-
-\| `POST` | `/api/groups/\:groupId/join-requests` | `groupId`, requesting user | Creates a join request after eligibility checks. |
-
-\| `GET` | `/api/group-join-requests` | Request context | Returns relevant join requests. |
-
-\| `PUT` | `/api/group-join-requests/\:requestId` | GA decision/reason | Approves/rejects a join request. |
-
-\| `PUT` | `/api/groups/\:groupId/admins/\:userId` | Group, target user and admin action | Promotes/demotes Group Admin status while enforcing the final-admin rule. |
+| Method | Route | Parameters / Body | Return / Purpose |
+|---|---|---|---|
+| `GET` | `/api/groups` | None | Returns groups. |
+| `PUT` | `/api/groups/\\:groupId` | `groupId`, acting GA and editable group fields | Updates a managed group and applies age/theme/admin rules. |
+| `POST` | `/api/group-requests` | Group details and requester | Creates a group-creation request. |
+| `GET` | `/api/group-requests` | Request context | Returns relevant group requests. |
+| `PUT` | `/api/group-requests/\\:requestId` | Super Admin decision/reason | Approves/rejects a group request. |
+| `POST` | `/api/groups/\\:groupId/join-requests` | `groupId`, requesting user | Creates a join request after eligibility checks. |
+| `GET` | `/api/group-join-requests` | Request context | Returns relevant join requests. |
+| `PUT` | `/api/group-join-requests/\\:requestId` | GA decision/reason | Approves/rejects a join request. |
+| `PUT` | `/api/groups/\\:groupId/admins/\\:userId` | Group, target user and admin action | Promotes/demotes Group Admin status while enforcing the final-admin rule. |
 
 ## 8.3 Group Deletion Requests**
-
-\| Method | Route | Parameters / Body | Return / Purpose |
-
-\|---|---|---|---|
-
-\| `POST` | `/api/group-deletion-requests` | Group, requesting GA and reason | Submits a group deletion request. |
-
-\| `GET` | `/api/group-deletion-requests` | Request context | Returns relevant group deletion requests. |
-
-\| `PUT` | `/api/group-deletion-requests/\:requestId` | Super Admin decision/reason | Approves/rejects the deletion request. |
+| Method | Route | Parameters / Body | Return / Purpose |
+|---|---|---|---|
+| `POST` | `/api/group-deletion-requests` | Group, requesting GA and reason | Submits a group deletion request. |
+| `GET` | `/api/group-deletion-requests` | Request context | Returns relevant group deletion requests. |
+| `PUT` | `/api/group-deletion-requests/\\:requestId` | Super Admin decision/reason | Approves/rejects the deletion request. |
 
 ## 8.4 User Deletion Requests**
-
-\| Method | Route | Parameters / Body | Return / Purpose |
-
-\|---|---|---|---|
-
-\| `POST` | `/api/user-deletion-requests` | Requesting GA, target user/group and reason | Submits an eligible user deletion request. |
-
-\| `GET` | `/api/user-deletion-requests` | Request context | Returns relevant user deletion requests. |
-
-\| `PUT` | `/api/user-deletion-requests/\:requestId` | Super Admin decision/reason | Approves/rejects the request; approval performs protected cleanup and stores the deleted identifier. |
+| Method | Route | Parameters / Body | Return / Purpose |
+|---|---|---|---|
+| `POST` | `/api/user-deletion-requests` | Requesting GA, target user/group and reason | Submits an eligible user deletion request. |
+| `GET` | `/api/user-deletion-requests` | Request context | Returns relevant user deletion requests. |
+| `PUT` | `/api/user-deletion-requests/\\:requestId` | Super Admin decision/reason | Approves/rejects the request; approval performs protected cleanup and stores the deleted identifier. |
 
 ## 8.5 Channels**
-
-\| Method | Route | Parameters / Body | Return / Purpose |
-
-\|---|---|---|---|
-
-\| `GET` | `/api/channels` | None | Returns channels. |
-
-\| `POST` | `/api/channels` | Parent group, name and acting GA | Direct GA channel creation. |
-
-\| `PUT` | `/api/channels/\:channelId` | `channelId`, acting GA and new name | Edits an existing channel. |
-
-\| `POST` | `/api/channel-requests` | Group, requester and proposed name | Creates a user channel proposal. |
-
-\| `GET` | `/api/channel-requests` | Request context | Returns relevant channel requests. |
-
-\| `PUT` | `/api/channel-requests/\:requestId` | GA decision/reason | Approves/rejects a channel proposal. |
+| Method | Route | Parameters / Body | Return / Purpose |
+|---|---|---|---|
+| `GET` | `/api/channels` | None | Returns channels. |
+| `POST` | `/api/channels` | Parent group, name and acting GA | Direct GA channel creation. |
+| `PUT` | `/api/channels/\\:channelId` | `channelId`, acting GA and new name | Edits an existing channel. |
+| `POST` | `/api/channel-requests` | Group, requester and proposed name | Creates a user channel proposal. |
+| `GET` | `/api/channel-requests` | Request context | Returns relevant channel requests. |
+| `PUT` | `/api/channel-requests/\\:requestId` | GA decision/reason | Approves/rejects a channel proposal. |
 
 ## 8.6 Reports and Moderation**
-
-\| Method | Route | Parameters / Body | Return / Purpose |
-
-\|---|---|---|---|
-
-\| `POST` | `/api/reports` | Reporter, target user, group and reason | Creates a validated user report. |
-
-\| `GET` | `/api/reports` | Current-user/role context | Returns enriched reports for the relevant interface. |
-
-\| `PUT` | `/api/reports/\:reportId` | Report ID, GA action and reason | Dismisses/actions a report or applies an eligible group ban. |
-
-\| `PUT` | `/api/reports/\:reportId/system-ban` | Report ID, Super Admin and reason | Permanently system-bans a user from an eligible group-banned report. |
+| Method | Route | Parameters / Body | Return / Purpose |
+|---|---|---|---|
+| `POST` | `/api/reports` | Reporter, target user, group and reason | Creates a validated user report. |
+| `GET` | `/api/reports` | Current-user/role context | Returns enriched reports for the relevant interface. |
+| `PUT` | `/api/reports/\\:reportId` | Report ID, GA action and reason | Dismisses/actions a report or applies an eligible group ban. |
+| `PUT` | `/api/reports/\\:reportId/system-ban` | Report ID, Super Admin and reason | Permanently system-bans a user from an eligible group-banned report. |
 
 ## 8.7 Audit**
-
-\| Method | Route | Purpose |
-
-\|---|---|---|
-
-\| `GET` | `/api/audit-logs` | Returns persistent audit records for the Super Admin Audit Log. |
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/api/audit-logs` | Returns persistent audit records for the Super Admin Audit Log. |
 
 Chat message submission is handled through Socket.IO rather than a REST message-submission endpoint.
 
@@ -609,28 +459,19 @@ Chat message submission is handled through Socket.IO rather than a REST message-
 # 9. Socket.IO Documentation**
 
 Socket.IO provides two-way communication between the Angular client and Node server.
-
-\| Event / responsibility | Direction | Purpose |
-
-\|---|---|---|
-
-\| `join channel` | Client → Server | Sends `{ channelId, username }`, joins/selects a channel-specific Socket.IO room and triggers history/presence updates. |
-
-\| `leave channel` | Client → Server | Leaves the specified channel room when the user changes channel. |
-
-\| `chat message` | Client → Server | Sends channel ID, text, username, user ID and optional Base64 image data. |
-
-\| `chat history` | Server → Client | Supplies stored MongoDB message history for the selected channel in chronological order. |
-
-\| `chat message` | Server → Clients | Broadcasts an accepted and persisted message only to clients in the relevant channel room. |
-
-\| `channel users` | Server → Clients | Sends the usernames currently present in the selected channel room. |
-
-\| `system message` | Server → Clients | Announces users joining or leaving the channel, including disconnects. |
-
-\| `chat error` | Server → Client | Returns image/message validation errors to the sender. |
-
-\| `disconnect` | Socket.IO lifecycle | Removes the disconnected user from room presence and causes updated presence/leave information to be broadcast. |
+| Event / responsibility | Direction | Purpose |
+|---|---|---|
+| `join channel` | Client → Server | Sends `{ channelId, username }`, joins/selects a channel-specific Socket.IO room and triggers history/presence updates. |
+| `leave channel` | Client → Server | Leaves the specified channel room when the user changes channel. |
+| `chat message` | Client → Server | Sends channel ID, text, username, user ID and optional Base64 image data. |
+| `chat history` | Server → Client | Supplies stored MongoDB message history for the selected channel in chronological order. |
+| `chat message` | Server → Clients | Broadcasts an accepted and persisted message only to clients in the relevant channel room. |
+| `channel users` | Server → Clients | Sends the usernames currently present in the selected channel room. |
+| `system message` | Server → Clients | Announces users joining or leaving the channel, including disconnects. |
+| `typing` | Client → Server | Sends `{ channelId, username, isTyping }` to update transient typing state for the current room. |
+| `typing users` | Server → Clients | Broadcasts the usernames currently typing in the selected channel room. |
+| `chat error` | Server → Client | Returns image/message validation errors to the sender. |
+| `disconnect` | Socket.IO lifecycle | Removes the disconnected user from room presence and causes updated presence/leave information to be broadcast. |
 
 ### Message Flow**
 
@@ -664,7 +505,7 @@ Server broadcasts to selected room
 
         ↓
 
-Angular updates chat and auto-scrolls
+Angular updates chat, typing/presence state and auto-scrolls
 
 ```
 
@@ -675,32 +516,19 @@ The room-based design prevents unrelated channels from receiving each other's me
 # 10. Validation and Error Handling**
 
 Validation is performed on both the Angular client and Express server where appropriate.
-
-\| Area | Validation / protection |
-
-\|---|---|
-
-\| Registration | Required values, password length in UI, valid DOB, duplicate identifier, system-ban and deleted-identifier checks |
-
-\| Profile | Valid user, valid/non-future DOB, image validation |
-
-\| Groups | Required group data, valid minimum age, Group Admin permissions and final-admin protection |
-
-\| Membership | Age eligibility, membership state, group-ban state and duplicate pending requests |
-
-\| Channels | Valid group/member/admin state, required names, request status and rejection reasons |
-
-\| Reports | Valid same-group users, no self-reporting, duplicate/report-state checks and no GA self-action |
-
-\| Group bans | Membership/admin safety and blocked rejoining |
-
-\| System bans | Super Admin authority and eligible report state |
-
-\| Deletion | Super Admin protection, sole-GA protection and cleanup rules |
-
-\| Images | Image data/type validation and 3 MB client/server limit |
-
-\| Chat | Valid room/channel/user and useful chat errors |
+| Area | Validation / protection |
+|---|---|
+| Registration | Required values, password length in UI, valid DOB, duplicate identifier, system-ban and deleted-identifier checks |
+| Profile | Valid user, valid/non-future DOB, image validation |
+| Groups | Required group data, valid minimum age, Group Admin permissions and final-admin protection |
+| Membership | Age eligibility, membership state, group-ban state and duplicate pending requests |
+| Channels | Valid group/member/admin state, required names, request status and rejection reasons |
+| Reports | Valid same-group users, no self-reporting, duplicate/report-state checks and no GA self-action |
+| Group bans | Membership/admin safety and blocked rejoining |
+| System bans | Super Admin authority and eligible report state |
+| Deletion | Super Admin protection, sole-GA protection and cleanup rules |
+| Images | Image data/type validation and 3 MB client/server limit |
+| Chat | Valid room/channel/user and useful chat errors |
 
 The Angular interface displays useful errors rather than silently failing. Backend validation remains authoritative even when an invalid action is hidden by the UI.
 
@@ -708,13 +536,13 @@ The Angular interface displays useful errors rather than silently failing. Backe
 
 # 11. Image Support**
 
-Fabulari supports both **profile images** and **chat images**.
+Fabulari supports both ****profile images** and ****chat images**.
 
 Profile images can be uploaded/removed from the private Profile page and are persisted with user information. They appear as avatars beside live and historical chat messages where available, with an initial fallback when no profile image exists.
 
 Chat images are selected through the Chat interface. The client verifies the image and size before converting it to Base64. The server performs corresponding validation before accepting the Socket.IO message. Valid images are persisted with message history and rendered in the appropriate room.
 
-The implemented image limit is **3 MB**.
+The implemented image limit is ****3 MB**.
 
 ---
 
@@ -724,27 +552,21 @@ The implemented image limit is **3 MB**.
 
 Fabulari uses three automated testing levels:
 
-1. **Angular frontend unit/component testing** using the Angular test environment/Vitest.
+1\. ****Angular frontend unit/component testing** using the Angular test environment/Vitest.
 
-2. **Node/Express API testing** using Node's built-in test runner.
+2\. ****Node/Express API testing** using Node's built-in test runner.
 
-3. **Playwright end-to-end testing** against the running application.
+3\. ****Playwright end-to-end testing** against the running application.
 
 Manual testing was additionally used for multi-account, real-time, database-persistence and role-dependent workflows.
 
 ## 12.2 Automated Test Results**
-
-\| Test Suite | Tests | Result |
-
-\|---|---:|---|
-
-\| Angular frontend | 19 | **PASS** |
-
-\| Node/Express backend API | 9 | **PASS** |
-
-\| Playwright E2E | 3 | **PASS** |
-
-\| **Total** | **31** | **31/31 PASS** |
+| Test Suite | Tests | Result |
+|---|---:|---|
+| Angular frontend | 19 | ****PASS** |
+| Node/Express backend API | 9 | ****PASS** |
+| Playwright E2E | 3 | ****PASS** |
+| ****Total** | ****31** | ****31/31 PASS** |
 
 ### Angular Test Coverage**
 
@@ -769,28 +591,17 @@ Tests       19 passed (19)
 ```
 
 ### Backend API Tests**
-
-\| Automated check | Expected behaviour |
-
-\|---|---|
-
-\| Bootstrap status | Returns `bootstrapRequired` state |
-
-\| Users endpoint | Returns an array |
-
-\| Groups endpoint | Returns an array |
-
-\| Channels endpoint | Returns an array |
-
-\| Audit endpoint | Returns an array |
-
-\| Unknown user | Returns `404` |
-
-\| Invalid login | Returns `401` |
-
-\| Unknown-user profile update | Rejected |
-
-\| Future-DOB profile update | Rejected |
+| Automated check | Expected behaviour |
+|---|---|
+| Bootstrap status | Returns `bootstrapRequired` state |
+| Users endpoint | Returns an array |
+| Groups endpoint | Returns an array |
+| Channels endpoint | Returns an array |
+| Audit endpoint | Returns an array |
+| Unknown user | Returns `404` |
+| Invalid login | Returns `401` |
+| Unknown-user profile update | Rejected |
+| Future-DOB profile update | Rejected |
 
 Run from `server` while the backend is running:
 
@@ -813,16 +624,11 @@ fail 0
 ```
 
 ### Playwright End-to-End Tests**
-
-\| Test | Behaviour verified |
-
-\|---|---|
-
-\| Successful login | Valid user can log in successfully |
-
-\| Invalid login | Invalid credentials display an error |
-
-\| Profile access | Logged-in user can open Profile |
+| Test | Behaviour verified |
+|---|---|
+| Successful login | Valid user can log in successfully |
+| Invalid login | Invalid credentials display an error |
+| Profile access | Logged-in user can open Profile |
 
 With the Angular client and Node server running, execute from the project root on Windows CMD:
 
@@ -851,36 +657,21 @@ The credentials are supplied using environment variables rather than hard-coded 
 # 13. Manual Testing**
 
 Important workflows manually verified during development include:
-
-\| Area | Verified behaviour |
-
-\|---|---|
-
-\| Accounts | Super Admin bootstrap, registration, login, system-ban blocking, deleted-identifier blocking |
-
-\| MongoDB | Data remains after server restart |
-
-\| Groups | Creation approval/rejection, editing, age rules, inherited themes |
-
-\| Membership | Age rejection, join approval/rejection, group-ban rejoin blocking |
-
-\| Group Admin | Promotion, demotion, membership preservation, final-admin protection |
-
-\| Channels | User proposals, rejection reasons, GA approval, direct creation and editing |
-
-\| Profiles | DOB editing, automatic age recalculation, profile image upload/removal |
-
-\| User deletion | GA request, Super approval/rejection and safety checks |
-
-\| Group deletion | GA request and Super approval/rejection |
-
-\| Reports | Submission, dismissal, GA moderation and self-action protection |
-
-\| Bans | Group bans, system-ban escalation, and blocked login for a system-banned account were manually verified |
-
-\| Audit | Persistent records plus action/type and date filtering |
-
-\| Chat | Room-isolated text chat, image chat, avatars, presence, GA indicator, join/leave notifications and auto-scroll |
+| Area | Verified behaviour |
+|---|---|
+| Accounts | Super Admin bootstrap, registration, login, system-ban blocking, deleted-identifier blocking |
+| MongoDB | Data remains after server restart |
+| Groups | Creation approval/rejection, editing, age rules, inherited themes |
+| Membership | Age rejection, join approval/rejection, group-ban rejoin blocking |
+| Group Admin | Promotion, demotion, membership preservation, final-admin protection |
+| Channels | User proposals, rejection reasons, GA approval, direct creation and editing |
+| Profiles | DOB editing, automatic age recalculation, profile image upload/removal |
+| User deletion | GA request, Super approval/rejection and safety checks |
+| Group deletion | GA request and Super approval/rejection |
+| Reports | Submission, dismissal, GA moderation and self-action protection |
+| Bans | Group bans, system-ban escalation, and blocked login for a system-banned account were manually verified |
+| Audit | Persistent records, action/type and date filtering, plus 10/25/50-entry client-side pagination |
+| Chat | Room-isolated text chat, image chat, avatars, presence, GA indicator, join/leave notifications, auto-scroll and live typing indicators between users |
 
 ---
 
@@ -905,6 +696,8 @@ Provides account registration and navigation back to login.
 ![Profile Storyboard](design/Profile.drawio.png)
 
 Shows the private profile and edit workflow, including profile image and date of birth.
+
+
 
 
 
@@ -936,7 +729,7 @@ Shows the user reporting workflow.
 
 ![User Open Chat Storyboard](design/User%20Open%20Chat.drawio.png)
 
-Shows channel chat, group theme context, image messaging and room presence.
+Shows channel chat, group theme context, image messaging and room presence. The implemented interface also provides a live typing indicator and accessible live status updates.
 
 ## 14.9 Group Admin - Groups**
 
@@ -972,7 +765,7 @@ Shows system-level Super Admin navigation.
 
 ![Super Admin - Audit Log Storyboard](design/Superadmin%20Audit%20Log.drawio.png)
 
-Shows persistent audit records with action/type and date filtering.
+Shows persistent audit records with action/type and date filtering. The implemented interface additionally paginates records and allows 10, 25 or 50 entries per page.
 
 ## 14.15 Super Admin - Channels**
 
@@ -1002,6 +795,10 @@ Shows how the interface adapts between desktop and smaller displays.
 
 
 
+
+
+
+
 # 15. UI/UX, Usability and Accessibility**
 
 Fabulari uses consistent branding, a persistent light navigation bar, Bootstrap-based responsive layouts, role-aware controls, clear headings/form labels, readable typography, understandable errors and useful empty/status states.
@@ -1010,13 +807,31 @@ The interface hides actions that are irrelevant to the current role. Group-speci
 
 Status information is surfaced visually where useful, including request states, Group Admin indicators and system-ban state.
 
-The chat interface combines channel selection, group/theme context, message history, sender avatars, online presence, image input and automatic scrolling without requiring separate pages for each chat action.
+The chat interface combines channel selection, group/theme context, message history, sender avatars, online presence, image input, automatic scrolling and live typing status without requiring separate pages for each chat action. Chat controls use associated labels, semantic `main`/`section`/`article`/`aside` structure, useful alternative text and ARIA live regions for dynamic messages, errors, presence and typing state. Keyboard focus is made more visible with `:focus-visible` styling.
+
+Subtle entrance animations are used for the chat page, cards, new messages, images, attachments and presence changes. A `prefers-reduced-motion` media query disables meaningful motion for users who request reduced motion.
+
+The Audit Log uses a responsive table, labelled filters, accessible pagination controls and live page/result information. Pagination limits rendered records to 10, 25 or 50 entries per page.
 
 The responsive design adapts the main interface for desktop and smaller displays.
 
 ---
 
-# 16. Comments and Naming**
+# 16. Creativity, Complexity and Scalability
+
+Fabulari extends the required chat functionality with additional real-time, usability and efficiency features. Angular signals are used throughout the application, while the Audit Log uses both `signal()` and `computed()` state for reactive pagination calculations.
+
+The real-time chat includes an additional Socket.IO typing workflow alongside message broadcasting and presence. Typing state is temporary rather than stored in MongoDB, preventing unnecessary persistent writes for short-lived UI state.
+
+The interface includes subtle animations for messages, cards, images, attachments and presence changes, while `prefers-reduced-motion` provides an accessibility-aware alternative. Chat and Audit Log screens also include semantic HTML, associated labels, ARIA live/status regions and visible keyboard focus behaviour.
+
+For larger datasets, the Audit Log limits DOM rendering through client-side pagination, and MongoDB indexes support frequently used lookup paths and chronological channel-message retrieval. The current Audit Log still retrieves the full audit array from the API, so this is a rendering optimisation rather than full server-side pagination. For substantially larger production data, the next step would be MongoDB cursor or `skip()`/`limit()` pagination and targeted document updates instead of whole-collection persistence.
+
+These additions improve real-time UX, accessibility, maintainability and performance while preserving the existing tested assignment workflows.
+
+---
+
+# 17. Comments and Naming**
 
 The project uses descriptive component, service, variable and function names with consistent formatting and indentation. File and function names describe their purpose rather than relying on unclear abbreviations.
 
@@ -1026,10 +841,10 @@ Comments document functions and important or non-obvious behaviour. Frontend Ang
 
 ---
 
-# 17. Final Implementation Summary**
+# 18. Final Implementation Summary**
 
 Fabulari is implemented as a persistent role-based community chat application using Angular, Node.js/Express, native MongoDB and Socket.IO.
 
-The completed system integrates authentication, groups, age-controlled membership, channels, Group Admin management, profiles/profile images, request workflows, controlled user/group deletion, reports, group and permanent system bans, audit logging, inherited themes and real-time room-isolated text/image chat with avatars, presence and join/leave notifications.
+The completed system integrates authentication, groups, age-controlled membership, channels, Group Admin management, profiles/profile images, request workflows, controlled user/group deletion, reports, group and permanent system bans, audit logging, inherited themes and real-time room-isolated text/image chat with avatars, presence, join/leave notifications and typing indicators. The final interface also includes accessibility-aware animations, semantic/ARIA improvements, signal-based audit pagination and MongoDB indexes for common lookup paths.
 
-The final automated regression run passes **31/31 tests** with **0 failures**: 19 Angular frontend tests, 9 Node/Express API tests and 3 Playwright end-to-end tests.
+The final automated regression run passes ****31/31 tests** with ****0 failures**: 19 Angular frontend tests, 9 Node/Express API tests and 3 Playwright end-to-end tests.
