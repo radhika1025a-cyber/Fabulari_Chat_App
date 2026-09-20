@@ -2,7 +2,8 @@ import {
   Component,
   OnInit,
   inject,
-  signal
+  signal,
+  computed
 } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
@@ -27,12 +28,56 @@ export class AuditLog implements OnInit {
   filteredLogs =
     signal<any[]>([]);
 
+  currentPage =
+    signal(1);
+
+  pageSize =
+    signal(10);
+
   actionFilter = '';
 
   dateFilter = '';
 
   private dataService =
     inject(DataService);
+
+
+  // CALCULATE THE NUMBER OF PAGES NEEDED
+  totalPages =
+    computed(() => {
+
+      return Math.max(
+        1,
+        Math.ceil(
+          this.filteredLogs().length /
+          this.pageSize()
+        )
+      );
+
+    });
+
+
+  // RETURN ONLY THE AUDIT LOGS FOR THE CURRENT PAGE
+  paginatedLogs =
+    computed(() => {
+
+      const start =
+        (
+          this.currentPage() - 1
+        ) *
+        this.pageSize();
+
+      const end =
+        start +
+        this.pageSize();
+
+      return this.filteredLogs()
+        .slice(
+          start,
+          end
+        );
+
+    });
 
 
   // LOAD AUDIT LOGS WHEN THE COMPONENT STARTS
@@ -57,6 +102,8 @@ export class AuditLog implements OnInit {
           this.filteredLogs.set(
             logs
           );
+
+          this.currentPage.set(1);
 
         }
 
@@ -101,6 +148,8 @@ export class AuditLog implements OnInit {
       result
     );
 
+    this.currentPage.set(1);
+
   }
 
 
@@ -114,6 +163,8 @@ export class AuditLog implements OnInit {
     this.filteredLogs.set(
       this.logs()
     );
+
+    this.currentPage.set(1);
 
   }
 
@@ -129,6 +180,49 @@ export class AuditLog implements OnInit {
         )
       )
     ];
+
+  }
+
+
+  // MOVE TO THE PREVIOUS PAGE
+  previousPage() {
+
+    if (
+      this.currentPage() > 1
+    ) {
+
+      this.currentPage.update(
+        page =>
+          page - 1
+      );
+
+    }
+
+  }
+
+
+  // MOVE TO THE NEXT PAGE
+  nextPage() {
+
+    if (
+      this.currentPage() <
+      this.totalPages()
+    ) {
+
+      this.currentPage.update(
+        page =>
+          page + 1
+      );
+
+    }
+
+  }
+
+
+  // CHANGE HOW MANY LOGS ARE SHOWN ON EACH PAGE
+  changePageSize() {
+
+    this.currentPage.set(1);
 
   }
 

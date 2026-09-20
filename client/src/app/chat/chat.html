@@ -1,14 +1,24 @@
 <app-navbar />
 
-<div class="container py-4">
+<main class="container py-4 chat-page">
 
-  <h2>Chat</h2>
+  <h1 class="h2">Chat</h1>
 
   @if(channels().length > 0){
 
-    <div class="mb-3 mt-4">
+    <section
+      class="mb-3 mt-4"
+      aria-labelledby="channel-selection-heading">
 
-      <label for="channel" class="form-label">
+      <h2
+        id="channel-selection-heading"
+        class="visually-hidden">
+        Channel selection
+      </h2>
+
+      <label
+        for="channel"
+        class="form-label">
         Channel
       </label>
 
@@ -17,7 +27,8 @@
         name="channel"
         class="form-select"
         [(ngModel)]="selectedChannelId"
-        (change)="joinSelectedChannel()">
+        (change)="joinSelectedChannel()"
+        aria-label="Select chat channel">
 
         @for(
           channel of channels();
@@ -35,7 +46,9 @@
 
       @if(getSelectedGroupName()){
 
-        <div class="mt-2">
+        <div
+          class="mt-2 group-information"
+          aria-live="polite">
 
           <small class="text-muted">
             Group: {{ getSelectedGroupName() }}
@@ -44,26 +57,33 @@
           <span
             class="ms-2 d-inline-block rounded-circle"
             [style.background-color]="getChannelTheme()"
-            style="width: 14px; height: 14px;">
+            style="width: 14px; height: 14px;"
+            aria-hidden="true">
           </span>
 
         </div>
 
       }
 
-    </div>
+    </section>
 
 
     <div class="row g-4">
 
-      <div class="col-md-9">
+      <section
+        class="col-md-9"
+        aria-labelledby="channel-chat-heading">
 
         <div
-          class="card shadow-sm"
+          class="card shadow-sm chat-card"
           [style.border-top]="'5px solid ' + getChannelTheme()">
 
           <div class="card-header">
-            <strong>Channel Chat</strong>
+
+            <strong id="channel-chat-heading">
+              Channel Chat
+            </strong>
+
           </div>
 
 
@@ -71,7 +91,11 @@
 
             <div
               #chatBox
-              class="border rounded p-3 mb-3 chat-box">
+              class="border rounded p-3 mb-3 chat-box"
+              role="log"
+              aria-live="polite"
+              aria-relevant="additions"
+              aria-label="Channel messages">
 
               @for(
                 chatMessage of messages();
@@ -80,21 +104,28 @@
 
                 @if(chatMessage.system){
 
-                  <div class="text-muted text-center small system-message">
+                  <div
+                    class="text-muted text-center small system-message">
+
                     {{ chatMessage.message }}
+
                   </div>
 
                 } @else {
 
-                  <div class="message-row">
+                  <article
+                    class="message-row"
+                    [attr.aria-label]="'Message from ' + chatMessage.username">
 
-                    <div class="message-avatar">
+                    <div
+                      class="message-avatar"
+                      aria-hidden="true">
 
                       @if(chatMessage.profileImage){
 
                         <img
                           [src]="chatMessage.profileImage"
-                          [alt]="chatMessage.username + ' profile image'"
+                          alt=""
                           class="chat-profile-image"
                         />
 
@@ -163,7 +194,7 @@
 
                           <img
                             [src]="chatMessage.image"
-                            alt="Chat image"
+                            [alt]="'Image sent by ' + chatMessage.username"
                             class="chat-message-image rounded"
                             (load)="scrollToBottom()"
                           />
@@ -174,7 +205,7 @@
 
                     </div>
 
-                  </div>
+                  </article>
 
                 }
 
@@ -189,7 +220,9 @@
             </div>
 
 
-            <form (ngSubmit)="sendMessage()">
+            <form
+              (ngSubmit)="sendMessage()"
+              aria-label="Send chat message">
 
               <div class="mb-3">
 
@@ -199,6 +232,7 @@
                   accept="image/*"
                   class="d-none"
                   (change)="selectImage($event)"
+                  aria-describedby="imageHelp"
                 />
 
 
@@ -211,13 +245,25 @@
                 </label>
 
 
+                <div
+                  id="imageHelp"
+                  class="form-text">
+                  Image files up to 3 MB.
+                </div>
+
+
                 @if(image(); as selectedImage){
 
-                  <div class="image-attached mt-3">
+                  <div
+                    class="image-attached mt-3"
+                    role="status"
+                    aria-live="polite">
 
                     <div class="image-attached-header">
 
-                      <span class="image-status-icon">
+                      <span
+                        class="image-status-icon"
+                        aria-hidden="true">
                         ✓
                       </span>
 
@@ -230,7 +276,7 @@
 
                     <img
                       [src]="selectedImage"
-                      alt="Selected image preview"
+                      alt="Preview of selected chat image"
                       class="selected-chat-image rounded mt-2"
                     />
 
@@ -247,7 +293,9 @@
                 @if(imageError()){
 
                   <div
-                    class="alert alert-danger py-2 mt-2 mb-0">
+                    class="alert alert-danger py-2 mt-2 mb-0"
+                    role="alert"
+                    aria-live="assertive">
 
                     {{ imageError() }}
 
@@ -259,7 +307,9 @@
                 @if(chatError()){
 
                   <div
-                    class="alert alert-danger py-2 mt-2 mb-0">
+                    class="alert alert-danger py-2 mt-2 mb-0"
+                    role="alert"
+                    aria-live="assertive">
 
                     {{ chatError() }}
 
@@ -270,20 +320,54 @@
               </div>
 
 
+              @if(typingUsers().length > 0){
+
+                <div
+                  class="typing-indicator mb-2"
+                  role="status"
+                  aria-live="polite">
+
+                  @if(typingUsers().length === 1){
+
+                    {{ typingUsers()[0] }} is typing...
+
+                  } @else {
+
+                    {{ typingUsers().join(', ') }} are typing...
+
+                  }
+
+                </div>
+
+              }
+
+
               <div class="input-group">
 
+                <label
+                  for="messageInput"
+                  class="visually-hidden">
+                  Message
+                </label>
+
                 <input
+                  id="messageInput"
                   type="text"
                   class="form-control"
                   placeholder="Type a message..."
                   [(ngModel)]="message"
+                  (ngModelChange)="onTyping()"
                   name="message"
+                  autocomplete="off"
+                  aria-label="Chat message"
                 />
 
 
                 <button
                   type="submit"
-                  class="btn btn-primary">
+                  class="btn btn-primary"
+                  [disabled]="!message.trim() && !image()"
+                  aria-label="Send message">
 
                   Send
 
@@ -297,21 +381,29 @@
 
         </div>
 
-      </div>
+      </section>
 
 
-      <div class="col-md-3">
+      <aside
+        class="col-md-3"
+        aria-labelledby="online-users-heading">
 
         <div
           class="card shadow-sm online-card"
           [style.border-top]="'5px solid ' + getChannelTheme()">
 
           <div class="card-header">
-            <strong>Online</strong>
+
+            <strong id="online-users-heading">
+              Online
+            </strong>
+
           </div>
 
 
-          <div class="card-body">
+          <div
+            class="card-body"
+            aria-live="polite">
 
             @for(
               channelUser of channelUsers();
@@ -320,7 +412,10 @@
 
               <div class="online-user">
 
-                <span class="online-dot"></span>
+                <span
+                  class="online-dot"
+                  aria-hidden="true">
+                </span>
 
                 {{ channelUser }}
 
@@ -338,16 +433,20 @@
 
         </div>
 
-      </div>
+      </aside>
 
     </div>
 
   } @else {
 
-    <div class="alert alert-info mt-4">
+    <div
+      class="alert alert-info mt-4"
+      role="status">
+
       You are not a member of any channels yet.
+
     </div>
 
   }
 
-</div>
+</main>

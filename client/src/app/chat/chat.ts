@@ -69,6 +69,14 @@ export class Chat implements OnInit {
   chatError =
     this.socketService.chatError;
 
+  typingUsers =
+    this.socketService.typingUsers;
+
+
+  private typingTimeout:
+    ReturnType<typeof setTimeout> | null =
+    null;
+
 
   constructor() {
 
@@ -195,8 +203,10 @@ export class Chat implements OnInit {
     const element =
       this.chatBox.nativeElement;
 
-    element.scrollTop =
-      element.scrollHeight;
+    element.scrollTo({
+      top: element.scrollHeight,
+      behavior: 'smooth'
+    });
 
   }
 
@@ -272,6 +282,19 @@ export class Chat implements OnInit {
     ) {
       return;
     }
+
+
+    if (this.typingTimeout) {
+
+      clearTimeout(
+        this.typingTimeout
+      );
+
+      this.typingTimeout =
+        null;
+
+    }
+
 
     this.socketService
       .joinChannel(
@@ -368,6 +391,62 @@ export class Chat implements OnInit {
   }
 
 
+  // SEND TEMPORARY TYPING STATUS TO OTHER USERS
+  onTyping() {
+
+    if (
+      this.selectedChannelId === null ||
+      !this.user?.username
+    ) {
+      return;
+    }
+
+
+    this.socketService
+      .sendTyping(
+        this.selectedChannelId,
+        this.user.username,
+        true
+      );
+
+
+    if (this.typingTimeout) {
+
+      clearTimeout(
+        this.typingTimeout
+      );
+
+    }
+
+
+    this.typingTimeout =
+      setTimeout(
+        () => {
+
+          if (
+            this.selectedChannelId !== null
+          ) {
+
+            this.socketService
+              .sendTyping(
+                this.selectedChannelId,
+                this.user.username,
+                false
+              );
+
+          }
+
+
+          this.typingTimeout =
+            null;
+
+        },
+        1200
+      );
+
+  }
+
+
   // SEND A TEXT OR IMAGE MESSAGE TO THE SELECTED CHANNEL
   sendMessage() {
 
@@ -393,6 +472,26 @@ export class Chat implements OnInit {
         this.user.id,
         selectedImage
       );
+
+
+    this.socketService
+      .sendTyping(
+        this.selectedChannelId,
+        this.user.username,
+        false
+      );
+
+
+    if (this.typingTimeout) {
+
+      clearTimeout(
+        this.typingTimeout
+      );
+
+      this.typingTimeout =
+        null;
+
+    }
 
 
     this.message = '';

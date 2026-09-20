@@ -16,7 +16,6 @@ app.use(cors());
 
 
 // ALLOW IMAGE DATA IN REST REQUESTS
-
 app.use(
   express.json({
     limit: '5mb'
@@ -39,13 +38,11 @@ app.get('/', (req, res) => {
 
 
 // CREATE HTTP SERVER
-
 const server =
   http.createServer(app);
 
 
 // CREATE SOCKET.IO SERVER
-
 const io =
   new Server(server, {
 
@@ -67,8 +64,48 @@ const io =
   });
 
 
-// SOCKET CONNECTION
+// SEND THE CURRENT TYPING USERS FOR A CHANNEL
+async function sendTypingUsers(
+  channelId
+) {
 
+  const roomId =
+    String(channelId);
+
+  const sockets =
+    await io
+      .in(roomId)
+      .fetchSockets();
+
+  const typingUsers =
+    sockets
+      .filter(
+        currentSocket =>
+          currentSocket
+            .data
+            .isTyping === true
+      )
+      .map(
+        currentSocket =>
+          currentSocket
+            .data
+            .username
+      )
+      .filter(
+        username =>
+          username
+      );
+
+  io.to(roomId)
+    .emit(
+      'typing users',
+      typingUsers
+    );
+
+}
+
+
+// SOCKET CONNECTION
 io.on(
   'connection',
   (socket) => {
@@ -79,7 +116,6 @@ io.on(
 
 
     // JOIN A CHANNEL ROOM
-
     socket.on(
       'join channel',
       async (data) => {
@@ -104,6 +140,9 @@ io.on(
         socket.data.username =
           username;
 
+        socket.data.isTyping =
+          false;
+
 
         console.log(
           username,
@@ -113,7 +152,6 @@ io.on(
 
 
         // LOAD SAVED MESSAGES
-
         const savedMessages =
           await getDB()
             .collection(
@@ -131,7 +169,6 @@ io.on(
 
         // ADD CURRENT PROFILE IMAGE
         // TO EACH SAVED MESSAGE
-
         const messages =
           await Promise.all(
 
@@ -174,7 +211,6 @@ io.on(
 
 
         // TELL OTHER USERS SOMEONE JOINED
-
         socket
           .to(
             String(channelId)
@@ -187,7 +223,6 @@ io.on(
 
 
         // SEND CURRENT USERS IN CHANNEL
-
         const sockets =
           await io
             .in(
@@ -217,12 +252,46 @@ io.on(
           users
         );
 
+
+        await sendTypingUsers(
+          channelId
+        );
+
+      }
+    );
+
+
+    // RECEIVE AND BROADCAST TYPING STATUS
+    socket.on(
+      'typing',
+      async (data) => {
+
+        const channelId =
+          Number(
+            data.channelId
+          );
+
+        if (
+          socket.data.channelId !==
+          channelId
+        ) {
+          return;
+        }
+
+
+        socket.data.isTyping =
+          data.isTyping === true;
+
+
+        await sendTypingUsers(
+          channelId
+        );
+
       }
     );
 
 
     // LEAVE A CHANNEL ROOM
-
     socket.on(
       'leave channel',
       async (channelId) => {
@@ -234,6 +303,10 @@ io.on(
 
         const username =
           socket.data.username;
+
+
+        socket.data.isTyping =
+          false;
 
 
         socket.leave(
@@ -288,19 +361,33 @@ io.on(
           users
         );
 
+
+        await sendTypingUsers(
+          channelId
+        );
+
       }
     );
 
 
     // SEND MESSAGE TO ONE CHANNEL
-
     socket.on(
       'chat message',
       async (data) => {
 
 
-        // VALIDATE CHAT IMAGE
+        // STOP TYPING STATUS WHEN A MESSAGE IS SENT
+        socket.data.isTyping =
+          false;
 
+        await sendTypingUsers(
+          Number(
+            data.channelId
+          )
+        );
+
+
+        // VALIDATE CHAT IMAGE
         if (data.image) {
 
           if (
@@ -417,7 +504,6 @@ io.on(
 
 
         // LOAD CURRENT USER PROFILE IMAGE
-
         const user =
           await getDB()
             .collection(
@@ -489,7 +575,6 @@ io.on(
 
 
     // DISCONNECT
-
     socket.on(
       'disconnect',
       async () => {
@@ -510,6 +595,10 @@ io.on(
             String(
               channelId
             );
+
+
+          socket.data.isTyping =
+            false;
 
 
           socket
@@ -548,6 +637,11 @@ io.on(
             users
           );
 
+
+          await sendTypingUsers(
+            channelId
+          );
+
         }
 
 
@@ -563,7 +657,6 @@ io.on(
 
 
 // START SERVER
-
 async function startServer() {
 
   try {

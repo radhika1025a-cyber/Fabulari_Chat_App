@@ -1,7 +1,17 @@
+.chat-page {
+  animation: pageEnter 0.35s ease-out;
+}
+
+.chat-card,
+.online-card {
+  animation: cardEnter 0.4s ease-out;
+}
+
 .chat-box {
   height: 340px;
   overflow-y: auto;
   scroll-padding-top: 16px;
+  scroll-behavior: smooth;
 }
 
 .message-row {
@@ -9,6 +19,7 @@
   align-items: flex-start;
   gap: 12px;
   padding: 10px 4px;
+  animation: messageEnter 0.25s ease-out;
 }
 
 .message-row + .message-row {
@@ -50,6 +61,7 @@
   max-width: 100%;
   object-fit: contain;
   display: block;
+  animation: imageEnter 0.3s ease-out;
 }
 
 .image-attached {
@@ -58,6 +70,7 @@
   border: 1px solid #badbcc;
   border-radius: 8px;
   background-color: #d1e7dd;
+  animation: attachmentEnter 0.25s ease-out;
 }
 
 .image-attached-header {
@@ -88,6 +101,7 @@
 
 .system-message {
   padding: 8px 0;
+  animation: messageEnter 0.25s ease-out;
 }
 
 .online-user {
@@ -95,6 +109,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;
+  animation: presenceEnter 0.25s ease-out;
 }
 
 .online-user:last-child {
@@ -108,6 +123,116 @@
   background-color: #198754;
   flex-shrink: 0;
 }
+
+.typing-indicator {
+  min-height: 20px;
+  font-size: 0.875rem;
+  font-style: italic;
+  color: #6c757d;
+  animation: typingEnter 0.2s ease-out;
+}
+
+.form-control:focus,
+.form-select:focus,
+.btn:focus-visible {
+  outline: 3px solid rgba(13, 110, 253, 0.25);
+  outline-offset: 2px;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes messageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes imageEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes attachmentEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes presenceEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes typingEnter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+
+/* RESPECT USERS WHO REQUEST REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+}
+
 
 @media (max-width: 767px) {
 

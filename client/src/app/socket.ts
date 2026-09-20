@@ -24,6 +24,9 @@ export class SocketService {
   channelUsers =
     signal<string[]>([]);
 
+  typingUsers =
+    signal<string[]>([]);
+
   chatError =
     signal('');
 
@@ -35,7 +38,6 @@ export class SocketService {
 
 
     // LOAD SAVED CHAT HISTORY
-
     this.socket.on(
       'chat history',
       (messages: any[]) => {
@@ -49,7 +51,6 @@ export class SocketService {
 
 
     // RECEIVE NEW MESSAGE
-
     this.socket.on(
       'chat message',
       (message: any) => {
@@ -66,7 +67,6 @@ export class SocketService {
 
 
     // RECEIVE SYSTEM MESSAGE
-
     this.socket.on(
       'system message',
       (message: string) => {
@@ -86,7 +86,6 @@ export class SocketService {
 
 
     // RECEIVE CURRENT USERS
-
     this.socket.on(
       'channel users',
       (users: string[]) => {
@@ -99,8 +98,20 @@ export class SocketService {
     );
 
 
-    // RECEIVE CHAT ERROR
+    // RECEIVE USERS WHO ARE CURRENTLY TYPING
+    this.socket.on(
+      'typing users',
+      (users: string[]) => {
 
+        this.typingUsers.set(
+          users
+        );
+
+      }
+    );
+
+
+    // RECEIVE CHAT ERROR
     this.socket.on(
       'chat error',
       (message: string) => {
@@ -140,6 +151,8 @@ export class SocketService {
 
     this.channelUsers.set([]);
 
+    this.typingUsers.set([]);
+
     this.chatError.set('');
 
 
@@ -148,6 +161,25 @@ export class SocketService {
       {
         channelId,
         username
+      }
+    );
+
+  }
+
+
+  // TELL OTHER USERS WHETHER THE CURRENT USER IS TYPING
+  sendTyping(
+    channelId: number,
+    username: string,
+    isTyping: boolean
+  ) {
+
+    this.socket.emit(
+      'typing',
+      {
+        channelId,
+        username,
+        isTyping
       }
     );
 
