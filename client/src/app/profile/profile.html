@@ -8,7 +8,6 @@
       Profile
     </h2>
 
-
     @if(
       user &&
       !editing
@@ -228,21 +227,13 @@
 
           <p>
             <strong>Groups:</strong>
-
-            {{
-              user.groups.join(', ')
-              || 'None'
-            }}
+            {{ getUserGroupNames() }}
           </p>
 
 
           <p>
             <strong>Channels:</strong>
-
-            {{
-              user.channels.join(', ')
-              || 'None'
-            }}
+            {{ getUserChannelNames() }}
           </p>
 
         }

@@ -1,21 +1,24 @@
 <app-navbar />
 
-<div class="container py-4">
+<main class="container py-4">
 
-  <h2>
+  <h1 class="h2">
     Audit Log
-  </h2>
+  </h1>
 
 
   <div class="card shadow-sm mt-4">
 
     <div class="card-body">
 
-      <div class="row mb-4">
+      <section
+        class="row mb-4"
+        aria-label="Audit log filters">
 
         <div class="col-md-4">
 
           <label
+            for="actionFilter"
             class="form-label">
 
             Action
@@ -23,6 +26,7 @@
           </label>
 
           <select
+            id="actionFilter"
             class="form-select"
             [(ngModel)]="actionFilter"
             (change)="applyFilters()">
@@ -54,6 +58,7 @@
         <div class="col-md-4">
 
           <label
+            for="dateFilter"
             class="form-label">
 
             Date
@@ -61,6 +66,7 @@
           </label>
 
           <input
+            id="dateFilter"
             type="date"
             class="form-control"
             [(ngModel)]="dateFilter"
@@ -73,6 +79,7 @@
         <div class="col-md-4 d-flex align-items-end">
 
           <button
+            type="button"
             class="btn btn-outline-secondary"
             (click)="clearFilters()">
 
@@ -82,77 +89,179 @@
 
         </div>
 
+      </section>
+
+
+      <div
+        class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+
+        <div
+          class="text-muted"
+          aria-live="polite">
+
+          {{ filteredLogs().length }}
+          audit log entries found
+
+        </div>
+
+
+        <div class="d-flex align-items-center gap-2">
+
+          <label
+            for="pageSize"
+            class="form-label mb-0">
+
+            Show
+
+          </label>
+
+          <select
+            id="pageSize"
+            class="form-select form-select-sm"
+            style="width: auto;"
+            [ngModel]="pageSize()"
+            (ngModelChange)="pageSize.set(+$event); changePageSize()"
+            aria-label="Number of audit log entries per page">
+
+            <option [ngValue]="10">
+              10
+            </option>
+
+            <option [ngValue]="25">
+              25
+            </option>
+
+            <option [ngValue]="50">
+              50
+            </option>
+
+          </select>
+
+          <span class="text-muted">
+            per page
+          </span>
+
+        </div>
+
       </div>
 
 
-      <table class="table">
+      <div class="table-responsive">
 
-        <thead>
+        <table class="table">
 
-          <tr>
-
-            <th>
-              Date
-            </th>
-
-            <th>
-              Action
-            </th>
-
-            <th>
-              Details
-            </th>
-
-          </tr>
-
-        </thead>
-
-
-        <tbody>
-
-          @for(
-            log of filteredLogs();
-            track log.id
-          ){
+          <thead>
 
             <tr>
 
-              <td>
-                {{ log.date }}
-              </td>
+              <th scope="col">
+                Date
+              </th>
 
-              <td>
-                {{ log.action }}
-              </td>
+              <th scope="col">
+                Action
+              </th>
 
-              <td>
-                {{ log.details }}
-              </td>
-
-            </tr>
-
-          } @empty {
-
-            <tr>
-
-              <td
-                colspan="3"
-                class="text-muted">
-
-                No audit log entries found.
-
-              </td>
+              <th scope="col">
+                Details
+              </th>
 
             </tr>
 
-          }
+          </thead>
 
-        </tbody>
 
-      </table>
+          <tbody>
+
+            @for(
+              log of paginatedLogs();
+              track log.id
+            ){
+
+              <tr>
+
+                <td>
+                  {{ log.date }}
+                </td>
+
+                <td>
+                  {{ log.action }}
+                </td>
+
+                <td>
+                  {{ log.details }}
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td
+                  colspan="3"
+                  class="text-muted">
+
+                  No audit log entries found.
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      @if(filteredLogs().length > 0){
+
+        <nav
+          class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3"
+          aria-label="Audit log pagination">
+
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-sm"
+            (click)="previousPage()"
+            [disabled]="currentPage() === 1">
+
+            Previous
+
+          </button>
+
+
+          <span
+            class="text-muted"
+            aria-live="polite">
+
+            Page
+            {{ currentPage() }}
+            of
+            {{ totalPages() }}
+
+          </span>
+
+
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-sm"
+            (click)="nextPage()"
+            [disabled]="currentPage() === totalPages()">
+
+            Next
+
+          </button>
+
+        </nav>
+
+      }
 
     </div>
 
   </div>
 
-</div>
+</main>

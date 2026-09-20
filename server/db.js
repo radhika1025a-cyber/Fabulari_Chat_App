@@ -15,7 +15,52 @@ async function connectDB() {
 
   db = client.db('fabulari');
 
-  console.log('Connected to MongoDB');
+
+  // CREATE INDEXES FOR COMMON DATABASE LOOKUPS
+
+  await Promise.all([
+
+    db.collection('users')
+      .createIndex({
+        id: 1
+      }),
+
+    db.collection('users')
+      .createIndex({
+        username: 1
+      }),
+
+    db.collection('groups')
+      .createIndex({
+        id: 1
+      }),
+
+    db.collection('channels')
+      .createIndex({
+        id: 1
+      }),
+
+    db.collection('channels')
+      .createIndex({
+        groupId: 1
+      }),
+
+    db.collection('messages')
+      .createIndex({
+        channelId: 1,
+        createdAt: 1
+      })
+
+  ]);
+
+
+  console.log(
+    'Connected to MongoDB'
+  );
+
+  console.log(
+    'MongoDB indexes ready'
+  );
 
 }
 

@@ -35,10 +35,11 @@ export class Chat implements OnInit {
 
   message = '';
 
-  image:
-    string | null = null;
+  image =
+    signal<string | null>(null);
 
-  imageError = '';
+  imageError =
+    signal('');
 
   channels =
     signal<any[]>([]);
@@ -68,6 +69,14 @@ export class Chat implements OnInit {
   chatError =
     this.socketService.chatError;
 
+  typingUsers =
+    this.socketService.typingUsers;
+
+
+  private typingTimeout:
+    ReturnType<typeof setTimeout> | null =
+    null;
+
 
   constructor() {
 
@@ -83,7 +92,6 @@ export class Chat implements OnInit {
 
 
     // SCROLL WHEN ANY NEW MESSAGE ARRIVES
-
     effect(() => {
 
       this.messages();
@@ -195,8 +203,10 @@ export class Chat implements OnInit {
     const element =
       this.chatBox.nativeElement;
 
-    element.scrollTop =
-      element.scrollHeight;
+    element.scrollTo({
+      top: element.scrollHeight,
+      behavior: 'smooth'
+    });
 
   }
 
@@ -273,6 +283,19 @@ export class Chat implements OnInit {
       return;
     }
 
+
+    if (this.typingTimeout) {
+
+      clearTimeout(
+        this.typingTimeout
+      );
+
+      this.typingTimeout =
+        null;
+
+    }
+
+
     this.socketService
       .joinChannel(
         this.selectedChannelId,
@@ -285,7 +308,7 @@ export class Chat implements OnInit {
   // VALIDATE AND CONVERT A SELECTED IMAGE TO BASE64
   selectImage(event: Event) {
 
-    this.imageError = '';
+    this.imageError.set('');
 
     const input =
       event.target as HTMLInputElement;
@@ -303,10 +326,11 @@ export class Chat implements OnInit {
       !file.type.startsWith('image/')
     ) {
 
-      this.image = null;
+      this.image.set(null);
 
-      this.imageError =
-        'Please select an image file.';
+      this.imageError.set(
+        'Please select an image file.'
+      );
 
       input.value = '';
 
@@ -323,10 +347,11 @@ export class Chat implements OnInit {
       file.size > maxSize
     ) {
 
-      this.image = null;
+      this.image.set(null);
 
-      this.imageError =
-        'Image must be 3 MB or smaller.';
+      this.imageError.set(
+        'Image must be 3 MB or smaller.'
+      );
 
       input.value = '';
 
@@ -341,13 +366,83 @@ export class Chat implements OnInit {
 
     reader.onload = () => {
 
-      this.image =
-        reader.result as string;
+      this.image.set(
+        reader.result as string
+      );
+
+    };
+
+
+    reader.onerror = () => {
+
+      this.image.set(null);
+
+      this.imageError.set(
+        'Unable to load the selected image.'
+      );
+
+      input.value = '';
 
     };
 
 
     reader.readAsDataURL(file);
+
+  }
+
+
+  // SEND TEMPORARY TYPING STATUS TO OTHER USERS
+  onTyping() {
+
+    if (
+      this.selectedChannelId === null ||
+      !this.user?.username
+    ) {
+      return;
+    }
+
+
+    this.socketService
+      .sendTyping(
+        this.selectedChannelId,
+        this.user.username,
+        true
+      );
+
+
+    if (this.typingTimeout) {
+
+      clearTimeout(
+        this.typingTimeout
+      );
+
+    }
+
+
+    this.typingTimeout =
+      setTimeout(
+        () => {
+
+          if (
+            this.selectedChannelId !== null
+          ) {
+
+            this.socketService
+              .sendTyping(
+                this.selectedChannelId,
+                this.user.username,
+                false
+              );
+
+          }
+
+
+          this.typingTimeout =
+            null;
+
+        },
+        1200
+      );
 
   }
 
@@ -358,8 +453,11 @@ export class Chat implements OnInit {
     const message =
       this.message.trim();
 
+    const selectedImage =
+      this.image();
+
     if (
-      (!message && !this.image) ||
+      (!message && !selectedImage) ||
       this.selectedChannelId === null
     ) {
       return;
@@ -372,15 +470,35 @@ export class Chat implements OnInit {
         message,
         this.user.username,
         this.user.id,
-        this.image
+        selectedImage
       );
+
+
+    this.socketService
+      .sendTyping(
+        this.selectedChannelId,
+        this.user.username,
+        false
+      );
+
+
+    if (this.typingTimeout) {
+
+      clearTimeout(
+        this.typingTimeout
+      );
+
+      this.typingTimeout =
+        null;
+
+    }
 
 
     this.message = '';
 
-    this.image = null;
+    this.image.set(null);
 
-    this.imageError = '';
+    this.imageError.set('');
 
   }
 

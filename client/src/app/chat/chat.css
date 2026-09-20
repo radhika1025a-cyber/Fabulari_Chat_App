@@ -1,12 +1,29 @@
+.chat-page {
+  animation: pageEnter 0.35s ease-out;
+}
+
+.chat-card,
+.online-card {
+  animation: cardEnter 0.4s ease-out;
+}
+
 .chat-box {
-  height: 300px;
+  height: 340px;
   overflow-y: auto;
+  scroll-padding-top: 16px;
+  scroll-behavior: smooth;
 }
 
 .message-row {
   display: flex;
   align-items: flex-start;
   gap: 12px;
+  padding: 10px 4px;
+  animation: messageEnter 0.25s ease-out;
+}
+
+.message-row + .message-row {
+  border-top: 1px solid #f1f1f1;
 }
 
 .message-avatar {
@@ -29,9 +46,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-
   background-color: #e9ecef;
-
   font-weight: 600;
   font-size: 18px;
 }
@@ -45,10 +60,188 @@
   max-height: 250px;
   max-width: 100%;
   object-fit: contain;
+  display: block;
+  animation: imageEnter 0.3s ease-out;
+}
+
+.image-attached {
+  max-width: 350px;
+  padding: 12px;
+  border: 1px solid #badbcc;
+  border-radius: 8px;
+  background-color: #d1e7dd;
+  animation: attachmentEnter 0.25s ease-out;
+}
+
+.image-attached-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0f5132;
+}
+
+.image-status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: #198754;
+  color: white;
+  font-weight: bold;
 }
 
 .selected-chat-image {
   max-height: 150px;
   max-width: 100%;
   object-fit: contain;
+  display: block;
+}
+
+.system-message {
+  padding: 8px 0;
+  animation: messageEnter 0.25s ease-out;
+}
+
+.online-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  animation: presenceEnter 0.25s ease-out;
+}
+
+.online-user:last-child {
+  margin-bottom: 0;
+}
+
+.online-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: #198754;
+  flex-shrink: 0;
+}
+
+.typing-indicator {
+  min-height: 20px;
+  font-size: 0.875rem;
+  font-style: italic;
+  color: #6c757d;
+  animation: typingEnter 0.2s ease-out;
+}
+
+.form-control:focus,
+.form-select:focus,
+.btn:focus-visible {
+  outline: 3px solid rgba(13, 110, 253, 0.25);
+  outline-offset: 2px;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes messageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes imageEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes attachmentEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes presenceEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes typingEnter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+
+/* RESPECT USERS WHO REQUEST REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+}
+
+
+@media (max-width: 767px) {
+
+  .online-card {
+    margin-top: 4px;
+  }
+
+  .chat-box {
+    height: 300px;
+  }
+
 }
