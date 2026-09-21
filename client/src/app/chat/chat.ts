@@ -69,8 +69,13 @@ export class Chat implements OnInit {
   chatError =
     this.socketService.chatError;
 
-  typingUsers =
-    this.socketService.typingUsers;
+  typingUsers = () =>
+  this.socketService
+    .typingUsers()
+    .filter(
+      username =>
+        username !== this.user?.username
+    );
 
 
   private typingTimeout:

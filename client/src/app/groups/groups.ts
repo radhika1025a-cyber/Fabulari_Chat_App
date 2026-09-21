@@ -33,6 +33,7 @@
       rejectionReasons: { [key: number]: string } = {};
       joinRejectionReasons: { [key: number]: string } = {};
       deletionReasons: { [key: number]: string } = {};
+      deletionErrors: { [key: number]: string } = {};
       deletionRejectionReasons: { [key: number]: string } = {};
 
       editingGroupId: number | null = null;
@@ -277,6 +278,7 @@
 
         this.message.set('');
         this.errorMessage.set('');
+        this.deletionErrors[groupId] = '';
 
 
         const reason =
@@ -290,9 +292,8 @@
           !reason.trim()
         ) {
 
-          this.errorMessage.set(
-            'Please enter a deletion reason.'
-          );
+          this.deletionErrors[groupId] =
+            'Please enter a deletion reason.';
 
           return;
 
@@ -322,6 +323,8 @@
                 groupId
               ] = '';
 
+              this.deletionErrors[groupId] = '';
+
               this.actioning.set(
                 false
               );
@@ -332,10 +335,9 @@
 
             error: (error) => {
 
-              this.errorMessage.set(
+              this.deletionErrors[groupId] =
                 error.error?.message ||
-                'Unable to submit deletion request.'
-              );
+                'Unable to submit deletion request.';
 
               this.actioning.set(
                 false

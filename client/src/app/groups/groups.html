@@ -1000,6 +1000,19 @@
                     />
 
 
+                    @if(deletionErrors[group.id]){
+
+                      <div
+                        class="text-danger mb-2"
+                        role="alert">
+
+                        {{ deletionErrors[group.id] }}
+
+                      </div>
+
+                    }
+
+
                     <button
                       type="button"
                       class="btn btn-danger btn-sm"

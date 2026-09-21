@@ -2,7 +2,8 @@ const express = require('express');
 
 const {
   loadData: loadMongoData,
-  saveData: saveMongoData
+  saveData: saveMongoData,
+  getDB
 } = require('./db');
 
 const router = express.Router();
@@ -2535,6 +2536,90 @@ router.put(
   }
 );
 
+
+
+// GROUP ADMIN DELETES CHANNEL
+
+router.delete(
+  '/channels/:channelId',
+  async (req, res) => {
+
+    const channelId = Number(req.params.channelId);
+    const adminId = Number(req.body.adminId);
+
+    const channel = data.channels.find(channel => channel.id === channelId);
+
+    if (!channel) {
+      return res.status(404).json({ message: 'Channel not found' });
+    }
+
+    const group = data.groups.find(group => group.id === channel.groupId);
+
+    if (!group) {
+      return res.status(404).json({ message: 'Group not found' });
+    }
+
+    if (!group.admins.includes(adminId)) {
+      return res.status(403).json({
+        message: 'Only a Group Admin can delete this channel'
+      });
+    }
+
+    try {
+
+      await getDB()
+        .collection('messages')
+        .deleteMany({
+          channelId: channelId
+        });
+
+    } catch (error) {
+
+      console.error(
+        'Unable to delete channel messages:',
+        error
+      );
+
+      return res.status(500).json({
+        message: 'Unable to delete channel messages'
+      });
+
+    }
+
+    const channelName = channel.name;
+
+    data.channels = data.channels.filter(
+      existingChannel => existingChannel.id !== channelId
+    );
+
+    for (const user of data.users) {
+      user.channels = (user.channels || []).filter(
+        userChannelId => userChannelId !== channelId
+      );
+    }
+
+    data.channelRequests = data.channelRequests.map(request => {
+      if (request.channelId === channelId) {
+        return { ...request, status: 'deleted' };
+      }
+      return request;
+    });
+
+    const channelAdmin = data.users.find(user => user.id === adminId);
+
+    addAuditLog(
+      'Channel Deleted',
+      (channelAdmin ? channelAdmin.username : 'Group Admin') +
+      ' deleted channel "' + channelName +
+      '" from "' + group.name + '"'
+    );
+
+    saveData();
+
+    res.json({ message: 'Channel deleted successfully' });
+
+  }
+);
 
 // CREATE CHANNEL REQUEST
 
