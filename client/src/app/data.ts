@@ -464,6 +464,29 @@
       }
 
 
+      // DELETE AN EXISTING CHANNEL
+
+
+      deleteChannel(
+        channelId: number,
+        adminId: number
+      ) {
+
+        return this.http.delete<any>(
+          this.url +
+          '/channels/' +
+          channelId,
+          {
+            body: {
+              adminId:
+                adminId
+            }
+          }
+        );
+
+      }
+
+
       // SUBMIT A CHANNEL CREATION REQUEST
 
 

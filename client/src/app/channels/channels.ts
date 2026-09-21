@@ -50,6 +50,7 @@
       creating = signal(false);
       submitting = signal(false);
       actioning = signal(false);
+      deletingChannelId = signal<number | null>(null);
 
       user: any;
 
@@ -381,6 +382,84 @@
 
               this.actioning.set(
                 false
+              );
+
+            }
+
+          });
+
+      }
+
+
+      // DELETE AN EXISTING CHANNEL
+
+
+      deleteChannel(
+        channel: any
+      ) {
+
+        this.message.set('');
+        this.errorMessage.set('');
+
+
+        const confirmed =
+          window.confirm(
+            'Delete channel "' +
+            channel.name +
+            '"? This cannot be undone.'
+          );
+
+
+        if (!confirmed) {
+          return;
+        }
+
+
+        this.deletingChannelId.set(
+          channel.id
+        );
+
+
+        this.dataService
+          .deleteChannel(
+            channel.id,
+            this.user.id
+          )
+          .subscribe({
+
+            next: () => {
+
+              this.message.set(
+                'Channel deleted successfully.'
+              );
+
+              this.deletingChannelId.set(
+                null
+              );
+
+              if (
+                this.editingChannelId ===
+                channel.id
+              ) {
+
+                this.cancelEditChannel();
+
+              }
+
+              this.getChannels();
+              this.getChannelRequests();
+
+            },
+
+            error: (error) => {
+
+              this.errorMessage.set(
+                error.error?.message ||
+                'Unable to delete channel.'
+              );
+
+              this.deletingChannelId.set(
+                null
               );
 
             }

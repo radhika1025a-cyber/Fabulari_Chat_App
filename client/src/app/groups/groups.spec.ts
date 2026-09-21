@@ -199,7 +199,7 @@ describe('Groups', () => {
       );
 
       expect(
-        component.errorMessage()
+        component.deletionErrors[10]
       ).toBe(
         'Please enter a deletion reason.'
       );

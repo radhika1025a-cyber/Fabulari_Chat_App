@@ -32,6 +32,8 @@ export class Profile implements OnInit {
   editProfileImage: string | null = null;
   imageError = '';
 
+  imageLoading = signal(false);
+
   message = signal('');
   errorMessage = signal('');
   saving = signal(false);
@@ -226,6 +228,7 @@ export class Profile implements OnInit {
     this.message.set('');
     this.errorMessage.set('');
     this.imageError = '';
+    this.imageLoading.set(false);
 
     this.editDob =
       this.user.dob;
@@ -249,6 +252,8 @@ export class Profile implements OnInit {
     this.editDob = '';
     this.editProfileImage = null;
     this.imageError = '';
+
+    this.imageLoading.set(false);
 
     this.errorMessage.set('');
 
@@ -284,6 +289,7 @@ export class Profile implements OnInit {
         'Please select an image file.';
 
       input.value = '';
+
       return;
 
     }
@@ -302,9 +308,13 @@ export class Profile implements OnInit {
         'Profile image must be 3 MB or smaller.';
 
       input.value = '';
+
       return;
 
     }
+
+
+    this.imageLoading.set(true);
 
 
     const reader =
@@ -315,6 +325,27 @@ export class Profile implements OnInit {
 
       this.editProfileImage =
         reader.result as string;
+
+      this.imageLoading.set(false);
+
+      // CLEAR THE FILE INPUT SO THE SAME IMAGE
+      // CAN BE SELECTED AGAIN IF NEEDED
+      input.value = '';
+
+    };
+
+
+    reader.onerror = () => {
+
+      this.editProfileImage =
+        null;
+
+      this.imageError =
+        'Unable to load the selected image.';
+
+      this.imageLoading.set(false);
+
+      input.value = '';
 
     };
 
@@ -342,6 +373,17 @@ export class Profile implements OnInit {
 
     this.message.set('');
     this.errorMessage.set('');
+
+
+    if (this.imageLoading()) {
+
+      this.errorMessage.set(
+        'Please wait for the profile image to finish loading.'
+      );
+
+      return;
+
+    }
 
 
     if (!this.editDob) {
@@ -414,6 +456,10 @@ export class Profile implements OnInit {
             false;
 
           this.saving.set(
+            false
+          );
+
+          this.imageLoading.set(
             false
           );
 

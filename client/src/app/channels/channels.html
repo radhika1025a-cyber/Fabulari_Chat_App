@@ -637,14 +637,47 @@
 
                         <button
                           type="button"
-                          class="btn btn-sm btn-primary"
+                          class="btn btn-sm btn-primary me-2"
                           (click)="
                             startEditChannel(
                               channel
                             )
+                          "
+                          [disabled]="
+                            deletingChannelId() ===
+                            channel.id
                           ">
 
                           Edit
+
+                        </button>
+
+
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-danger"
+                          (click)="
+                            deleteChannel(
+                              channel
+                            )
+                          "
+                          [disabled]="
+                            deletingChannelId() ===
+                            channel.id
+                          ">
+
+                          @if(
+                            deletingChannelId() ===
+                            channel.id
+                          ){
+
+                            Deleting...
+
+                          } @else {
+
+                            Delete
+
+                          }
 
                         </button>
 

@@ -129,10 +129,27 @@
             </small>
 
 
+            @if(imageLoading()){
+
+              <div
+                class="text-muted mt-2"
+                role="status">
+
+                Loading selected image...
+
+              </div>
+
+            }
+
+
             @if(imageError){
 
-              <div class="text-danger mt-2">
+              <div
+                class="text-danger mt-2"
+                role="alert">
+
                 {{ imageError }}
+
               </div>
 
             }
@@ -180,9 +197,13 @@
             type="button"
             class="btn btn-success me-2"
             (click)="saveProfile()"
-            [disabled]="saving()">
+            [disabled]="saving() || imageLoading()">
 
-            @if(saving()){
+            @if(imageLoading()){
+
+              Loading Image...
+
+            } @else if(saving()){
 
               Saving...
 
@@ -199,7 +220,7 @@
             type="button"
             class="btn btn-secondary"
             (click)="cancelEdit()"
-            [disabled]="saving()">
+            [disabled]="saving() || imageLoading()">
 
             Cancel
 
