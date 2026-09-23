@@ -9,6 +9,13 @@ const assert =
 const baseUrl =
   'http://localhost:3000/api';
 
+const unknownId =
+  999999999999999;
+
+
+// ----------------------------
+// HELPERS
+// ----------------------------
 
 async function getJson(
   path
@@ -29,6 +36,53 @@ async function getJson(
 
 }
 
+
+async function sendJson(
+  path,
+  method,
+  body
+) {
+
+  const response =
+    await fetch(
+      baseUrl + path,
+      {
+        method,
+
+        headers: {
+          'Content-Type':
+            'application/json'
+        },
+
+        body:
+          JSON.stringify(body)
+      }
+    );
+
+  let data = null;
+
+  try {
+
+    data =
+      await response.json();
+
+  } catch {
+
+    data = null;
+
+  }
+
+  return {
+    response,
+    data
+  };
+
+}
+
+
+// ======================================================
+// READ / GET INTEGRATION TESTS
+// ======================================================
 
 test(
   'GET bootstrap status should return bootstrapRequired',
@@ -132,6 +186,156 @@ test(
 
 
 test(
+  'GET group requests should return an array',
+  async () => {
+
+    const {
+      response,
+      data
+    } =
+      await getJson(
+        '/group-requests'
+      );
+
+    assert.equal(
+      response.status,
+      200
+    );
+
+    assert.ok(
+      Array.isArray(data)
+    );
+
+  }
+);
+
+
+test(
+  'GET group join requests should return an array',
+  async () => {
+
+    const {
+      response,
+      data
+    } =
+      await getJson(
+        '/group-join-requests'
+      );
+
+    assert.equal(
+      response.status,
+      200
+    );
+
+    assert.ok(
+      Array.isArray(data)
+    );
+
+  }
+);
+
+
+test(
+  'GET channel requests should return an array',
+  async () => {
+
+    const {
+      response,
+      data
+    } =
+      await getJson(
+        '/channel-requests'
+      );
+
+    assert.equal(
+      response.status,
+      200
+    );
+
+    assert.ok(
+      Array.isArray(data)
+    );
+
+  }
+);
+
+
+test(
+  'GET group deletion requests should return an array',
+  async () => {
+
+    const {
+      response,
+      data
+    } =
+      await getJson(
+        '/group-deletion-requests'
+      );
+
+    assert.equal(
+      response.status,
+      200
+    );
+
+    assert.ok(
+      Array.isArray(data)
+    );
+
+  }
+);
+
+
+test(
+  'GET user deletion requests should return an array',
+  async () => {
+
+    const {
+      response,
+      data
+    } =
+      await getJson(
+        '/user-deletion-requests'
+      );
+
+    assert.equal(
+      response.status,
+      200
+    );
+
+    assert.ok(
+      Array.isArray(data)
+    );
+
+  }
+);
+
+
+test(
+  'GET reports should return an array',
+  async () => {
+
+    const {
+      response,
+      data
+    } =
+      await getJson(
+        '/reports'
+      );
+
+    assert.equal(
+      response.status,
+      200
+    );
+
+    assert.ok(
+      Array.isArray(data)
+    );
+
+  }
+);
+
+
+test(
   'GET audit logs should return an array',
   async () => {
 
@@ -156,6 +360,48 @@ test(
 );
 
 
+// ======================================================
+// AUTHENTICATION INTEGRATION TESTS
+// ======================================================
+
+test(
+  'invalid login should return valid false',
+  async () => {
+
+    const {
+      response,
+      data
+    } =
+      await sendJson(
+        '/auth',
+        'POST',
+        {
+          username:
+            'user-that-does-not-exist',
+
+          password:
+            'wrong-password'
+        }
+      );
+
+    assert.equal(
+      response.status,
+      200
+    );
+
+    assert.equal(
+      data.valid,
+      false
+    );
+
+  }
+);
+
+
+// ======================================================
+// USER / PROFILE VALIDATION TESTS
+// ======================================================
+
 test(
   'GET unknown user should return 404',
   async () => {
@@ -163,7 +409,8 @@ test(
     const response =
       await fetch(
         baseUrl +
-        '/users/999999999999999'
+        '/users/' +
+        unknownId
       );
 
     assert.equal(
@@ -176,34 +423,25 @@ test(
 
 
 test(
-  'login should reject invalid credentials',
+  'registration should reject missing required fields',
   async () => {
 
-    const response =
-      await fetch(
-        baseUrl + '/login',
+    const {
+      response
+    } =
+      await sendJson(
+        '/users',
+        'POST',
         {
-          method: 'POST',
-
-          headers: {
-            'Content-Type':
-              'application/json'
-          },
-
-          body:
-            JSON.stringify({
-              username:
-                'user-that-does-not-exist',
-
-              password:
-                'wrong-password'
-            })
+          username: '',
+          password: '',
+          dob: ''
         }
       );
 
-    assert.notEqual(
+    assert.equal(
       response.status,
-      200
+      400
     );
 
   }
@@ -214,23 +452,17 @@ test(
   'profile update should reject unknown user',
   async () => {
 
-    const response =
-      await fetch(
-        baseUrl +
-        '/users/999999999999999/profile',
+    const {
+      response
+    } =
+      await sendJson(
+        '/users/' +
+        unknownId +
+        '/profile',
+        'PUT',
         {
-          method: 'PUT',
-
-          headers: {
-            'Content-Type':
-              'application/json'
-          },
-
-          body:
-            JSON.stringify({
-              dob:
-                '2000-01-01'
-            })
+          dob:
+            '2000-01-01'
         }
       );
 
@@ -261,25 +493,17 @@ test(
     );
 
 
-    const response =
-      await fetch(
-        baseUrl +
+    const {
+      response
+    } =
+      await sendJson(
         '/users/' +
         users[0].id +
         '/profile',
+        'PUT',
         {
-          method: 'PUT',
-
-          headers: {
-            'Content-Type':
-              'application/json'
-          },
-
-          body:
-            JSON.stringify({
-              dob:
-                '2999-01-01'
-            })
+          dob:
+            '2999-01-01'
         }
       );
 
@@ -287,6 +511,310 @@ test(
     assert.equal(
       response.status,
       400
+    );
+
+  }
+);
+
+
+// ======================================================
+// GROUP WORKFLOW INTEGRATION TESTS
+// ======================================================
+
+test(
+  'group request should reject unknown requester',
+  async () => {
+
+    const {
+      response
+    } =
+      await sendJson(
+        '/group-requests',
+        'POST',
+        {
+          requesterId:
+            unknownId,
+
+          name:
+            'Integration Test Group',
+
+          description:
+            'Test',
+
+          minimumAge:
+            18,
+
+          colorTheme:
+            '#123456'
+        }
+      );
+
+    assert.equal(
+      response.status,
+      404
+    );
+
+  }
+);
+
+
+test(
+  'join request should reject unknown group',
+  async () => {
+
+    const {
+      response
+    } =
+      await sendJson(
+        '/groups/' +
+        unknownId +
+        '/join-requests',
+        'POST',
+        {
+          requesterId:
+            unknownId
+        }
+      );
+
+    assert.equal(
+      response.status,
+      404
+    );
+
+  }
+);
+
+
+test(
+  'group deletion request should reject unknown requester',
+  async () => {
+
+    const {
+      response
+    } =
+      await sendJson(
+        '/group-deletion-requests',
+        'POST',
+        {
+          requesterId:
+            unknownId,
+
+          groupId:
+            unknownId,
+
+          reason:
+            'Integration test'
+        }
+      );
+
+    assert.equal(
+      response.status,
+      404
+    );
+
+  }
+);
+
+
+// ======================================================
+// CHANNEL WORKFLOW INTEGRATION TESTS
+// ======================================================
+
+test(
+  'channel request should reject unknown requester',
+  async () => {
+
+    const {
+      response
+    } =
+      await sendJson(
+        '/channel-requests',
+        'POST',
+        {
+          requesterId:
+            unknownId,
+
+          groupId:
+            unknownId,
+
+          name:
+            'Integration Test Channel'
+        }
+      );
+
+    assert.equal(
+      response.status,
+      404
+    );
+
+  }
+);
+
+
+test(
+  'channel edit should reject unknown channel',
+  async () => {
+
+    const {
+      response
+    } =
+      await sendJson(
+        '/channels/' +
+        unknownId,
+        'PUT',
+        {
+          adminId:
+            unknownId,
+
+          name:
+            'Updated Channel'
+        }
+      );
+
+    assert.equal(
+      response.status,
+      404
+    );
+
+  }
+);
+
+
+test(
+  'channel deletion should reject unknown channel',
+  async () => {
+
+    const {
+      response
+    } =
+      await sendJson(
+        '/channels/' +
+        unknownId,
+        'DELETE',
+        {
+          adminId:
+            unknownId
+        }
+      );
+
+    assert.equal(
+      response.status,
+      404
+    );
+
+  }
+);
+
+
+test(
+  'channel deletion should reject non-admin',
+  async () => {
+
+    const {
+      data: channels
+    } =
+      await getJson(
+        '/channels'
+      );
+
+    assert.ok(
+      channels.length > 0
+    );
+
+
+    const channel =
+      channels[0];
+
+
+    const {
+      response
+    } =
+      await sendJson(
+        '/channels/' +
+        channel.id,
+        'DELETE',
+        {
+          adminId:
+            unknownId
+        }
+      );
+
+
+    assert.equal(
+      response.status,
+      403
+    );
+
+  }
+);
+
+
+// ======================================================
+// USER DELETION / MODERATION TESTS
+// ======================================================
+
+test(
+  'user deletion request should reject unknown requester',
+  async () => {
+
+    const {
+      response
+    } =
+      await sendJson(
+        '/user-deletion-requests',
+        'POST',
+        {
+          requesterId:
+            unknownId,
+
+          userId:
+            unknownId,
+
+          groupId:
+            unknownId,
+
+          reason:
+            'Integration test'
+        }
+      );
+
+    assert.equal(
+      response.status,
+      404
+    );
+
+  }
+);
+
+
+test(
+  'report should reject unknown reporting user',
+  async () => {
+
+    const {
+      response
+    } =
+      await sendJson(
+        '/reports',
+        'POST',
+        {
+          reporterId:
+            unknownId,
+
+          reportedUserId:
+            unknownId,
+
+          groupId:
+            unknownId,
+
+          reason:
+            'Integration test'
+        }
+      );
+
+    assert.equal(
+      response.status,
+      404
     );
 
   }
