@@ -572,110 +572,171 @@ The implemented image limit is **3 MB**.
 
 ## 12.1 Testing Methodology
 
-Fabulari uses three automated testing levels:
+Fabulari uses three complementary levels of automated testing: **unit/component testing, integration testing and end-to-end testing**.
 
-1. **Angular frontend unit/component testing** using the Angular test environment/Vitest.
+### Unit / Component Testing
 
-2. **Node/Express API testing** using Node's built-in test runner.
+Angular frontend functionality is tested using **Vitest**, Angular's testing environment and `TestBed`.
 
-3. **Playwright end-to-end testing** against the running application.
+These tests isolate Angular components and their behaviour using controlled test data and mocked service responses where appropriate. They verify component creation, validation, state changes, role-dependent behaviour and successful/error response handling without requiring the complete application stack to run.
 
-Manual testing was additionally used for multi-account, real-time, database-persistence and role-dependent workflows.
+### Integration Testing
+
+The Node/Express backend is tested using Node.js's built-in `node:test` runner and `assert`.
+
+The integration tests send real HTTP requests to the running Express API at:
+
+```text
+http://localhost:3000/api
+```
+
+These tests verify that routes, request handling, validation, application data and backend responses work together correctly.
+
+The backend server and MongoDB must therefore be running before the integration tests are executed.
+
+The tests are designed to avoid destructive changes to persistent application data where possible.
+
+### End-to-End Testing
+
+**Playwright** is used for browser-based end-to-end testing.
+
+These tests interact with the running Angular application in the same way as a user. They enter login credentials, navigate protected routes, verify visible feedback, check route guards and confirm that authenticated session state survives a browser page reload.
+
+The Angular client and Node/Express backend must both be running for the Playwright tests.
+
+Manual testing was additionally used for multi-account behaviour, Socket.IO real-time communication, MongoDB persistence and role-specific workflows that are more naturally demonstrated using multiple active users.
+
+---
 
 ## 12.2 Automated Test Results
 
-| Test Suite | Tests | Result |
-|---|---:|---|
-| Angular frontend | 19 | **PASS** |
-| Node/Express backend API | 9 | **PASS** |
-| Playwright E2E | 3 | **PASS** |
-| **Total** | **31** | **31/31 PASS** |
+| Test Level | Framework / Tool | Tests | Result |
+|---|---|---:|---|
+| Angular unit/component | Vitest + Angular TestBed | 19 | **PASS** |
+| Node/Express integration | Node `node:test` + `assert` | 25 | **PASS** |
+| End-to-end | Playwright | 8 | **PASS** |
+| **Total** |  | **52** | **52/52 PASS** |
 
-### Angular Test Coverage
+---
 
-Five Angular test files contain 19 passing tests covering important component behaviour, including Login, Register, Profile and Groups functionality and positive/negative response handling.
+### Angular Unit / Component Tests
 
-Run from `client`:
+Five Angular test files contain **19 passing tests** covering important frontend behaviour including Login, Register, Profile and Groups functionality, component state, validation and positive/negative response handling.
+
+Run from the `client` directory:
 
 ```bash
-
 ng test --watch=false
-
 ```
 
 Final result:
 
 ```text
-
-Test Files  5 passed (5)
-
-Tests       19 passed (19)
-
+Test Files  5 passed (5)
+Tests       19 passed (19)
 ```
 
-### Backend API Tests
+---
 
-| Automated check | Expected behaviour |
+### Node/Express Integration Tests
+
+The backend integration suite contains **25 passing tests**.
+
+| Automated Test | Behaviour Verified |
 |---|---|
-| Bootstrap status | Returns `bootstrapRequired` state |
-| Users endpoint | Returns an array |
-| Groups endpoint | Returns an array |
-| Channels endpoint | Returns an array |
-| Audit endpoint | Returns an array |
-| Unknown user | Returns `404` |
-| Invalid login | Returns `401` |
-| Unknown-user profile update | Rejected |
-| Future-DOB profile update | Rejected |
+| Bootstrap status | Returns a valid boolean `bootstrapRequired` state |
+| Users endpoint | Returns the users collection as an array |
+| Groups endpoint | Returns the groups collection as an array |
+| Channels endpoint | Returns the channels collection as an array |
+| Group requests endpoint | Returns group requests as an array |
+| Group join requests endpoint | Returns membership requests as an array |
+| Channel requests endpoint | Returns channel requests as an array |
+| Group deletion requests endpoint | Returns group deletion requests as an array |
+| User deletion requests endpoint | Returns user deletion requests as an array |
+| Reports endpoint | Returns reports as an array |
+| Audit logs endpoint | Returns audit records as an array |
+| Invalid login | Invalid credentials return `valid: false` |
+| Unknown user lookup | Unknown user returns `404` |
+| Invalid registration | Missing required registration fields are rejected |
+| Unknown-user profile update | Profile update for a nonexistent user returns `404` |
+| Future DOB validation | Future date of birth is rejected |
+| Invalid group request | Unknown requester is rejected |
+| Invalid join request | Unknown group is rejected |
+| Invalid group deletion request | Unknown requester is rejected |
+| Invalid channel request | Unknown requester is rejected |
+| Invalid channel edit | Unknown channel returns `404` |
+| Invalid channel deletion | Unknown channel returns `404` |
+| Channel deletion authorization | Non-Group-Admin deletion attempt returns `403` |
+| Invalid user deletion request | Unknown requester is rejected |
+| Invalid report submission | Unknown reporting user is rejected |
 
-Run from `server` while the backend is running:
+Run from the `server` directory while the backend and MongoDB are running:
 
 ```bash
-
 node --test api.test.js
-
 ```
 
 Final result:
 
 ```text
-
-tests 9
-
-pass 9
-
+tests 25
+pass 25
 fail 0
-
 ```
+
+These tests exercise the actual Express API rather than testing isolated helper functions, so they are classified as **integration tests**.
+
+---
 
 ### Playwright End-to-End Tests
 
-| Test | Behaviour verified |
+The Playwright suite contains **8 passing browser-based tests**.
+
+| E2E Test | Behaviour Verified |
 |---|---|
-| Successful login | Valid user can log in successfully |
-| Invalid login | Invalid credentials display an error |
-| Profile access | Logged-in user can open Profile |
+| Successful login | Valid credentials authenticate the user and open the Dashboard |
+| Invalid login | Invalid credentials display the correct error and remain on Login |
+| Authentication guard | Unauthenticated access to a protected route redirects to Login |
+| Profile access | Authenticated user can access their Profile and see their username |
+| Groups access | Authenticated user can access the Groups page |
+| Channels access | Authenticated user can access the Channels page |
+| Reports access | Authenticated user can access the Reports page |
+| Session persistence | Logged-in state remains available after a browser page reload |
+
+The test credentials are supplied through environment variables rather than being hard-coded into the test file.
 
 With the Angular client and Node server running, execute from the project root on Windows CMD:
 
 ```bat
-
 set E2E_USERNAME=user1
-
 set E2E_PASSWORD=password123
-
 npx playwright test
-
 ```
+
+If different credentials are being used for the E2E test account, replace the two environment-variable values accordingly.
 
 Final result:
 
 ```text
-
-3 passed
-
+8 passed
 ```
 
-The credentials are supplied using environment variables rather than hard-coded into the E2E test.
+---
+
+## 12.3 Testing Summary
+
+The final automated test suite contains **52 passing tests across all three required testing levels**:
+
+```text
+Angular unit/component testing       19 passed
+Node/Express integration testing     25 passed
+Playwright end-to-end testing         8 passed
+                                      ---------
+Total                                52 passed
+Failures                              0
+```
+
+This testing approach checks individual frontend behaviour, integration between backend routes and application data, and complete browser-level user workflows.
 
 ---
 
@@ -722,14 +783,6 @@ Provides account registration and navigation back to login.
 ![Profile Storyboard](design/Profile.drawio.png)
 
 Shows the private profile and edit workflow, including profile image and date of birth.
-
-
-
-
-
-
-
-
 
 ## 14.4 User Dashboard
 

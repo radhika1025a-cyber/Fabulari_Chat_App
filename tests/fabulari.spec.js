@@ -11,6 +11,10 @@ const password =
   process.env.E2E_PASSWORD;
 
 
+// --------------------------------------------------
+// HELPER: LOG IN THROUGH THE REAL USER INTERFACE
+// --------------------------------------------------
+
 async function login(
   page,
   username,
@@ -53,6 +57,10 @@ async function login(
 }
 
 
+// ==================================================
+// 1. AUTHENTICATION
+// ==================================================
+
 test(
   'user can login successfully',
   async ({ page }) => {
@@ -84,6 +92,10 @@ test(
 );
 
 
+// ==================================================
+// 2. INVALID LOGIN
+// ==================================================
+
 test(
   'invalid login shows an error',
   async ({ page }) => {
@@ -101,9 +113,43 @@ test(
       )
     ).toBeVisible();
 
+
+    await expect(
+      page
+    ).toHaveURL(
+      /login/
+    );
+
   }
 );
 
+
+// ==================================================
+// 3. ROUTE GUARD
+// ==================================================
+
+test(
+  'unauthenticated user is redirected from protected route',
+  async ({ page }) => {
+
+    await page.goto(
+      '/profile'
+    );
+
+
+    await expect(
+      page
+    ).toHaveURL(
+      /login/
+    );
+
+  }
+);
+
+
+// ==================================================
+// 4. PROFILE ACCESS
+// ==================================================
 
 test(
   'logged in user can open profile',
@@ -129,6 +175,13 @@ test(
 
 
     await expect(
+      page
+    ).toHaveURL(
+      /profile/
+    );
+
+
+    await expect(
       page.getByRole(
         'heading',
         {
@@ -147,6 +200,162 @@ test(
             exact: true
           }
         )
+    ).toBeVisible();
+
+  }
+);
+
+
+// ==================================================
+// 5. GROUPS ACCESS
+// ==================================================
+
+test(
+  'logged in user can access groups',
+  async ({ page }) => {
+
+    await login(
+      page,
+      username,
+      password
+    );
+
+
+    await expect(
+      page
+    ).toHaveURL(
+      /dashboard/
+    );
+
+
+    await page.goto(
+      '/groups'
+    );
+
+
+    await expect(
+      page
+    ).toHaveURL(
+      /groups/
+    );
+
+  }
+);
+
+
+// ==================================================
+// 6. CHANNELS ACCESS
+// ==================================================
+
+test(
+  'logged in user can access channels',
+  async ({ page }) => {
+
+    await login(
+      page,
+      username,
+      password
+    );
+
+
+    await expect(
+      page
+    ).toHaveURL(
+      /dashboard/
+    );
+
+
+    await page.goto(
+      '/channels'
+    );
+
+
+    await expect(
+      page
+    ).toHaveURL(
+      /channels/
+    );
+
+  }
+);
+
+
+// ==================================================
+// 7. REPORTS ACCESS
+// ==================================================
+
+test(
+  'logged in user can access reports',
+  async ({ page }) => {
+
+    await login(
+      page,
+      username,
+      password
+    );
+
+
+    await expect(
+      page
+    ).toHaveURL(
+      /dashboard/
+    );
+
+
+    await page.goto(
+      '/reports'
+    );
+
+
+    await expect(
+      page
+    ).toHaveURL(
+      /reports/
+    );
+
+  }
+);
+
+
+// ==================================================
+// 8. SESSION PERSISTENCE
+// ==================================================
+
+test(
+  'logged in session remains available after page reload',
+  async ({ page }) => {
+
+    await login(
+      page,
+      username,
+      password
+    );
+
+
+    await expect(
+      page
+    ).toHaveURL(
+      /dashboard/
+    );
+
+
+    await page.reload();
+
+
+    await expect(
+      page
+    ).toHaveURL(
+      /dashboard/
+    );
+
+
+    await expect(
+      page.getByText(
+        'Dashboard',
+        {
+          exact: true
+        }
+      )
     ).toBeVisible();
 
   }
