@@ -231,22 +231,24 @@
 
 
       actionGroupRequest(
-        requestId: number,
-        action: string,
-        reason: string = ''
-      ) {
+  requestId: number,
+  action: string,
+  adminId: number,
+  reason: string = ''
+) {
 
-        return this.http.put<any>(
-          this.url +
-          '/group-requests/' +
-          requestId,
-          {
-            action: action,
-            reason: reason
-          }
-        );
+  return this.http.put<any>(
+    this.url +
+    '/group-requests/' +
+    requestId,
+    {
+      adminId: adminId,
+      action: action,
+      reason: reason
+    }
+  );
 
-      }
+}
 
 
       // SUBMIT A REQUEST TO JOIN A GROUP
@@ -632,13 +634,14 @@
       // GET ALL AUDIT LOG ENTRIES
 
 
-      getAuditLogs() {
+      getAuditLogs(
+  adminId: number
+) {
 
-        return this.http.get<any[]>(
-          this.url +
-          '/audit-logs'
-        );
-
-      }
-
-    }
+  return this.http.get<any[]>(
+    this.url +
+    '/audit-logs?adminId=' +
+    adminId
+  );
+}
+}

@@ -334,17 +334,59 @@ test(
   }
 );
 
+test(
+  'audit logs reject unauthorised user',
+  async () => {
+
+    const {
+      response
+    } = await getJson(
+      '/audit-logs?adminId=999999999999999'
+    );
+
+    assert.equal(
+      response.status,
+      403
+    );
+
+  }
+);
 
 test(
-  'GET audit logs should return an array',
+  'GET audit logs should return an array for Super Admin',
   async () => {
+
+    const {
+      response: usersResponse,
+      data: users
+    } =
+      await getJson(
+        '/users'
+      );
+
+    assert.equal(
+      usersResponse.status,
+      200
+    );
+
+    const superAdmin =
+      users.find(
+        user =>
+          user.role === 'superAdmin'
+      );
+
+    assert.ok(
+      superAdmin,
+      'Super Admin user should exist'
+    );
 
     const {
       response,
       data
     } =
       await getJson(
-        '/audit-logs'
+        '/audit-logs?adminId=' +
+        superAdmin.id
       );
 
     assert.equal(
@@ -615,6 +657,28 @@ test(
   }
 );
 
+test(
+  'group request action rejects unauthorised admin',
+  async () => {
+
+    const {
+      response
+    } = await sendJson(
+      '/group-requests/999999999999999',
+      'PUT',
+      {
+        adminId: 999999999999999,
+        action: 'approve'
+      }
+    );
+
+    assert.equal(
+      response.status,
+      403
+    );
+
+  }
+);
 
 // ======================================================
 // CHANNEL WORKFLOW INTEGRATION TESTS

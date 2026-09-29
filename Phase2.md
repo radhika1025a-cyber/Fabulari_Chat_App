@@ -34,11 +34,15 @@ Generated files such as `node_modules`, Angular cache files and editor-specific 
 
 ## 3.1 Authentication and Accounts
 
-Fabulari supports registration, username/password login, logout, first-run Super Admin bootstrap, authenticated route protection and administrative route protection.
+Fabulari supports registration, username/password login, logout, first-run Super Admin bootstrap, client-side protected routes and server-side role checks for privileged administrative operations.
 
 When the database contains no users, the first successfully registered account becomes the single **Super Admin**. Once this account exists, later registrations create ordinary users.
 
-Registration records a username/login identifier, password and date of birth. Age is calculated dynamically from DOB. Invalid or future dates are rejected. The logged-in user is stored in LocalStorage for client session state, while passwords are not returned in normal user-data responses.
+Registration records a username/login identifier, password and date of birth. Age is calculated dynamically from DOB, and invalid or future dates are rejected. Passwords are hashed with bcryptjs before new accounts are persisted to MongoDB. Existing legacy plaintext passwords are automatically replaced with bcrypt hashes after the user's next successful login. Login verifies hashed passwords using bcrypt comparison. The logged-in user is stored in LocalStorage for client session state, while passwords are not returned in normal user-data responses.
+
+### Security Limitation and Future Improvement
+
+The current implementation uses LocalStorage to maintain client session state and sends user identifiers with requests so the server can perform role and ownership checks. Privileged operations, including Super Admin group-request actions and audit-log access, are validated on the server before being permitted. However, Fabulari does not currently use a cryptographically authenticated session or signed authentication token such as JWT. In a production implementation, authentication would be strengthened by using a secure server-side session or signed token so that the acting user's identity is derived from authenticated credentials rather than a client-supplied identifier.
 
 The current implementation uses the username as the login identifier, so email-form usernames such as `user1@com.au` can be used.
 
@@ -218,7 +222,7 @@ The existing assignment persistence design for the 12 application-state collecti
 |---|---|
 | `id` | Application user identifier |
 | `username` | Login/display identifier |
-| `password` | Authentication credential used by the current implementation |
+| `password` | bcrypt-hashed authentication credential stored in MongoDB |
 | `dob` | Date of birth |
 | `role` | `user`, `groupAdmin`, or `superAdmin` |
 | `groups` | Group IDs |
@@ -423,7 +427,7 @@ Registration can be rejected for invalid input, duplicate identifiers, system-ba
 | `PUT` | `/api/groups/:groupId` | `groupId`, acting GA and editable group fields | Updates a managed group and applies age/theme/admin rules. |
 | `POST` | `/api/group-requests` | Group details and requester | Creates a group-creation request. |
 | `GET` | `/api/group-requests` | Request context | Returns relevant group requests. |
-| `PUT` | `/api/group-requests/:requestId` | Super Admin decision/reason | Approves/rejects a group request. |
+| `PUT` | `/api/group-requests/:requestId` | `requestId`, `adminId`, action and optional reason | Verifies that the acting user is the Super Admin before approving/rejecting a group request; unauthorised attempts return `403`. |
 | `POST` | `/api/groups/:groupId/join-requests` | `groupId`, requesting user | Creates a join request after eligibility checks. |
 | `GET` | `/api/group-join-requests` | Request context | Returns relevant join requests. |
 | `PUT` | `/api/group-join-requests/:requestId` | GA decision/reason | Approves/rejects a join request. |
@@ -468,9 +472,9 @@ Registration can be rejected for invalid input, duplicate identifiers, system-ba
 
 ## 8.7 Audit
 
-| Method | Route | Purpose |
-|---|---|---|
-| `GET` | `/api/audit-logs` | Returns persistent audit records for the Super Admin Audit Log. |
+| Method | Route | Parameters / Query | Return / Purpose |
+|---|---|---|---|
+| `GET` | `/api/audit-logs` | `adminId` query parameter | Verifies that the acting user is the Super Admin before returning persistent audit records; unauthorised requests return `403`. |
 
 Chat message submission is handled through Socket.IO rather than a REST message-submission endpoint.
 
@@ -613,9 +617,9 @@ Manual testing was additionally used for multi-account behaviour, Socket.IO real
 | Test Level | Framework / Tool | Tests | Result |
 |---|---|---:|---|
 | Angular unit/component | Vitest + Angular TestBed | 19 | **PASS** |
-| Node/Express integration | Node `node:test` + `assert` | 25 | **PASS** |
+| Node/Express integration | Node `node:test` + `assert` | 27 | **PASS** |
 | End-to-end | Playwright | 8 | **PASS** |
-| **Total** |  | **52** | **52/52 PASS** |
+| **Total** |  | **54** | **54/54 PASS** |
 
 ---
 
@@ -640,7 +644,7 @@ Tests       19 passed (19)
 
 ### Node/Express Integration Tests
 
-The backend integration suite contains **25 passing tests**.
+The backend integration suite contains **27 passing tests**.
 
 | Automated Test | Behaviour Verified |
 |---|---|
@@ -654,7 +658,8 @@ The backend integration suite contains **25 passing tests**.
 | Group deletion requests endpoint | Returns group deletion requests as an array |
 | User deletion requests endpoint | Returns user deletion requests as an array |
 | Reports endpoint | Returns reports as an array |
-| Audit logs endpoint | Returns audit records as an array |
+| Audit logs authorization | Unauthorised audit-log access returns `403` |
+| Audit logs endpoint | Super Admin can retrieve audit records as an array |
 | Invalid login | Invalid credentials return `valid: false` |
 | Unknown user lookup | Unknown user returns `404` |
 | Invalid registration | Missing required registration fields are rejected |
@@ -663,6 +668,7 @@ The backend integration suite contains **25 passing tests**.
 | Invalid group request | Unknown requester is rejected |
 | Invalid join request | Unknown group is rejected |
 | Invalid group deletion request | Unknown requester is rejected |
+| Group request authorization | Unauthorised group-request action returns `403` |
 | Invalid channel request | Unknown requester is rejected |
 | Invalid channel edit | Unknown channel returns `404` |
 | Invalid channel deletion | Unknown channel returns `404` |
@@ -679,8 +685,8 @@ node --test api.test.js
 Final result:
 
 ```text
-tests 25
-pass 25
+tests 27
+pass 27
 fail 0
 ```
 
@@ -938,4 +944,4 @@ Fabulari is implemented as a persistent role-based community chat application us
 
 The completed system integrates authentication, groups, age-controlled membership, channels, Group Admin management, profiles/profile images, request workflows, controlled user/group deletion, reports, group and permanent system bans, audit logging, inherited themes and real-time room-isolated text/image chat with avatars, presence, join/leave notifications and typing indicators. The final interface also includes accessibility-aware animations, semantic/ARIA improvements, signal-based audit pagination and MongoDB indexes for common lookup paths.
 
-The final automated regression run passes **31/31 tests** with **0 failures**: 19 Angular frontend tests, 9 Node/Express API tests and 3 Playwright end-to-end tests.
+The final automated regression run passes **54/54 tests** with **0 failures**: 19 Angular unit/component tests, 27 Node/Express integration tests and 8 Playwright end-to-end tests.
