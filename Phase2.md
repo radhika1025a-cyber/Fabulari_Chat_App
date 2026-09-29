@@ -735,10 +735,10 @@ The final automated test suite contains **52 passing tests across all three requ
 
 ```text
 Angular unit/component testing       19 passed
-Node/Express integration testing     25 passed
+Node/Express integration testing     27 passed
 Playwright end-to-end testing         8 passed
                                       ---------
-Total                                52 passed
+Total                                54 passed
 Failures                              0
 ```
 
