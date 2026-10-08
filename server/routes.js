@@ -1,4 +1,7 @@
 const express = require('express');
+const bcrypt = require('bcryptjs');
+
+const SALT_ROUNDS = 10;
 
 const {
   loadData: loadMongoData,
@@ -228,7 +231,7 @@ router.get(
 
 router.post(
   '/auth',
-  (req, res) => {
+  async (req, res) => {
 
     const {
       username,
@@ -239,8 +242,7 @@ router.post(
     const user =
       data.users.find(
         user =>
-          user.username === username &&
-          user.password === password
+          user.username === username
       );
 
 
@@ -264,6 +266,61 @@ router.post(
 
 
     if (!user) {
+
+      return res.json({
+        valid: false
+      });
+
+    }
+
+
+    const storedPassword =
+      String(
+        user.password || ''
+      );
+
+
+    const passwordIsHashed =
+      /^\$2[aby]\$\d{2}\$/.test(
+        storedPassword
+      );
+
+
+    let passwordMatches =
+      false;
+
+
+    if (passwordIsHashed) {
+
+      passwordMatches =
+        await bcrypt.compare(
+          password,
+          storedPassword
+        );
+
+    } else {
+
+      passwordMatches =
+        storedPassword === password;
+
+
+      // UPGRADE LEGACY PLAINTEXT PASSWORD TO BCRYPT
+      if (passwordMatches) {
+
+        user.password =
+          await bcrypt.hash(
+            password,
+            SALT_ROUNDS
+          );
+
+        saveData();
+
+      }
+
+    }
+
+
+    if (!passwordMatches) {
 
       return res.json({
         valid: false
@@ -368,7 +425,7 @@ router.get(
 
 router.post(
   '/users',
-  (req, res) => {
+  async (req, res) => {
 
     const {
       username,
@@ -477,7 +534,10 @@ router.post(
         username,
 
       password:
-        password,
+  await bcrypt.hash(
+    password,
+    SALT_ROUNDS
+  ),
 
       dob:
         dob,
@@ -737,13 +797,34 @@ router.put(
       );
 
     const {
-      action,
-      reason
-    } = req.body;
+  adminId,
+  action,
+  reason
+} = req.body;
 
 
-    const request =
-      data.groupRequests.find(
+const admin =
+  data.users.find(
+    user =>
+      user.id === Number(adminId)
+  );
+
+
+if (
+  !admin ||
+  admin.role !== 'superAdmin'
+) {
+
+  return res.status(403).json({
+    message:
+      'Only the Super Admin can action group requests'
+  });
+
+}
+
+
+const request =
+  data.groupRequests.find(
         request =>
           request.id === requestId
       );
@@ -5156,6 +5237,32 @@ router.get(
 router.get(
   '/audit-logs',
   (req, res) => {
+
+    const adminId =
+      Number(
+        req.query.adminId
+      );
+
+
+    const admin =
+      data.users.find(
+        user =>
+          user.id === adminId
+      );
+
+
+    if (
+      !admin ||
+      admin.role !== 'superAdmin'
+    ) {
+
+      return res.status(403).json({
+        message:
+          'Only the Super Admin can view audit logs'
+      });
+
+    }
+
 
     const logs =
       [...data.auditLogs]

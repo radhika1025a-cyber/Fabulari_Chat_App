@@ -334,17 +334,59 @@ test(
   }
 );
 
+test(
+  'audit logs reject unauthorised user',
+  async () => {
+
+    const {
+      response
+    } = await getJson(
+      '/audit-logs?adminId=999999999999999'
+    );
+
+    assert.equal(
+      response.status,
+      403
+    );
+
+  }
+);
 
 test(
-  'GET audit logs should return an array',
+  'GET audit logs should return an array for Super Admin',
   async () => {
+
+    const {
+      response: usersResponse,
+      data: users
+    } =
+      await getJson(
+        '/users'
+      );
+
+    assert.equal(
+      usersResponse.status,
+      200
+    );
+
+    const superAdmin =
+      users.find(
+        user =>
+          user.role === 'superAdmin'
+      );
+
+    assert.ok(
+      superAdmin,
+      'Super Admin user should exist'
+    );
 
     const {
       response,
       data
     } =
       await getJson(
-        '/audit-logs'
+        '/audit-logs?adminId=' +
+        superAdmin.id
       );
 
     assert.equal(
@@ -615,6 +657,28 @@ test(
   }
 );
 
+test(
+  'group request action rejects unauthorised admin',
+  async () => {
+
+    const {
+      response
+    } = await sendJson(
+      '/group-requests/999999999999999',
+      'PUT',
+      {
+        adminId: 999999999999999,
+        action: 'approve'
+      }
+    );
+
+    assert.equal(
+      response.status,
+      403
+    );
+
+  }
+);
 
 // ======================================================
 // CHANNEL WORKFLOW INTEGRATION TESTS
@@ -815,6 +879,380 @@ test(
     assert.equal(
       response.status,
       404
+    );
+
+  }
+);
+
+test(
+  'group deletion request action should reject unknown request',
+  async () => {
+
+    const {
+      data: users
+    } =
+      await getJson(
+        '/users'
+      );
+
+
+    const superAdmin =
+      users.find(
+        user =>
+          user.role ===
+          'superAdmin'
+      );
+
+
+    assert.ok(
+      superAdmin
+    );
+
+
+    const {
+      response,
+      data
+    } =
+      await sendJson(
+        '/group-deletion-requests/' +
+        unknownId,
+        'PUT',
+        {
+          adminId:
+            superAdmin.id,
+
+          action:
+            'approve'
+        }
+      );
+
+
+    assert.equal(
+      response.status,
+      404
+    );
+
+    assert.equal(
+      data.message,
+      'Group deletion request not found'
+    );
+
+  }
+);
+
+test(
+  'group update should reject unknown group',
+  async () => {
+
+    const {
+      response,
+      data
+    } =
+      await sendJson(
+        '/groups/' +
+        unknownId,
+        'PUT',
+        {
+          adminId:
+            unknownId,
+
+          name:
+            'Test Group',
+
+          description:
+            'Test description',
+
+          minimumAge:
+            18,
+
+          colorTheme:
+            '#123456'
+        }
+      );
+
+
+    assert.equal(
+      response.status,
+      404
+    );
+
+    assert.equal(
+      data.message,
+      'Group not found'
+    );
+
+  }
+);
+
+test(
+  'group join request action should reject unknown request',
+  async () => {
+
+    const {
+      response,
+      data
+    } =
+      await sendJson(
+        '/group-join-requests/' +
+        unknownId,
+        'PUT',
+        {
+          action:
+            'approve',
+
+          adminId:
+            unknownId
+        }
+      );
+
+
+    assert.equal(
+      response.status,
+      404
+    );
+
+    assert.equal(
+      data.message,
+      'Join request not found'
+    );
+
+  }
+);
+
+test(
+  'channel creation should reject unknown group',
+  async () => {
+
+    const {
+      response,
+      data
+    } =
+      await sendJson(
+        '/channels',
+        'POST',
+        {
+          name:
+            'Test Channel',
+
+          groupId:
+            unknownId,
+
+          adminId:
+            unknownId
+        }
+      );
+
+
+    assert.equal(
+      response.status,
+      404
+    );
+
+    assert.equal(
+      data.message,
+      'Group not found'
+    );
+
+  }
+);
+
+test(
+  'channel request action should reject unknown request',
+  async () => {
+
+    const {
+      response,
+      data
+    } =
+      await sendJson(
+        '/channel-requests/' +
+        unknownId,
+        'PUT',
+        {
+          action:
+            'approve',
+
+          adminId:
+            unknownId
+        }
+      );
+
+
+    assert.equal(
+      response.status,
+      404
+    );
+
+    assert.equal(
+      data.message,
+      'Channel request not found'
+    );
+
+  }
+);
+
+test(
+  'group admin update should reject unknown user or group',
+  async () => {
+
+    const {
+      response,
+      data
+    } =
+      await sendJson(
+        '/groups/' +
+        unknownId +
+        '/admins/' +
+        unknownId,
+        'PUT',
+        {
+          adminId:
+            unknownId,
+
+          action:
+            'promote'
+        }
+      );
+
+
+    assert.equal(
+      response.status,
+      404
+    );
+
+    assert.equal(
+      data.message,
+      'User or group not found'
+    );
+
+  }
+);
+
+test(
+  'user deletion request action should reject unknown request',
+  async () => {
+
+    const {
+      data: users
+    } =
+      await getJson(
+        '/users'
+      );
+
+
+    const superAdmin =
+      users.find(
+        user =>
+          user.role ===
+          'superAdmin'
+      );
+
+
+    assert.ok(
+      superAdmin
+    );
+
+
+    const {
+      response,
+      data
+    } =
+      await sendJson(
+        '/user-deletion-requests/' +
+        unknownId,
+        'PUT',
+        {
+          adminId:
+            superAdmin.id,
+
+          action:
+            'approve'
+        }
+      );
+
+
+    assert.equal(
+      response.status,
+      404
+    );
+
+    assert.equal(
+      data.message,
+      'User deletion request not found'
+    );
+
+  }
+);
+
+test(
+  'report action should reject unknown report',
+  async () => {
+
+    const {
+      response,
+      data
+    } =
+      await sendJson(
+        '/reports/' +
+        unknownId,
+        'PUT',
+        {
+          adminId:
+            unknownId,
+
+          action:
+            'dismiss',
+
+          reason:
+            'Test reason'
+        }
+      );
+
+
+    assert.equal(
+      response.status,
+      404
+    );
+
+    assert.equal(
+      data.message,
+      'Report not found'
+    );
+
+  }
+);
+
+test(
+  'system ban should reject unknown report',
+  async () => {
+
+    const {
+      response,
+      data
+    } =
+      await sendJson(
+        '/reports/' +
+        unknownId +
+        '/system-ban',
+        'PUT',
+        {
+          adminId:
+            unknownId,
+
+          reason:
+            'Test system ban reason'
+        }
+      );
+
+
+    assert.equal(
+      response.status,
+      404
+    );
+
+    assert.equal(
+      data.message,
+      'Report not found'
     );
 
   }

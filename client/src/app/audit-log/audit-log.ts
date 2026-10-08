@@ -38,8 +38,25 @@ export class AuditLog implements OnInit {
 
   dateFilter = '';
 
+  user: any;
+
   private dataService =
     inject(DataService);
+
+
+  constructor() {
+
+    const storedUser =
+      localStorage.getItem('user');
+
+    if (storedUser) {
+
+      this.user =
+        JSON.parse(storedUser);
+
+    }
+
+  }
 
 
   // CALCULATE THE NUMBER OF PAGES NEEDED
@@ -91,8 +108,16 @@ export class AuditLog implements OnInit {
   // LOAD ALL AUDIT LOGS FROM THE SERVER
   getAuditLogs() {
 
+    if (!this.user?.id) {
+
+      return;
+
+    }
+
     this.dataService
-      .getAuditLogs()
+      .getAuditLogs(
+        this.user.id
+      )
       .subscribe({
 
         next: (logs: any[]) => {

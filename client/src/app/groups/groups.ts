@@ -578,9 +578,10 @@
         this.actioning.set(true);
 
         this.dataService.actionGroupRequest(
-          requestId,
-          'approve'
-        )
+  requestId,
+  'approve',
+  this.user.id
+)
         .subscribe({
 
           next: () => {
@@ -637,10 +638,11 @@
         this.actioning.set(true);
 
         this.dataService.actionGroupRequest(
-          requestId,
-          'reject',
-          reason
-        )
+  requestId,
+  'reject',
+  this.user.id,
+  reason
+)
         .subscribe({
 
           next: () => {
