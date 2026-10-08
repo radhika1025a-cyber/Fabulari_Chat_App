@@ -616,16 +616,16 @@ Manual testing was additionally used for multi-account behaviour, Socket.IO real
 
 | Test Level | Framework / Tool | Tests | Result |
 |---|---|---:|---|
-| Angular unit/component | Vitest + Angular TestBed | 19 | **PASS** |
-| Node/Express integration | Node `node:test` + `assert` | 27 | **PASS** |
+| Angular unit/component | Vitest + Angular TestBed | 35 | **PASS** |
+| Node/Express integration | Node `node:test` + `assert` | 36 | **PASS** |
 | End-to-end | Playwright | 8 | **PASS** |
-| **Total** |  | **54** | **54/54 PASS** |
+| **Total** |  | **79** | **79/79 PASS** |
 
 ---
 
 ### Angular Unit / Component Tests
 
-Five Angular test files contain **19 passing tests** covering important frontend behaviour including Login, Register, Profile and Groups functionality, component state, validation and positive/negative response handling.
+Thirteen Angular test files contain **35 passing tests**. All 12 Angular components have at least two dedicated component tests, covering component creation, initialization, data loading, role-based behaviour, state updates, navigation and interaction with mocked services. The suite also retains the existing Group model test.
 
 Run from the `client` directory:
 
@@ -636,15 +636,15 @@ ng test --watch=false
 Final result:
 
 ```text
-Test Files  5 passed (5)
-Tests       19 passed (19)
+Test Files  13 passed (13)
+Tests       35 passed (35)
 ```
 
 ---
 
 ### Node/Express Integration Tests
 
-The backend integration suite contains **27 passing tests**.
+The backend integration suite contains **36 passing tests**. All **33 Express API routes** have at least one automated integration test.
 
 | Automated Test | Behaviour Verified |
 |---|---|
@@ -675,6 +675,15 @@ The backend integration suite contains **27 passing tests**.
 | Channel deletion authorization | Non-Group-Admin deletion attempt returns `403` |
 | Invalid user deletion request | Unknown requester is rejected |
 | Invalid report submission | Unknown reporting user is rejected |
+| Group deletion request action | Unknown deletion request returns `404` after Super Admin authorization |
+| Group update | Unknown group returns `404` |
+| Group join request action | Unknown join request returns `404` |
+| Channel creation | Unknown group returns `404` |
+| Channel request action | Unknown channel request returns `404` |
+| Group Admin update | Unknown user or group returns `404` |
+| User deletion request action | Unknown deletion request returns `404` after Super Admin authorization |
+| Report action | Unknown report returns `404` |
+| System-ban escalation | Unknown report returns `404` |
 
 Run from the `server` directory while the backend and MongoDB are running:
 
@@ -685,8 +694,8 @@ node --test api.test.js
 Final result:
 
 ```text
-tests 27
-pass 27
+tests 36
+pass 36
 fail 0
 ```
 
@@ -731,14 +740,14 @@ Final result:
 
 ## 12.3 Testing Summary
 
-The final automated test suite contains **52 passing tests across all three required testing levels**:
+The final automated test suite contains **79 passing tests across all three required testing levels**:
 
 ```text
-Angular unit/component testing       19 passed
-Node/Express integration testing     27 passed
+Angular unit/component testing       35 passed
+Node/Express integration testing     36 passed
 Playwright end-to-end testing         8 passed
                                       ---------
-Total                                54 passed
+Total                                79 passed
 Failures                              0
 ```
 
@@ -944,4 +953,4 @@ Fabulari is implemented as a persistent role-based community chat application us
 
 The completed system integrates authentication, groups, age-controlled membership, channels, Group Admin management, profiles/profile images, request workflows, controlled user/group deletion, reports, group and permanent system bans, audit logging, inherited themes and real-time room-isolated text/image chat with avatars, presence, join/leave notifications and typing indicators. The final interface also includes accessibility-aware animations, semantic/ARIA improvements, signal-based audit pagination and MongoDB indexes for common lookup paths.
 
-The final automated regression run passes **54/54 tests** with **0 failures**: 19 Angular unit/component tests, 27 Node/Express integration tests and 8 Playwright end-to-end tests.
+The final automated regression run passes **79/79 tests** with **0 failures**: 35 Angular unit/component tests, 36 Node/Express integration tests and 8 Playwright end-to-end tests. All 12 Angular components have at least two dedicated component tests, and all 33 Express API routes have automated integration-test coverage.
